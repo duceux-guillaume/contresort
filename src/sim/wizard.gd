@@ -1,0 +1,425 @@
+class_name Wizard extends Body
+## Un mage : déplacements au pixel près, sorts, protection. Aucun lien avec l'affichage.
+
+const WIDTH := 8
+const HEIGHT := 14
+
+var index := 0
+var wall := 0         ## côté du mur contre lequel on glisse
+var prev := 0         ## commandes du tick précédent
+
+var coyote := 0
+var jump_buf := 0
+var jump_held := false
+var move_lock := 0
+var dash_t := 0
+var dash_cd := 0
+var can_dash := true
+var dash_dir := Vector2.RIGHT
+var stun_immune := 0
+var freeze_immune := 0
+var lethal_cd := 0
+var nuisance_cd := 0
+var shield_age := -1  ## -1 : pas de protection, sinon ticks depuis l'appui
+var shield_cd := 0
+
+var guard_t := 0      ## courte couverture après un blocage ou un renvoi
+var guard_perfect := false
+var bump_cd := 0      ## évite de répéter le bruit d'un choc
+var portal_cd := 0
+var invuln_t := 0
+
+# Bonus ramassés.
+var spell_mod := ""   ## pour le prochain Keravnos
+var aigis := false
+var swap_ready := false
+var skia_t := 0
+var reveal_t := 0
+var hermes_t := 0
+var ikaros_t := 0
+
+# Pour choisir l'animation.
+var lethal_anim := 0
+var nuisance_anim := 0
+var parry_anim := 0
+
+
+func lethal_ready() -> bool:
+	return lethal_cd <= 0
+
+
+func is_visible() -> bool:
+	return skia_t <= 0 or reveal_t > 0
+
+
+func give(sim: MatchSim, bonus: String) -> void:
+	match bonus:
+		"skia": skia_t = sim.t.skia_ticks
+		"hermes": hermes_t = sim.t.hermes_ticks
+		"ikaros": ikaros_t = sim.t.ikaros_ticks
+		"aigis": aigis = true
+		"metathesi": swap_ready = true
+		_: spell_mod = bonus   # un seul modificateur de sort à la fois
+
+
+## Bonus actifs, pour l'affichage.
+func bonuses() -> Array[String]:
+	var out: Array[String] = []
+	if spell_mod != "": out.append(spell_mod)
+	if aigis: out.append("aigis")
+	if swap_ready: out.append("metathesi")
+	if skia_t > 0: out.append("skia")
+	if hermes_t > 0: out.append("hermes")
+	if ikaros_t > 0: out.append("ikaros")
+	return out
+
+
+func step(sim: MatchSim, mask: int) -> void:
+	var t := sim.t
+	var pressed := mask & ~prev
+	prev = mask
+	_timers(sim)
+	if not alive:
+		vx = move_toward(vx, 0.0, 0.05)
+		vy = minf(vy + sim.gravity(), t.max_fall)
+		_move(sim)
+		return
+	if frozen_t > 0:
+		frozen_t -= 1
+		vx = 0.0
+		vy = 0.0
+		if frozen_t == 0:
+			freeze_immune = t.freeze_immunity
+			sim.emit("degel", {"joueur": index})
+		return
+
+	var d := Intent.dir(mask)
+	if pressed & Intent.JUMP:
+		jump_buf = t.jump_buffer_ticks
+	if stun_t > 0:
+		stun_t -= 1
+		if stun_t == 0:
+			stun_immune = t.stun_immunity
+		vx = move_toward(vx, 0.0, t.stun_friction if on_ground else 0.08)
+		vy = minf(vy + sim.gravity(), t.max_fall)
+		_move(sim)
+		return
+
+	if d.x != 0 and dash_t == 0:
+		facing = d.x
+	if pressed & Intent.DASH and dash_cd <= 0 and can_dash:
+		_start_dash(sim, d)
+	if pressed & Intent.PROTECT and shield_age < 0 and shield_cd <= 0 and dash_t == 0:
+		shield_age = 0
+		sim.emit("protection", {"joueur": index})
+	if pressed & Intent.SPELL and nuisance_cd <= 0 and shield_age < 0:
+		_cast(sim, d)
+
+	if dash_t > 0:
+		dash_t -= 1
+		vx = dash_dir.x * t.dash_speed
+		vy = dash_dir.y * t.dash_speed
+		_move(sim)
+		if dash_t == 0:
+			vx *= t.dash_exit
+			vy *= t.dash_exit
+		return
+	_walk_and_jump(sim, mask, d)
+	if jump_buf > 0:
+		_try_jump(sim)
+	_move(sim)
+
+
+func _timers(sim: MatchSim) -> void:
+	coyote = maxi(coyote - 1, 0)
+	jump_buf = maxi(jump_buf - 1, 0)
+	move_lock = maxi(move_lock - 1, 0)
+	dash_cd = maxi(dash_cd - 1, 0)
+	freeze_immune = maxi(freeze_immune - 1, 0)
+	stun_immune = maxi(stun_immune - 1, 0)
+	nuisance_cd = maxi(nuisance_cd - 1, 0)
+	shield_cd = maxi(shield_cd - 1, 0)
+	lethal_anim = maxi(lethal_anim - 1, 0)
+	nuisance_anim = maxi(nuisance_anim - 1, 0)
+	parry_anim = maxi(parry_anim - 1, 0)
+	guard_t = maxi(guard_t - 1, 0)
+	bump_cd = maxi(bump_cd - 1, 0)
+	portal_cd = maxi(portal_cd - 1, 0)
+	invuln_t = maxi(invuln_t - 1, 0)
+	skia_t = maxi(skia_t - 1, 0)
+	reveal_t = maxi(reveal_t - 1, 0)
+	hermes_t = maxi(hermes_t - 1, 0)
+	ikaros_t = maxi(ikaros_t - 1, 0)
+	if lethal_cd > 0:
+		lethal_cd -= 1
+		if lethal_cd == 0 and alive:
+			sim.emit("recharge", {"joueur": index})
+	if shield_age >= 0:
+		shield_age += 1
+		if shield_age >= sim.t.shield_ticks:
+			shield_age = -1
+			shield_cd = sim.t.shield_miss_cooldown
+			sim.emit("protection_ratee", {"joueur": index})
+
+
+func _start_dash(sim: MatchSim, d: Vector2i) -> void:
+	dash_dir = Vector2(facing, 0) if d == Vector2i.ZERO else Vector2(d).normalized()
+	dash_t = sim.t.dash_ticks
+	dash_cd = sim.t.dash_cooldown
+	can_dash = false
+	shield_age = -1
+	rx = 0.0
+	ry = 0.0
+	sim.emit("dash", {"joueur": index, "dir": dash_dir})
+	if swap_ready:
+		_swap(sim)
+
+
+## Metathesi : échange de place avec le rival le plus proche.
+func _swap(sim: MatchSim) -> void:
+	var foe: Wizard = null
+	for w in sim.wizards:
+		if w != self and w.alive and (foe == null or Arena.delta(center(), w.center()).length() < Arena.delta(center(), foe.center()).length()):
+			foe = w
+	if foe == null:
+		return
+	swap_ready = false
+	var at := Vector2i(x, y)
+	x = foe.x
+	y = foe.y
+	foe.x = at.x
+	foe.y = at.y
+	dash_t = 0
+	vx = 0.0
+	vy = 0.0
+	foe.vx = 0.0
+	foe.vy = 0.0
+	foe.dash_t = 0
+	foe.on_ground = false
+	on_ground = false
+	invuln_t = 8
+	sim.emit("echange", {"joueur": index, "avec": foe.index, "pos": center(), "vers": foe.center()})
+
+
+func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
+	var t := sim.t
+	var g := sim.gravity()
+	var boost := t.hermes_speed if hermes_t > 0 else 1.0
+	if move_lock == 0:
+		var target := d.x * t.run_speed * boost
+		var rate := t.air_accel
+		if on_ground:
+			rate = t.ground_accel if d.x != 0 else t.ground_friction
+		vx = move_toward(vx, target, rate * boost)
+	if jump_held and not (mask & Intent.JUMP):
+		jump_held = false
+		if vy < 0.0:
+			vy *= t.jump_cut
+	if vy >= 0.0:
+		jump_held = false
+	if wall != 0 and d.x == wall and vy > 0.0 and d.y <= 0:
+		vy = minf(vy + g, t.wall_slide_speed)
+	else:
+		vy = minf(vy + g, t.fast_fall if d.y > 0 else t.max_fall)
+	if ikaros_t > 0 and mask & Intent.JUMP:
+		vy = maxf(vy - t.ikaros_lift, minf(vy, -t.ikaros_speed))
+
+
+func _try_jump(sim: MatchSim) -> void:
+	var t := sim.t
+	if on_ground or coyote > 0:
+		vy = -t.jump_speed
+		sim.emit("saut", {"joueur": index})
+	else:
+		var side := 0
+		if sim.arena.rect_hits(x - 2, y, WIDTH, HEIGHT):
+			side = -1
+		elif sim.arena.rect_hits(x + 2, y, WIDTH, HEIGHT):
+			side = 1
+		if side == 0:
+			return
+		vx = -side * t.wall_jump_x
+		vy = -t.wall_jump_y
+		facing = -side
+		move_lock = t.wall_jump_lock
+		sim.emit("saut_mural", {"joueur": index})
+	jump_held = true
+	jump_buf = 0
+	coyote = 0
+	on_ground = false
+
+
+func _move(sim: MatchSim) -> void:
+	var a := sim.arena
+	slide(a)
+	if portal_cd == 0 and alive:
+		var exit := sim.portal_exit(center())
+		if exit != Vector2.INF:
+			x = posmod(roundi(exit.x) - WIDTH / 2, Arena.W)
+			y = posmod(roundi(exit.y) - HEIGHT / 2, Arena.H)
+			portal_cd = sim.t.portal_cooldown
+			sim.emit("portail", {"joueur": index, "pos": exit})
+
+	var was := on_ground
+	on_ground = vy >= 0.0 and a.rect_hits(x, y + 1, WIDTH, HEIGHT)
+	if on_ground:
+		if not was and alive:
+			sim.emit("atterrit", {"joueur": index})
+		can_dash = true
+	elif was and vy >= 0.0:
+		coyote = sim.t.coyote_ticks
+	wall = 0
+	if alive and not on_ground:
+		var dx := Intent.dir(prev).x
+		if dx != 0 and a.rect_hits(x + dx, y, WIDTH, HEIGHT):
+			wall = dx
+			can_dash = true
+
+
+func _cast(sim: MatchSim, d: Vector2i) -> void:
+	var t := sim.t
+	var s := Spell.new()
+	s.lethal = lethal_ready()
+	s.owner = index
+	s.pos = Arena.wrap(center())
+	var wanted := Vector2(facing, 0) if d == Vector2i.ZERO else Vector2(d).normalized()
+	s.dir = aim(sim, wanted)
+	if s.lethal:
+		s.speed = t.lethal_speed
+		s.radius = t.lethal_radius
+		s.life = t.lethal_life
+		lethal_cd = sim.lethal_cooldown()
+		lethal_anim = 18
+		nuisance_anim = 0
+	else:
+		s.speed = t.nuisance_speed
+		s.radius = t.nuisance_radius
+		s.life = t.nuisance_life
+		nuisance_anim = 14
+		lethal_anim = 0
+	nuisance_cd = t.nuisance_cooldown
+	reveal_t = t.skia_reveal
+	if s.lethal and spell_mod != "":
+		s.mod = spell_mod
+		spell_mod = ""
+		match s.mod:
+			"logchi": s.pierce = t.logchi_walls
+			"echo": s.bounces = t.echo_bounces
+			"triaina": s.life = t.triaina_life
+			"kynigos":
+				s.speed = t.kynigos_speed
+				s.life = t.kynigos_life
+	s.max_life = s.life
+	sim.add_spell(s)
+	sim.emit("tir", {"joueur": index, "sort": s.id, "mortel": s.lethal, "pos": s.pos,
+		"dir": s.dir, "aide": rad_to_deg(wanted.angle_to(s.dir)), "mod": s.mod})
+	if s.mod == "triaina":
+		for side: float in [-1.0, 1.0]:
+			var extra := Spell.new()
+			extra.owner = index
+			extra.mod = s.mod
+			extra.pos = s.pos
+			extra.dir = s.dir.rotated(deg_to_rad(t.triaina_angle) * side)
+			extra.speed = s.speed
+			extra.radius = s.radius
+			extra.life = s.life
+			extra.max_life = s.life
+			sim.add_spell(extra)
+
+
+## Forte aide à la visée : si un rival visible est dans le secteur visé, on tire pile dessus.
+func aim(sim: MatchSim, wanted: Vector2) -> Vector2:
+	var best := INF
+	var out := wanted
+	var through := spell_mod == "logchi" and lethal_ready()
+	for target in sim.targets(index):
+		for d in Arena.paths(center(), target):
+			var a := absf(rad_to_deg(wanted.angle_to(d)))
+			if a > sim.t.assist_cone or d.length() > sim.t.assist_range or d.length() < 1.0:
+				continue
+			var score := d.length() + a * 3.0
+			if score < best and (through or sim.arena.ray_clear(center(), d)):
+				best = score
+				out = d.normalized()
+	return out
+
+
+func blocked(sim: MatchSim, s: Spell) -> void:
+	sim.emit("blocage", {"joueur": index, "de": s.owner, "sort": s.id, "pos": s.pos,
+		"mortel": s.lethal, "ecart": shield_age})
+	shield_age = -1
+	shield_cd = sim.t.shield_block_cooldown
+	guard_t = sim.t.guard_grace
+	guard_perfect = false
+	vx = s.dir.x * sim.t.block_recoil
+	vy = minf(vy, -1.0)
+	move_lock = 8
+
+
+func parried() -> void:
+	guard_t = 8
+	guard_perfect = true
+	shield_age = -1
+	shield_cd = 0
+	lethal_cd = 0
+	nuisance_cd = 0
+	parry_anim = 18
+
+
+## Sort faible : fige en l'air, repousse et sonne au sol. Une statue de glace se brise.
+func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
+	if frozen_t > 0:
+		shatter(sim, by)
+		return
+	shield_age = -1
+	if on_ground or stun_t > 0 or freeze_immune > 0 or stun_immune > 0:
+		var side := signf(dir.x) if absf(dir.x) > 0.1 else float(-facing)
+		vx = side * sim.t.push_speed
+		vy = -sim.t.push_lift
+		on_ground = false
+		# Déjà sonné, on ne peut pas l'être indéfiniment.
+		if stun_t == 0:
+			stun_t = sim.t.push_stun_short if stun_immune > 0 else sim.t.push_stun
+		sim.emit("othisi", {"joueur": index, "par": by, "pos": center()})
+	else:
+		frozen_t = sim.t.freeze_ticks
+		sim.emit("pagos", {"joueur": index, "par": by, "pos": center()})
+
+
+## Figé, le moindre contact ou sort brise le mage comme une statue de glace.
+func shatter(sim: MatchSim, by: int) -> void:
+	sim.emit("bris", {"joueur": index, "par": by, "pos": center()})
+	strike(sim, by, "statue", Vector2.ZERO)
+
+
+## Coup mortel, sauf si Aigis l'absorbe.
+func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
+	if aigis:
+		aigis = false
+		if frozen_t > 0:
+			frozen_t = 0
+			freeze_immune = sim.t.freeze_immunity
+		invuln_t = sim.t.aigis_grace
+		vx = dir.x * 2.0
+		vy = -1.5
+		sim.emit("aigis_brise", {"joueur": index, "par": by, "cause": cause, "pos": center()})
+	else:
+		kill(sim, by, cause, dir)
+
+
+func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
+	alive = false
+	frozen_t = 0
+	dash_t = 0
+	stun_t = 0
+	shield_age = -1
+	wall = 0
+	vx = dir.x * 2.5
+	vy = -2.4
+	sim.emit("mort", {"joueur": index, "par": by, "cause": cause, "pos": center()})
+
+
+func state() -> Array:
+	return [x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
+		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, spell_mod, aigis, swap_ready,
+		skia_t, hermes_t, ikaros_t]

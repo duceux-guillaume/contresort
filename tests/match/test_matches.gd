@@ -1,0 +1,140 @@
+extends TestCase
+## Des robots jouent des matchs entiers.
+
+var seen := {}   ## événements, bonus et arènes rencontrés
+
+const DIR := "user://tests_logs"
+
+
+func _play(seed_value: int, count: int, log_dir := "") -> MatchSim:
+	var sim := MatchSim.new(seed_value, count, 3, null, {"coffres": true, "arenes": true})
+	var bots: Array[Robot] = []
+	for i in count:
+		bots.append(Robot.new(i, seed_value, 0.5 + 0.1 * i))
+	var log_file: CombatLog = null
+	if log_dir != "":
+		log_file = CombatLog.new(sim, range(count).map(func(i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), log_dir)
+	var masks := PackedInt32Array()
+	masks.resize(count)
+	while sim.phase != MatchSim.Phase.OVER and sim.tick < 200000:
+		for i in count:
+			masks[i] = bots[i].decide(sim)
+		sim.step(masks)
+		for e in sim.events:
+			seen[e.e] = seen.get(e.e, 0) + 1
+			if e.e == "coffre_ouvert":
+				seen[e.bonus] = true
+			if e.e == "manche" and e.arene != "":
+				seen[e.arene] = true
+		if log_file:
+			log_file.record(sim, masks)
+			if sim.tick == 300:
+				log_file.mark_bug(sim)
+		for w in sim.wizards:
+			if sim.arena.rect_hits(w.x, w.y, Wizard.WIDTH, Wizard.HEIGHT):
+				check(false, "graine %d tick %d : J%d dans un mur" % [seed_value, sim.tick, w.index + 1])
+				return sim
+			if not (is_finite(w.vx) and is_finite(w.vy)):
+				check(false, "vitesse invalide")
+				return sim
+		if sim.spells.size() > 40:
+			check(false, "trop de sorts")
+			return sim
+	if log_file:
+		log_file.close(sim)
+		set_meta("log", log_file.path)
+	return sim
+
+
+func test_full_matches() -> void:
+	var draws := 0
+	var rounds := 0
+	var ticks := 0
+	for s in 24:
+		var sim := _play(s, 2 + s % 3)
+		equal(sim.phase, MatchSim.Phase.OVER, "graine %d : match terminé" % s)
+		rounds += sim.round_no
+		ticks += sim.tick
+		var total := 0
+		for v in sim.scores:
+			total += v
+		draws += sim.round_no - total
+	print("        %d manches, %.1f s en moyenne, %d égalités" % [rounds, ticks / 60.0 / rounds, draws])
+	print("        événements : ", seen)
+	for id: String in Mods.ALL:
+		check(seen.has(id), "les robots ont rencontré " + id)
+	check(draws < rounds * 0.35, "pas trop d'égalités (%d sur %d)" % [draws, rounds])
+
+
+func test_replay_is_identical() -> void:
+	for s in 4:
+		var sim := _play(100 + s, 4, ProjectSettings.globalize_path(DIR))
+		var r := Replay.open(get_meta("log"))
+		equal(r.error, "", "log lisible")
+		equal(r.marks, [300], "marqueur de bug retrouvé")
+		r.seek(r.last_tick)
+		equal(r.diverged_at, -1, "aucune divergence")
+		equal(r.sim.checksum(), sim.checksum(), "même état final")
+		r.seek(300)
+		equal(r.sim.tick, 300, "retour au marqueur")
+		equal(r.diverged_at, -1, "aucune divergence après retour")
+		DirAccess.remove_absolute(get_meta("log"))
+
+
+func test_survival_games_and_replay() -> void:
+	var waves := []
+	var worst := 0
+	for s in 12:
+		var count := 1 + s % 4
+		var sim := MatchSim.new(500 + s, count, 1, null, {"mode": "survie", "arenes": true})
+		var log_file := CombatLog.new(sim, range(count).map(func(_i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), ProjectSettings.globalize_path(DIR))
+		var bots := range(count).map(func(i: int) -> Robot: return Robot.new(i, s, 0.9))
+		var masks := PackedInt32Array()
+		masks.resize(count)
+		while sim.phase != MatchSim.Phase.OVER and sim.tick < 60000:
+			for i in count:
+				masks[i] = bots[i].decide(sim)
+			var t0 := Time.get_ticks_usec()
+			sim.step(masks)
+			if sim.events.filter(func(e: Dictionary) -> bool: return e.e == "manche").is_empty():
+				worst = maxi(worst, Time.get_ticks_usec() - t0)
+			log_file.record(sim, masks)
+			for f in sim.foes:
+				if f.kind != "fantasma" and sim.arena.rect_hits(f.x, f.y, f.width, f.height):
+					check(false, "graine %d tick %d : %s dans un mur" % [s, sim.tick, f.kind])
+					return
+		log_file.close(sim)
+		waves.append(sim.survival.wave)
+		equal(sim.phase, MatchSim.Phase.OVER, "partie %d terminée" % s)
+		var r := Replay.open(log_file.path)
+		r.seek(r.last_tick)
+		equal(r.diverged_at, -1, "survie rejouée à l'identique")
+		equal(r.sim.checksum(), sim.checksum(), "même état final")
+		DirAccess.remove_absolute(log_file.path)
+	print("        vagues atteintes par les robots (1, 2, 3, 4 joueurs...) : %s ; tick le plus long : %.1f ms" % [waves, worst / 1000.0])
+
+
+func test_tampered_log_is_detected() -> void:
+	_play(7, 2, ProjectSettings.globalize_path(DIR))
+	var path: String = get_meta("log")
+	var r := Replay.open(path)
+	r._inputs[71] = PackedInt32Array([Intent.PROTECT, Intent.PROTECT])
+	r.seek(r.last_tick)
+	check(r.diverged_at > 0, "une commande modifiée est détectée")
+	DirAccess.remove_absolute(path)
+
+
+func test_old_logs_are_purged_but_marked_ones_kept() -> void:
+	var dir := ProjectSettings.globalize_path("user://tests_purge")
+	DirAccess.make_dir_recursive_absolute(dir)
+	for p in CombatLog.list(dir):
+		DirAccess.remove_absolute(p)
+	for i in 30:
+		var f := FileAccess.open(dir.path_join("2020-01-01_%02d.jsonl" % i), FileAccess.WRITE)
+		f.store_line("{\"k\":\"bug\",\"t\":1}" if i == 0 else "{\"k\":\"debut\"}")
+		f.close()
+	var sim := MatchSim.new(1, 2)
+	CombatLog.new(sim, [], dir).close(sim)
+	var left := CombatLog.list(dir)
+	equal(left.size(), CombatLog.KEEP + 1, "20 logs plus celui qui est marqué")
+	check(left[left.size() - 1].ends_with("_00.jsonl"), "le log marqué est gardé")

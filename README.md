@@ -1,0 +1,33 @@
+# Contresort
+
+Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
+
+    ./contresort.sh                  jouer
+    ./contresort.sh test             pyramide de tests (ou : test unit | scene | match)
+    ./contresort.sh voir <log>       regarder un combat enregistré
+    ./contresort.sh rejouer <log>    refaire un combat sans affichage et vérifier qu'il est identique
+
+| | Déplacement | Saut | Sort | Protection | Dash |
+|---|---|---|---|---|---|
+| Manette | stick ou croix | A | X | B, LB, LT | Y, RB, RT |
+| Clavier 1 | ZQSD | Espace | J | K | L, Maj |
+| Clavier 2 | flèches | Pavé 0, Entrée | Pavé 1 | Pavé 2 | Pavé 3 |
+
+Échap / Start : pause. **F9 / Select : signaler un bug.** F11 : plein écran.
+
+- **Contacts** : les mages rebondissent l'un sur l'autre. Un dash traverse, un écrasement tue, sauf si la cible a levé
+  sa protection : l'attaquant est repoussé, et bien plus loin si le timing est parfait.
+- **Sort faible** : en l'air il change la cible en statue de glace, que tout contact ou sort brise ; au sol il la repousse
+  et la sonne.
+- **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Les morts reviennent
+  à la vague suivante. Les alliés ne se blessent pas. Bestiaire dans `src/sim/foe.gd`, vagues dans `src/sim/survival.gd`,
+  images dans `assets/ennemis`, essais dans Test > Bestiaire.
+- **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs.
+- **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.
+  Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.
+- **Réglages de gameplay** : `src/sim/tuning.gd`, tout est là.
+- **Skins** : `skins/LISEZMOI.md`.
+- **Logs de combat** : `logs/` (un rejeu n'est exact qu'avec la version du jeu qui l'a enregistré), les 20 derniers et tous ceux où un bug a été signalé.
+- **Architecture** : `src/sim` est la simulation, déterministe et sans affichage ; `src/view` la dessine sans la modifier ;
+  `src/io` gère commandes, log et rejeu ; `src/screens` contient les écrans.
+  Ne jamais utiliser `randf()`, l'horloge ou un nœud Godot dans `src/sim` : le rejeu ne serait plus exact.

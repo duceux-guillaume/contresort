@@ -1,0 +1,13 @@
+class_name TitleScreen extends MenuScreen
+
+
+func _ready() -> void:
+	super()
+	title = "CONTRESORT"
+	items = [
+		["Versus", func() -> void: main.go(LobbyScreen.new())],
+		["Survie", func() -> void: main.go(LobbyScreen.new("survie"))],
+		["Test", func() -> void: main.go(TestScreen.new())],
+		["Options", func() -> void: main.go(OptionsScreen.new())],
+		["Quitter", func() -> void: get_tree().quit()],
+	]

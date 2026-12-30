@@ -1,0 +1,22 @@
+{
+	"nom": "L'Apprenti",
+	"effet": "joueur",
+	"teinte": {"cape": "joueur", "chapeau": "joueur"},
+	"palette": {},
+	"animations": {
+		"repos": {"fps": 5, "boucle": true},
+		"course": {"fps": 14, "boucle": true},
+		"saut": {"fps": 8, "boucle": false},
+		"chute": {"fps": 8, "boucle": true},
+		"mur": {"fps": 6, "boucle": true},
+		"dash": {"fps": 18, "boucle": false},
+		"mortel": {"fps": 16, "boucle": false},
+		"nuisance": {"fps": 14, "boucle": false},
+		"protection": {"fps": 14, "boucle": false},
+		"renvoi": {"fps": 16, "boucle": false},
+		"fige": {"fps": 1, "boucle": true},
+		"repousse": {"fps": 8, "boucle": true},
+		"mort": {"fps": 12, "boucle": false},
+		"victoire": {"fps": 7, "boucle": true}
+	}
+}

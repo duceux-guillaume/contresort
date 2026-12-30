@@ -1,0 +1,145 @@
+class_name Tuning extends RefCounted
+## TOUTES les valeurs de gameplay. Unités : pixels et ticks (60 ticks = 1 seconde).
+## Le log de combat en garde une copie : un vieux combat se rejoue avec ses réglages d'origine.
+
+# --- Déplacements ---
+var run_speed := 1.6
+var ground_accel := 0.3
+var ground_friction := 0.3
+var air_accel := 0.18
+var gravity := 0.2
+var jump_speed := 4.2          ## hauteur = vitesse² / (2 × gravité), soit ~44 px (3,6 cases)
+var jump_cut := 0.5            ## vitesse gardée si on relâche le saut tôt
+var max_fall := 3.2
+var fast_fall := 4.4           ## en tenant bas
+var coyote_ticks := 5
+var jump_buffer_ticks := 6
+var wall_slide_speed := 1.0
+var wall_jump_x := 2.3
+var wall_jump_y := 3.9
+var wall_jump_lock := 8
+var stomp_bounce := 3.3
+
+# --- Dash ---
+var dash_speed := 4.6
+var dash_ticks := 10
+var dash_cooldown := 32
+var dash_exit := 0.45
+
+# --- Keravnos : sort mortel ---
+var lethal_cooldown := 150
+var lethal_speed := 5.5
+var lethal_life := 130
+var lethal_radius := 3.0
+
+# --- Nuisance : Othisi (au sol) / Pagos (en l'air) ---
+var nuisance_cooldown := 30
+var nuisance_speed := 6.5
+var nuisance_life := 130        ## file jusqu'au premier obstacle
+var nuisance_radius := 2.5
+var push_speed := 6.0
+var push_lift := 1.6
+var push_stun := 42            ## glissade puis étourdissement
+var stun_friction := 0.2       ## au sol ; en l'air 0,08
+var stun_immunity := 60        ## après avoir été sonné : repoussé, mais à peine sonné
+var push_stun_short := 10
+var freeze_ticks := 36
+var freeze_immunity := 60      ## après un gel, on est repoussé au lieu d'être regelé
+
+# --- Aide à la visée ---
+var assist_cone := 24.0        ## degrés autour de la direction choisie
+var assist_range := 230.0
+var homing_turn := 2.2         ## degrés par tick, en vol
+var homing_cone := 55.0
+var homing_range := 150.0
+
+# --- Aspida (protection) / Nemesis (renvoi parfait) ---
+var shield_ticks := 16
+var parry_window := 5          ## + ~2 ticks de grâce quand le sort touche déjà le bouclier = 0,12 s
+var shield_radius := 13.0
+var shield_miss_cooldown := 48
+var shield_block_cooldown := 20
+var block_recoil := 2.6
+var reflect_boost := 1.25
+var reflect_max_speed := 12.0
+
+var guard_grace := 8           ## la protection couvre encore les tirs groupés après un premier impact
+
+# --- Contacts entre mages ---
+var bump_speed := 1.9
+var bump_lock := 6
+var body_parry_window := 7     ## contre parfait d'un dash ou d'un écrasement
+var repel_speed := 3.2
+var repel_stun := 12
+var repel_perfect_speed := 5.6
+var repel_perfect_stun := 22
+
+# --- Coffres ---
+var chest_first := 240
+var chest_every := 360
+var chest_max := 2
+
+# --- Modificateurs de sort ---
+var ekrixi_radius := 40.0
+var logchi_walls := 1
+var echo_bounces := 3
+var triaina_angle := 14.0
+var triaina_life := 22
+var kynigos_speed := 3.2
+var kynigos_turn := 5.0
+var kynigos_life := 260
+
+# --- Modificateurs de joueur ---
+var skia_ticks := 360
+var skia_reveal := 45
+var hermes_ticks := 480
+var hermes_speed := 1.45
+var aigis_grace := 40
+var ikaros_ticks := 300
+var ikaros_lift := 0.55
+var ikaros_speed := 2.3
+
+# --- Modificateurs d'arène ---
+var arena_mod_chance := 0.4    ## à partir de la 2e manche
+var selene_gravity := 0.5
+var aiolos_force := 0.14
+var aiolos_period := 300
+var portal_radius := 9.0
+var portal_cooldown := 20
+var chronos_period := 420
+var chronos_ticks := 90
+var chronos_rate := 0.45
+
+# --- Survie ---
+var survival_cooldown := 0.5   ## recharge du sort mortel, par rapport au duel
+var foe_freeze := 110
+var foe_stun := 70
+var wave_pause := 170
+
+# --- Collision de deux Keravnos ---
+var clash_distance := 8.0
+var clash_radius := 64.0
+var clash_push := 4.2
+
+# --- Manche ---
+var intro_ticks := 70
+var round_limit := 5400        ## 90 s puis égalité
+var settle_ticks := 45         ## délai où le survivant peut encore mourir
+var round_end_ticks := 140
+
+
+func to_dict() -> Dictionary:
+	var out := {}
+	for p in get_script().get_script_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			out[p.name] = get(p.name)
+	return out
+
+
+static func from_dict(d: Dictionary) -> Tuning:
+	var t := Tuning.new()
+	for key: String in t.to_dict():
+		if d.has(key):
+			# Le JSON transforme les entiers en flottants : on rétablit le type.
+			t.set(key, type_convert(d[key], typeof(t.get(key))))
+	return t
