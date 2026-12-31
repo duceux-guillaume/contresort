@@ -56,7 +56,7 @@ func test_aiming_gesture_is_visible_and_can_be_interrupted() -> void:
 		var shown := 0
 		sim.survival._brains[1].p.stomp = 0.0   # qu'il tire au lieu de sauter
 		for i in 3600:
-			sim.wizards[0].aigis = true   # il encaisse sans mourir
+			sim.wizards[0].give(sim, "aigis")   # il encaisse sans mourir
 			run(sim, 1)
 			if not first(sim.events, "vise").is_empty():
 				shown = sim.tick
@@ -194,7 +194,7 @@ func test_few_attack_at_once() -> void:
 			f.place(Vector2i(16 + i * 3, 16))
 		var most := 0
 		for i in 1500:
-			sim.wizards[0].aigis = true
+			sim.wizards[0].give(sim, "aigis")
 			run(sim, 1)
 			var n := 0
 			for w in sim.wizards:
@@ -260,4 +260,4 @@ func test_break_between_waves() -> void:
 			equal(sim.survival.queue, coming, "la vague annoncée est celle qui arrive")
 	check(rest >= 470, "8 s de répit : %d ticks" % rest)
 	check(card >= 260, "dont plus de 4 s d'annonce : %d ticks" % card)
-	check(sim.arena != first_arena and sim.wizards[0].aigis, "nouvelle arène après 3 vagues, et un Aigis en solo")
+	check(sim.arena != first_arena and sim.wizards[0].has("aigis"), "nouvelle arène après 3 vagues, et un Aigis en solo")

@@ -402,7 +402,7 @@ func test_every_modifier_screen() -> void:
 		for k in 60:
 			t.tick()
 		if t.mod != "" and Mods.ALL[t.mod].type != "arene":
-			check(t.mod in t.sim.wizards[0].bonuses(), t.mod + " donné au joueur")
+			check(t.mod in t.sim.wizards[0].mods, t.mod + " donné au joueur")
 		check(t.sim.wizards[1].windup > 0, "un novice en face")
 		await _tap(KEY_TAB)
 		check(t.rival == 1 and t.sim.wizards[1].windup == 0, "puis un bot complet")
@@ -611,6 +611,14 @@ func test_bench_screen() -> void:
 	check([b.row, b.col] != pair, "passe à l'opposition suivante")
 	await _tap(KEY_K)
 	check(not b.watching, "retour au tableau")
+	for page: int in [BenchScreen.DUOS, BenchScreen.TRIOS]:
+		await _tap(KEY_TAB)
+		equal(b.page, page, "tableau suivant")
+		for i in 9:
+			await _tap([KEY_S, KEY_D, KEY_A][i % 3])
+		await _tap(KEY_SPACE)
+		equal(b.sim.options.durables.map(func(p: PackedStringArray) -> int: return p.size()).max(), 3 if page == BenchScreen.TRIOS else 2, "bonus combinés")
+		await _tap(KEY_K)
 	await _tap(KEY_K)
 	check(main.screen is TestScreen, "retour au menu")
 	main.queue_free()

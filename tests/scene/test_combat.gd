@@ -92,7 +92,7 @@ func test_statue_breaks_on_any_contact() -> void:
 	var after := run(other, 40, {0: Intent.SPELL | Intent.RIGHT})
 	equal(first(after, "mort").get("cause"), "statue", "brisé par un sort faible")
 	other = _frozen_target()
-	other.wizards[1].aigis = true
+	other.wizards[1].give(other, "aigis")
 	run(other, 60, {0: Intent.RIGHT})
 	check(other.wizards[1].alive and other.wizards[1].frozen_t == 0, "Aigis sauve la statue et la libère")
 

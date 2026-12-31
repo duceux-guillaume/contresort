@@ -32,7 +32,7 @@ func step(sim: MatchSim) -> void:
 			_gone.clear()
 			_reward(sim)
 			if sim.players == 1:   # seul, personne ne te relève
-				sim.wizards[0].give("aigis")
+				sim.wizards[0].give(sim, "aigis")
 		elif pause_t == 0:
 			_start(sim)
 		return
@@ -140,8 +140,8 @@ func may_attack(sim: MatchSim, w: Wizard) -> bool:
 func mask(sim: MatchSim, w: Wizard) -> int:
 	if not _brains.has(w.index):
 		return 0
-	if w.kind == "archimage" and w.alive and w.lethal_cd == 1 and w.spell_mod == "":
-		w.spell_mod = BOSS_SPELLS[sim.foe_rng.randi() % BOSS_SPELLS.size()]
+	if w.kind == "archimage" and w.alive and w.lethal_cd == 1 and w.mods.is_empty():
+		w.give(sim, BOSS_SPELLS[sim.foe_rng.randi() % BOSS_SPELLS.size()], 1)
 	return (_brains[w.index] as Bot).decide(sim)
 
 

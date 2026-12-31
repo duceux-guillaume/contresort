@@ -94,9 +94,9 @@ func _draw() -> void:
 		0: _controls()
 		1: _spells()
 		2:
-			UI.text(self, Vector2(100, 48), "Prochain Keravnos", 9, UI.GOLD, 0)
+			UI.text(self, Vector2(100, 48), "Tes 3 prochains Keravnos", 9, UI.GOLD, 0)
 			UI.text(self, Vector2(286, 48), "Ton sorcier", 9, UI.GOLD, 0)
-			UI.text(self, Vector2(192, 201), "Ceux du sorcier durent jusqu'à ce qu'un sort faible te touche.", 7, UI.INK, 0)
+			UI.text(self, Vector2(192, 201), "Un sort faible reçu fait perdre ceux du sorcier. Trois bonus au plus : le plus ancien s'en va.", 7, UI.INK, 0)
 			_mods("sort", 14, 66, 26)
 			_mods("joueur", 200, 66, 26)
 		3:

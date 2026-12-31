@@ -4,7 +4,7 @@
 # ./contresort.sh verifier          analyse statique : aucun avertissement toléré
 # ./contresort.sh rejouer <log>    refait un combat sans affichage et vérifie chaque empreinte
 # ./contresort.sh voir <log>       regarde un combat
-# ./contresort.sh banc [duels]     bots contre bots, tous les bonus deux à deux (120 duels par opposition)
+# ./contresort.sh banc [duels]     bots contre bots, bonus seuls, par deux et par trois (120 duels par opposition)
 # ./contresort.sh web              prépare export/contresort-web.zip, à déposer sur itch.io
 # ./contresort.sh publier          fabrique la version web et l'envoie sur itch.io (butler)
 # ./contresort.sh dessiner-sons    synthétise les sons manquants (--tout : refait tout ; ffmpeg requis)

@@ -53,7 +53,7 @@ func step(sim: MatchSim) -> void:
 				sim.crack(Vector2i(next / Arena.TILE), 1)
 			sim.emit("impact", {"sort": id, "pos": next, "mortel": lethal})
 			if mod == "ekrixi":
-				sim.explode(pos, owner)
+				Contacts.explode(sim, pos, owner)
 			return
 		pos = next
 		if in_wall:
@@ -149,9 +149,9 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 	dead = true
 	if lethal:
 		if mod == "ekrixi":
-			sim.explode(pos, owner)
+			Contacts.explode(sim, pos, owner)
 		if w.alive:
-			w.aigis_salvo = salvo if w.aigis else 0
+			w.aigis_salvo = salvo if w.has("aigis") else 0
 			w.strike(sim, owner, mod if mod != "" else "keravnos", dir)
 	else:
 		w.harass(sim, owner, dir)

@@ -95,31 +95,38 @@ func _duo(rules := {}) -> MatchSim:
 
 func test_bumping_an_ally_steals_his_spell() -> void:
 	var sim := _duo()
-	sim.wizards[1].spell_mod = "echo"
+	sim.wizards[1].give(sim, "echo")
 	var ev := run(sim, 40, {0: Intent.RIGHT})
 	equal(first(ev, "vol").get("joueur"), 0, "celui qui fonce vole")
-	equal([sim.wizards[0].spell_mod, sim.wizards[1].spell_mod], ["echo", ""], "le sort change de main une seule fois")
+	equal([sim.wizards[0].spell_mod(), sim.wizards[1].spell_mod()], ["echo", ""], "le sort change de main une seule fois")
 	sim = _duo()
-	sim.wizards[0].spell_mod = "echo"
+	sim.wizards[0].give(sim, "echo")
 	run(sim, 40, {0: Intent.RIGHT})
-	equal(sim.wizards[0].spell_mod, "echo", "on ne perd pas son sort en bousculant")
+	equal(sim.wizards[0].spell_mod(), "echo", "on ne perd pas son sort en bousculant")
 	sim = _duo()
-	sim.wizards[0].spell_mod = "logchi"
-	sim.wizards[1].spell_mod = "echo"
+	for id: String in ["skia", "hermes", "phygi"]:
+		sim.wizards[0].give(sim, id)
+	sim.wizards[1].give(sim, "echo")
+	sim.wizards[1].charges = 2
 	run(sim, 40, {0: Intent.RIGHT})
-	equal([sim.wizards[0].spell_mod, sim.wizards[1].spell_mod], ["echo", "logchi"], "échange si les deux en portent")
+	equal([sim.wizards[0].mods, sim.wizards[0].charges], [["hermes", "phygi", "echo"] as Array[String], 2], "le sort volé garde ses charges et chasse le plus ancien")
+	sim = _duo()
+	sim.wizards[0].give(sim, "logchi")
+	sim.wizards[1].give(sim, "echo")
+	run(sim, 40, {0: Intent.RIGHT})
+	equal([sim.wizards[0].spell_mod(), sim.wizards[1].spell_mod()], ["echo", "logchi"], "échange si les deux en portent")
 
 
 func test_no_theft_when_off_or_between_rivals() -> void:
 	var sim := _duo({"vol_sort": false})
-	sim.wizards[1].spell_mod = "echo"
+	sim.wizards[1].give(sim, "echo")
 	run(sim, 40, {0: Intent.RIGHT})
-	equal(sim.wizards[1].spell_mod, "echo", "option coupée")
+	equal(sim.wizards[1].spell_mod(), "echo", "option coupée")
 	sim = _duo()
 	sim.wizards[1].team = 1
-	sim.wizards[1].spell_mod = "echo"
+	sim.wizards[1].give(sim, "echo")
 	run(sim, 40, {0: Intent.RIGHT})
-	equal(sim.wizards[1].spell_mod, "echo", "on ne vole pas un adversaire")
+	equal(sim.wizards[1].spell_mod(), "echo", "on ne vole pas un adversaire")
 
 
 func test_ally_is_never_stomped() -> void:

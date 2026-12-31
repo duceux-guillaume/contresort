@@ -97,6 +97,7 @@ var chest_every := 360
 var chest_max := 2
 
 # --- Modificateurs de sort ---
+var spell_charges := 3         ## Keravnos modifiés par coffre
 var ekrixi_radius := 40.0      ## tue à découvert
 var ekrixi_wave := 76.0        ## l'onde repousse et sonne, même à travers un mur, lanceur compris
 var ekrixi_push := 4.6
@@ -114,9 +115,11 @@ var kynigos_life := 400
 var skia_reveal := 70          ## après un tir ; moitié moins après un dash
 var hermes_speed := 1.45
 var aigis_grace := 40
-var ikaros_lift := 0.55
-var ikaros_speed := 2.3
-
+var hermes_flap := 3.4         ## élan d'un coup d'ailes, soit ~29 px ; un saut en vaut 44
+var hermes_flap_every := 12    ## entre deux coups d'ailes
+var seismos_wave := 52.0       ## l'onde repousse et sonne, sans tuer
+var seismos_push := 3.8
+var seismos_recoil := 1.2
 var phygi_grace := 8           ## après le dash qui sauve
 var durable_delay := 1200      ## banc d'essai : retour d'un bonus de sorcier perdu
 

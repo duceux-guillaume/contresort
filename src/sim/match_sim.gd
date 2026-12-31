@@ -22,7 +22,7 @@ var spells: Array[Spell] = []
 var arena: Arena
 var events: Array[Dictionary] = []   ## événements du dernier tick
 var options := {}              ## coffres, arenes : bool. regle : "dernier" (défaut), "melee" ou "equipes".
-							   ## equipes : [équipe par joueur], reanimer, tir_allie et vol_sort : bool. durables : [bonus par joueur]
+							   ## equipes : [équipe par joueur], reanimer, tir_allie et vol_sort : bool. durables : [[bonus] par joueur]
 							   ## visee : 0 à 3 (voir Tuning.assist_levels). sans : [modificateurs retirés]
 var chests: Array[Chest] = []
 var arena_mod := ""            ## modificateur de cette manche (voir Mods)
@@ -34,7 +34,7 @@ var history: Array[Dictionary] = []   ## derniers ticks : un bot voit le jeu ave
 var kills := PackedInt32Array()
 var foe_rng := RandomNumberGenerator.new()
 var _next_spell := 1
-var _spare := {}               ## joueur -> attente avant de retrouver son bonus permanent
+var _spare := {}               ## [joueur, bonus] -> attente avant de retrouver ce bonus permanent
 var _rng := RandomNumberGenerator.new()
 
 
@@ -171,15 +171,20 @@ func _start_round() -> void:
 	set_arena_mod(mod)
 	var teams: Array = options.get("equipes", [])
 	for i in players:
-		var w := Wizard.new()
-		w.index = i
-		w.team = 0 if survival else (int(teams[i]) if team_play() else i)
+		var w := _newborn(i, 0 if survival else (int(teams[i]) if team_play() else i))
 		w.on_ground = true
 		wizards.append(w)
 	for i in players:
 		wizards[i].place(arena.spawns[_start_slot(i)])
 		wizards[i].ground = Vector2i(wizards[i].x, wizards[i].y + wizards[i].height)
 	emit("manche", {"numero": round_no, "arene": arena_mod})
+
+
+static func _newborn(i: int, team: int) -> Wizard:
+	var w := Wizard.new()
+	w.index = i
+	w.team = team
+	return w
 
 
 ## Départ : les places 0 et 1 sont à gauche, 2 et 3 à droite. Une équipe par côté.
@@ -296,9 +301,7 @@ func _revive() -> void:
 			emit("levitation", {"joueur": i, "pos": body.center()})
 		if body.revive_t < t.revive_ticks:
 			continue
-		var w := Wizard.new()
-		w.index = i
-		w.team = body.team
+		var w := _newborn(i, body.team)
 		w.put(arena, Vector2i(body.x, body.y + body.height))
 		w.y = posmod(w.y - lift_room(body), Arena.H)   # il reprend vie en l'air, puis se pose
 		w.ground = body.ground
@@ -340,8 +343,8 @@ func _world(intents: PackedInt32Array) -> void:
 		if not s.dead:
 			s.step(self)
 	_tiles()
-	_clashes()
-	_contacts()
+	Contacts.clashes(self)
+	Contacts.bodies(self)
 	_revive()
 	_chests()
 	spells = spells.filter(func(s: Spell) -> bool: return not s.dead)
@@ -352,13 +355,14 @@ func _durables() -> void:
 	var given: Array = options.get("durables", [])
 	for i in given.size():
 		var w := wizards[i]
-		if given[i] == "" or not w.alive or given[i] in w.bonuses():
-			_spare[i] = 0
-			continue
-		_spare[i] = _spare.get(i, t.durable_delay) + 1
-		if Mods.ALL[given[i]].type == "sort" or _spare[i] > t.durable_delay:
-			w.give(given[i])
-
+		for id: String in given[i]:
+			var key := [i, id]
+			if not w.alive or w.has(id):
+				_spare[key] = 0
+				continue
+			_spare[key] = _spare.get(key, t.durable_delay) + 1
+			if Mods.is_spell(id) or _spare[key] > t.durable_delay:
+				w.give(self, id)
 
 
 ## Dalles fragiles : on les fissure en marchant dessus, elles cèdent, puis se reforment.
@@ -399,158 +403,6 @@ func _cell_free(c: Vector2i) -> bool:
 		if absf(d.x) < 11.0 and absf(d.y) < 6.0 + w.height * 0.5:
 			return false
 	return true
-
-
-func _clashes() -> void:
-	for i in spells.size():
-		for j in range(i + 1, spells.size()):
-			var a := spells[i]
-			var b := spells[j]
-			if a.dead or b.dead or not a.lethal or not b.lethal or a.owner == b.owner or allies(a.owner, b.owner) \
-					or (a.salvo != 0 and a.salvo == b.salvo):   # une salve renvoyée ne se heurte pas elle-même
-				continue
-			var d := Arena.delta(a.pos, b.pos)
-			# Face à face, deux sorts rapides pourraient se croiser entre deux ticks.
-			var reach := t.clash_distance
-			if a.dir.dot(b.dir) < -0.5:
-				reach = maxf(reach, (a.speed + b.speed) * 0.5 + 1.0)
-			if d.length() > reach:
-				continue
-			a.dead = true
-			b.dead = true
-			var mid := Arena.wrap(a.pos + d * 0.5)
-			emit("collision", {"pos": mid, "sorts": [a.id, b.id]})
-			for w in wizards:
-				var away := Arena.delta(mid, w.center())
-				if w.alive and w.frozen_t == 0 and w.dash_t == 0 and away.length() < t.clash_radius:
-					var dir := away.normalized() if away.length() > 1.0 else Vector2.UP
-					w.vx = dir.x * t.clash_push
-					w.vy = dir.y * t.clash_push - 1.0
-					w.on_ground = false
-					w.stun_t = 10
-
-
-## Contacts entre mages : contres au bouclier, écrasements, chocs.
-func _contacts() -> void:
-	for a in wizards:
-		for b in wizards:
-			if a == b or not a.alive or not b.alive:
-				continue
-			if b.frozen_t > 0 and not locked and not allies(a.index, b.index) and a.overlaps(b, -1):
-				b.shatter(self, a.index)
-			elif a.dash_t > 0:
-				_dash_into(a, b)
-				if a.diving() and not locked:
-					_stomp(a, b)
-			elif not locked:
-				_stomp(a, b)
-	for i in wizards.size():
-		for j in range(i + 1, wizards.size()):
-			_bump(wizards[i], wizards[j])
-
-
-## Un dash traverse un mage, sauf s'il a levé sa protection.
-func _dash_into(a: Wizard, b: Wizard) -> void:
-	if b.shield_age < 0 or allies(a.index, b.index):
-		return
-	var d := Arena.delta(b.center(), a.center())
-	if a.distance_to(b.center()) > t.shield_radius or a.dash_dir.dot(-d) < 0.0:
-		return
-	_repel(a, b, "dash", d.normalized() if d.length() > 1.0 else -a.dash_dir)
-
-
-func _stomp(a: Wizard, b: Wizard) -> void:
-	if b.dash_t > 0 or b.invuln_t > 0 or not a.lands_on(b):
-		return
-	var d := Arena.delta(Vector2(b.x, b.y), Vector2(a.x, a.y + a.height))
-	a.dash_t = 0
-	a.dive = false
-	if allies(a.index, b.index):   # entre alliés, la tête sert de tremplin
-		a.vy = -t.stomp_bounce
-		a.can_dash = true
-		return
-	if b.shield_age >= 0:
-		_repel(a, b, "ecrasement", Vector2(signf(d.x) * 0.5 if d.x != 0.0 else a.facing * -0.5, -1.0).normalized())
-		return
-	b.strike(self, a.index, "ecrasement", Vector2.ZERO)
-	a.vy = -t.stomp_bounce
-	a.can_dash = true
-
-
-## b contre le contact de a. Un contre parfait repousse beaucoup plus loin.
-func _repel(a: Wizard, b: Wizard, what: String, away: Vector2) -> void:
-	a.dive = false
-	a.sliding = false
-	var perfect := b.shield_age < t.body_parry_window
-	var power := t.repel_perfect_speed if perfect else t.repel_speed
-	emit("contre", {"joueur": b.index, "sur": a.index, "geste": what, "parfait": perfect,
-		"ecart": b.shield_age, "pos": Arena.wrap(b.center() + away * 8.0)})
-	a.dash_t = 0
-	a.vx = away.x * power
-	a.vy = minf(away.y * power, -1.6)
-	a.on_ground = false
-	a.stun_t = t.repel_perfect_stun if perfect else t.repel_stun
-	b.shield_age = -1
-	b.shield_cd = 0 if perfect else t.shield_block_cooldown
-	b.guard_t = t.guard_grace
-	b.guard_perfect = perfect
-	if perfect:
-		b.parry_anim = 18
-
-
-## Deux mages qui se touchent rebondissent l'un sur l'autre.
-func _bump(a: Wizard, b: Wizard) -> void:
-	if not a.alive or not b.alive or a.frozen_t > 0 or b.frozen_t > 0 or a.dash_t > 0 or b.dash_t > 0 or a.invuln_t > 0 or b.invuln_t > 0:
-		return
-	var d := Arena.delta(a.center(), b.center())
-	if absf(d.x) >= Wizard.WIDTH or absf(d.y) >= (a.height + b.height) * 0.5:
-		return
-	_steal(a, b, d)
-	var side := signf(d.x) if d.x != 0.0 else 1.0
-	var push_a := maxf(t.bump_speed, absf(b.vx) * 0.8)
-	var push_b := maxf(t.bump_speed, absf(a.vx) * 0.8)
-	a.vx = -side * push_a
-	a.move_lock = t.bump_lock
-	b.vx = side * push_b
-	b.move_lock = t.bump_lock
-	if a.bump_cd == 0 or b.bump_cd == 0:
-		emit("choc", {"joueur": a.index, "avec": b.index, "pos": Arena.wrap(a.center() + d * 0.5)})
-	a.bump_cd = 12
-	b.bump_cd = 12
-
-
-## Entre alliés, celui qui bouscule prend le sort de coffre de l'autre. S'il en portait un, ils échangent.
-func _steal(a: Wizard, b: Wizard, d: Vector2) -> void:
-	if not options.get("vol_sort", false) or not allies(a.index, b.index) or a.index >= players or a.steal_cd > 0 or b.steal_cd > 0:
-		return
-	var way := d.normalized()
-	var rush_a := Vector2(a.vx, a.vy).dot(way)
-	var rush_b := -Vector2(b.vx, b.vy).dot(way)
-	var thief := a if rush_a > rush_b else b
-	var victim := b if thief == a else a
-	if rush_a == rush_b or maxf(rush_a, rush_b) < t.steal_speed or victim.spell_mod == "":
-		return
-	var loot := victim.spell_mod
-	victim.spell_mod = thief.spell_mod
-	thief.spell_mod = loot
-	a.steal_cd = t.steal_cooldown
-	b.steal_cd = t.steal_cooldown
-	emit("vol", {"joueur": thief.index, "a": victim.index, "bonus": loot, "pos": thief.center()})
-
-
-## Tue à découvert et de près ; plus loin ou derrière un mur, l'onde de choc repousse. Le lanceur est toujours repoussé.
-func explode(pos: Vector2, by: int) -> void:
-	emit("explosion", {"joueur": by, "pos": pos})
-	for w in wizards:
-		var d := Arena.delta(pos, w.center())
-		if spares(by, w.index) or not w.alive or w.dash_t > 0 or w.invuln_t > 0 or locked or d.length() > t.ekrixi_wave:
-			continue
-		var away := d.normalized() if d.length() > 1.0 else Vector2.UP
-		var covered := w.shield_age >= 0 or w.guard_t > 0
-		if w.index != by and not covered and d.length() <= t.ekrixi_radius + 5.0 and arena.ray_clear(pos, d):
-			w.strike(self, by, "ekrixi", away)
-		else:
-			w.blast(self, by, away)
 
 
 # --- Camps ---
@@ -606,8 +458,8 @@ func change_arena() -> void:
 	_start_round()
 	for w: Wizard in old:
 		if w.alive:
-			for b in w.bonuses():
-				wizards[w.index].give(b)
+			wizards[w.index].mods = w.mods
+			wizards[w.index].charges = w.charges
 
 
 # --- Pour les bots ---
@@ -693,9 +545,7 @@ func portal_exit(p: Vector2) -> Vector2:
 
 ## Remet un mage en jeu, à cette case ou à sa place de départ.
 func respawn(i: int, cell := Vector2i(-1, -1)) -> void:
-	var w := Wizard.new()
-	w.index = i
-	w.team = wizards[i].team
+	var w := _newborn(i, wizards[i].team)
 	w.place(cell if cell.x >= 0 else arena.spawns[(i * 2 if players == 2 else i) % 4])
 	w.ground = Vector2i(w.x, w.y + w.height)
 	wizards[i] = w
@@ -734,8 +584,8 @@ func _chests() -> void:
 		for w in wizards:
 			if w.alive and w.index < players and c.touches(w):
 				chests.erase(c)
-				w.give(c.bonus)
 				emit("coffre_ouvert", {"joueur": w.index, "bonus": c.bonus, "pos": c.pos})
+				w.give(self, c.bonus)
 				break
 
 

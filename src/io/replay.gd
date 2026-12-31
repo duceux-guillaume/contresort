@@ -20,7 +20,7 @@ static func open(path: String) -> Replay:
 		var d: Variant = JSON.parse_string(line)
 		if not d is Dictionary:
 			continue   # dernière ligne coupée par un plantage
-		match d.k:
+		match d.get("k"):
 			"debut":
 				r._source = d
 			"c":
@@ -31,7 +31,7 @@ static func open(path: String) -> Replay:
 				r.marks.append(int(d.t))
 		if d.has("t"):
 			r.last_tick = maxi(r.last_tick, int(d.t))
-	if r._source.is_empty():
+	if not r._source.has_all(["graine", "points", "joueurs", "reglages", "version"]):
 		r.error = "Log illisible ou vide"
 		return r
 	r.players = r._source.joueurs

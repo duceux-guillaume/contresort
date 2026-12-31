@@ -109,6 +109,8 @@ func decide(sim: MatchSim) -> int:
 		var shot := _attack(sim, me, now)
 		if shot:
 			out = shot | (out | _last) & Intent.JUMP
+	if out == 0 and me.has("seismos"):
+		out = _slam(sim, me, now)
 	if out == 0:
 		out = _travel(sim, me, nav, now)
 	# Un bouton doit être relâché avant d'être pressé à nouveau.
@@ -329,7 +331,7 @@ func _defend(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 					_duck = 16
 					return Intent.DOWN
 			"saute":
-				if eta <= 9.0 + error and me.on_ground:
+				if eta <= 9.0 + error and (me.on_ground or me.has("hermes") and _last & Intent.JUMP == 0):
 					r[0] = ""
 					_hop = 14
 					return Intent.JUMP
@@ -342,7 +344,8 @@ func _defend(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 func _reaction(me: Wizard, s: Dictionary) -> Array:
 	var error := rng.randfn(0.0, p.timing)
 	var roll := rng.randf()
-	for r: Array in [["pare", p.parry], ["dash", p.dodge], ["baisse", p.duck], ["saute", p.hop]]:
+	var parry: float = 0.0 if me.has("aigis") else p.parry   # sous Aigis, seul un dash évite le tir
+	for r: Array in [["pare", parry], ["dash", p.dodge + p.parry - parry], ["baisse", p.duck], ["saute", p.hop]]:
 		roll -= r[1]
 		if roll < 0.0:
 			if r[0] == "baisse" and (not me.on_ground or absf(s.dir.y) > 0.25 or s.low):
@@ -355,15 +358,16 @@ func _reaction(me: Wizard, s: Dictionary) -> Array:
 func _guard(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	if me.shield_cd > 0:
 		return 0
+	var bare := me.has("aigis")   # sans protection : il ne lui reste que le dash
 	for o: Dictionary in now.w:
 		if not _hostile(sim, o) or o.helpless:
 			continue
 		var d := Arena.delta(me.center(), _guess(sim, o))
-		if o.v.y > 1.0 and d.y < -12.0 and d.y > -44.0 and absf(d.x) < 14.0 and rng.randf() < p.parry * 0.3:
+		if o.v.y > 1.0 and d.y < -12.0 and d.y > -44.0 and absf(d.x) < 14.0 and not bare and rng.randf() < p.parry * 0.3:
 			return Intent.PROTECT
 		if p.nerve > 0.0 and o.armed and d.length() < 130.0 and rng.randf() < p.nerve and sim.arena.ray_clear(me.center(), d):
 			# Sentir venir le tir : se couvrir, ou bouger au dernier moment.
-			if rng.randf() < 0.5:
+			if not bare and rng.randf() < 0.5:
 				return Intent.PROTECT
 			if me.can_dash and me.dash_cd == 0:
 				return Intent.DASH | (Intent.RIGHT if rng.randf() < 0.5 else Intent.LEFT) | (Intent.UP if rng.randf() < 0.4 else 0)
@@ -376,7 +380,7 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	if me.nuisance_cd > 0 or me.cast_t > 0 or (sim.tick + index) % 4 != 0:
 		return 0
 	var lethal := me.lethal_ready()
-	var mod := me.spell_mod if lethal else ""
+	var mod := me.spell_mod() if lethal else ""
 	var reach := 110.0 if sim.arena_mod == "nyx" else 225.0
 	var best := INF
 	var aim := Vector2.ZERO
@@ -466,14 +470,36 @@ func _bank_shot(sim: MatchSim, me: Wizard, now: Dictionary) -> Vector2:
 	return Vector2.ZERO
 
 
+## Seismos : un dash vers un mur ou le sol, si l'onde doit atteindre un rival.
+func _slam(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
+	if me.dash_cd > 0 or not me.can_dash or (sim.tick + index) % 4 != 2 or rng.randf() > p.harass:
+		return 0
+	var ways := {Intent.LEFT: [Vector2.LEFT, 40], Intent.RIGHT: [Vector2.RIGHT, 40]}
+	if not me.on_ground:
+		ways[Intent.DOWN] = [Vector2.DOWN, 80]
+	for way: int in ways:
+		var at := me.center()
+		for step in range(4, int(ways[way][1]), 4):
+			at = Arena.wrap(me.center() + ways[way][0] * step)
+			if sim.arena.solid_at(at):
+				break
+		if not sim.arena.solid_at(at):
+			continue
+		for o: Dictionary in now.w:
+			if _hostile(sim, o) and not o.helpless and not o.dash and Arena.delta(at, _guess(sim, o)).length() < sim.t.seismos_wave * 0.85:
+				return way | Intent.DASH
+	return 0
+
+
 # --- Se déplacer ---
 
 func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	if _pounce > 0:
 		return _pouncing(sim, me, now)
-	if me.ikaros and _cell >= 0:
+	if me.has("hermes") and _cell >= 0:
 		var wing := _fly(sim, me, nav)
 		if wing >= 0:
+			_move = []
 			return wing
 	if not _move.is_empty():
 		return _continue(me, nav)
@@ -512,16 +538,16 @@ func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	return Nav.control(l[2], l[3], me, 0)
 
 
-## Ikaros : tout droit vers le but s'il est en vue, un peu au-dessus. -1 : suivre la carte des sauts.
+## Hermes : tout droit vers un but en vue et plus haut, un coup d'ailes à la fois. Ailleurs, planer ferait de lui
+## une cible facile. -1 : suivre la carte des sauts.
 func _fly(sim: MatchSim, me: Wizard, nav: Nav) -> int:
 	var d := Arena.delta(me.foot(), nav.foot_of(_cell))
-	if d.length() < 26.0 or not sim.arena.ray_clear(me.center(), d + Vector2(0, -4)):
+	if d.y > -20.0 or not sim.arena.ray_clear(me.center(), d + Vector2(0, -4)):
 		return -1
-	_move = []
 	var out := 0
 	if absf(d.x) > 4.0:
 		out = Intent.RIGHT if d.x > 0.0 else Intent.LEFT
-	if d.y < 14.0:
+	if me.vy > -0.5 and _last & Intent.JUMP == 0:
 		out |= Intent.JUMP
 	return out
 
@@ -538,10 +564,7 @@ func _continue(me: Wizard, nav: Nav) -> int:
 				_blame(nav, _move[0], _move[1])
 		_move = []
 		return 0
-	var out := Nav.control(_move[3], _move[4], me, _k)
-	if me.ikaros and _left and Arena.delta(me.foot(), nav.foot_of(_move[2])).y > 12.0:
-		out &= ~Intent.JUMP   # avec des ailes, le même saut monterait sans fin
-	return out
+	return Nav.control(_move[3], _move[4], me, _k)
 
 
 ## En l'air sans plan (après un choc, un dash) : viser la case du but, sinon le sol le plus proche.
@@ -613,7 +636,7 @@ func _pouncing(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 		_pounce = 0
 		return 0
 	var d := Arena.delta(me.center(), _guess(sim, o))
-	if me.dash_t == 0 and me.can_dash and me.dash_cd == 0 and me.vy > -1.5 and absf(d.x) < 8.0 and d.y > 20.0 and d.y < 110.0:
+	if me.dash_t == 0 and me.can_dash and me.dash_cd == 0 and me.vy > -1.5 and absf(d.x) < (sim.t.seismos_wave * 0.6 if me.has("seismos") else 8.0) and d.y > 20.0 and d.y < 110.0:
 		_pounce = 0
 		return Intent.DOWN | Intent.DASH
 	var out := Intent.JUMP if me.vy < 0.0 or _pounce > 62 else 0

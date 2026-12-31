@@ -5,7 +5,7 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
     ./contresort.sh                  jouer
     ./contresort.sh test             pyramide de tests (ou : test unit | scene | match)
     ./contresort.sh verifier         analyse statique, aucun avertissement toléré (lancée aussi par test)
-    ./contresort.sh banc [duels]     bots contre bots, tous les bonus deux à deux (écrit banc.json)
+    ./contresort.sh banc [duels]     bots contre bots, bonus seuls, par deux et par trois (écrit banc.json)
     ./contresort.sh voir <log>       regarder un combat enregistré
     ./contresort.sh rejouer <log>    refaire un combat sans affichage et vérifier qu'il est identique
 
@@ -24,7 +24,7 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
 - **Contacts** : les mages rebondissent l'un sur l'autre. Un dash traverse, un écrasement tue, sauf si la cible a levé
   sa protection : l'attaquant est repoussé, et bien plus loin si le timing est parfait.
 - **Sort faible** : en l'air il change la cible en statue de glace, que tout contact ou sort brise ; au sol il la repousse
-  et la sonne ; un mur ou une chute l'assomme plus longtemps que le gel. Il chasse aussi Skia, Hermes et Ikaros, qui
+  et la sonne ; un mur ou une chute l'assomme plus longtemps que le gel. Il chasse aussi les bonus de sorcier, qui
   durent sinon jusqu'à la mort. S'il touche, le sort mortel est rechargé aussitôt.
 - **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Rester à côté
   d'un allié tombé le relève en 3 s : son corps lévite, puis reprend vie sur place. À la fin de la vague, tous les morts se
@@ -40,8 +40,12 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
   (menu Badges, gardée dans `user://badges.cfg`). Comptes dans `src/sim/stats.gd`, badges et seuils dans `src/io/badges.gd`.
 - **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
+- **Modificateurs** : trois au plus par joueur, le plus ancien laisse sa place au nouveau. Un seul de sort à la fois, pour trois
+  Keravnos (tirets sous les pieds). Hermes : vitesse, et un coup d'ailes à chaque appui sur saut en l'air. Seismos : un dash contre un
+  mur ou le sol sonne les voisins et recharge le sort mortel. Aigis remplace la protection : seul un dash évite de le perdre.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
-  `icones/`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage.
+  `icones/`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage. Ses trois tableaux montrent
+  un bonus contre un autre, les synergies de chaque paire, et le classement des trios.
 - **Effets et décors** : Test > Effets et décors joue en boucle, avec le vrai moteur, chaque modificateur, effet, tuile, décor
   et 40 arènes. Zoom, pause, image par image, repères (cases, hitbox, points d'attache, position des événements), matériau et ciel.
   Pour ajouter une scène : `src/screens/scenes.gd`.

@@ -94,7 +94,7 @@ static func step(scene: Dictionary, sim: MatchSim, tick: int, with_mage := true)
 # --- Modificateurs ---
 
 static func _mods() -> Array[Dictionary]:
-	var give := func(id: String, who := 0) -> Callable: return func(s: MatchSim) -> void: s.wizards[who].give(id)
+	var give := func(id: String, who := 0) -> Callable: return func(s: MatchSim) -> void: s.wizards[who].give(s, id)
 	var weather := func(id: String) -> Callable: return func(s: MatchSim) -> void: s.set_arena_mod(id)
 	var duel := [Vector2i(12, 11), Vector2i(19, 11)]
 	var plays := {
@@ -104,9 +104,9 @@ static func _mods() -> Array[Dictionary]:
 		"triaina": {"murs": [Rect2i(21, 7, 2, 5)], "touches": [[0, 50, 52, SPELL]], "voir": ["tir", "salve", "impact"]},
 		"kynigos": {"places": duel, "murs": [Rect2i(15, 8, 2, 4)], "touches": [[0, 50, 52, SPELL]], "duree": 260, "voir": ["tir", "mort"]},
 		"skia": {"murs": [Rect2i(22, 7, 2, 5)], "touches": STROLL + [[0, 60, 62, SPELL]], "duree": 240, "voir": ["tir"]},
-		"hermes": {"touches": [[0, 20, 62, R], [0, 90, 132, L]]},
+		"hermes": {"touches": [[0, 20, 74, R], [0, 30, 40, JUMP], [0, 52, 54, JUMP], [0, 66, 68, JUMP], [0, 110, 150, L]], "voir": ["saut", "battement"]},
 		"aigis": {"places": duel, "touches": [[1, 50, 52, SPELL]], "voir": ["tir", "aigis_brise"]},
-		"ikaros": {"touches": [[0, 30, 44, JUMP | R], [0, 60, 70, JUMP | R], [0, 90, 98, JUMP | L]], "voir": ["saut", "atterrit"]},
+		"seismos": {"places": [Vector2i(17, 11), Vector2i(19, 11)], "murs": [Rect2i(21, 7, 2, 5)], "touches": [[0, 50, 52, DASH | R]], "voir": ["dash", "seisme", "souffle"]},
 		"phygi": {"places": duel, "touches": [[1, 50, 52, SPELL]], "voir": ["tir", "evasion"]},
 		"nyx": {"murs": [Rect2i(22, 7, 2, 5)], "touches": STROLL + [[0, 95, 97, SPELL]], "duree": 240, "voir": ["tir"]},
 		"selene": {"touches": [[0, 30, 90, JUMP | R]], "voir": ["saut"]},
@@ -173,17 +173,25 @@ static func _effects() -> Array[Dictionary]:
 			s.chests.append(c)
 			s.emit("coffre", {"pos": c.pos, "bonus": c.bonus})}, "voir": ["coffre", "coffre_ouvert"]},
 		{"nom": "Ekrixi : l'onde à travers un mur", "places": [Vector2i(12, 11), Vector2i(17, 11)], "murs": [Rect2i(15, 8, 1, 4)], "touches": shot,
-			"regle": func(s: MatchSim) -> void: s.wizards[0].give("ekrixi"), "voir": ["explosion", "souffle"]},
-		{"nom": "Triaina contre une protection", "places": duel, "touches": shot + [[1, 58, 60, GUARD]], "regle": func(s: MatchSim) -> void: s.wizards[0].give("triaina"), "voir": ["renvoi", "mort"]},
+			"regle": func(s: MatchSim) -> void: s.wizards[0].give(s, "ekrixi"), "voir": ["explosion", "souffle"]},
+		{"nom": "Triaina contre une protection", "places": duel, "touches": shot + [[1, 58, 60, GUARD]], "regle": func(s: MatchSim) -> void: s.wizards[0].give(s, "triaina"), "voir": ["renvoi", "mort"]},
 		{"nom": "Triaina contre Aigis", "places": duel, "touches": shot, "regle": func(s: MatchSim) -> void:
-			s.wizards[0].give("triaina")
-			s.wizards[1].give("aigis"), "voir": ["salve", "aigis_brise", "mort"]},
+			s.wizards[0].give(s, "triaina")
+			s.wizards[1].give(s, "aigis"), "voir": ["salve", "aigis_brise", "mort"]},
+		{"nom": "Seismos : plongeon", "places": [Vector2i(15, 6), Vector2i(18, 11)], "touches": [[0, 10, 40, D], [0, 10, 12, DASH]], "regle": func(s: MatchSim) -> void:
+			s.wizards[0].lethal_cd = 400
+			s.wizards[0].give(s, "seismos"), "voir": ["seisme", "souffle", "recharge"]},
+		{"nom": "Protection sous Aigis", "places": duel, "touches": [[1, 50, 52, SPELL], [0, 56, 58, GUARD]], "regle": func(s: MatchSim) -> void: s.wizards[0].give(s, "aigis"), "voir": ["protection_vaine", "aigis_brise"]},
+		{"nom": "Trois modificateurs, puis un de plus", "touches": [[0, 40, 75, R]], "regle": func(s: MatchSim) -> void:
+			for id: String in ["hermes", "ekrixi", "aigis"]:
+				s.wizards[0].give(s, id)
+			s.chests.append(Chest.new(Vector2i(16, 11), "phygi")), "voir": ["coffre_ouvert", "bonus_chasse"]},
 		{"nom": "Bonus perdu", "places": duel, "touches": [[1, 50, 52, SPELL]], "regle": func(s: MatchSim) -> void:
 			s.wizards[1].lethal_cd = 400
-			s.wizards[0].give("hermes"), "voir": ["bonus_perdu"]},
+			s.wizards[0].give(s, "hermes"), "voir": ["bonus_perdu"]},
 		{"nom": "Sort volé à un allié", "places": [Vector2i(12, 11), Vector2i(17, 11)], "touches": [[0, 30, 90, R]], "regle": func(s: MatchSim) -> void:
 			team.call(s)
-			s.wizards[1].give("ekrixi"), "voir": ["vol"]},
+			s.wizards[1].give(s, "ekrixi"), "voir": ["vol"]},
 		{"nom": "Allié à terre", "places": duel, "regle": team, "a": {20: fall}, "voir": ["mort"]},
 		{"nom": "Réanimation par un allié", "places": [Vector2i(16, 11), Vector2i(17, 11)], "regle": team, "a": {20: fall}, "duree": 320, "voir": ["levitation", "retour"]},
 		{"nom": "Réanimation en fin de vague", "places": duel, "regle": team, "a": {20: fall, 60: func(s: MatchSim) -> void: s.wizards[1].rising = true}, "duree": 340, "voir": ["levitation", "retour"]},

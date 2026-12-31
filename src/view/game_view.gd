@@ -1,6 +1,7 @@
 class_name GameView extends Node2D
 ## Affiche une simulation. Ne la modifie jamais.
 
+const HIDDEN := 0.14           ## opacité d'un mage sous Skia : une silhouette, pour qui regarde bien
 
 var sim: MatchSim
 var skins: Array = []          ## identifiant de skin par joueur
@@ -24,6 +25,7 @@ var _moves := {}               # joueur -> [mouvement, tick de début]
 var _squash := {}              # joueur -> échelle
 var _trails := {}              # sort -> positions
 var _ghosts: Array[Dictionary] = []
+var _flaps := {}               # joueur -> instant du dernier coup d'ailes (Hermes)
 var _veil := {}                # joueur -> 0 invisible (Skia), 1 visible
 
 
@@ -106,6 +108,7 @@ func reset() -> void:
 	_moves.clear()
 	_trails.clear()
 	_veil.clear()
+	_flaps.clear()
 	_new_round()
 
 
@@ -240,6 +243,20 @@ func _react(e: Dictionary) -> void:
 			fx.burst(e.pos, 40, Mods.color("aigis"), 3.0, 0.6)
 			fx.ring(e.pos, 24, Mods.color("aigis"))
 			fx.jolt(4.0)
+		"protection_vaine":
+			fx.ring(e.pos, 14, Mods.color("aigis"))
+		"bonus_chasse":
+			fx.lose(e.pos - Vector2(0, 20), e.bonus)
+		"battement":
+			_flaps[e.joueur] = clock
+			fx.burst(e.pos + Vector2(0, 4), 7, Mods.color("hermes"), 1.3, 0.35, Vector2.DOWN)
+		"seisme":
+			var c := Mods.color("seismos")
+			fx.burst(e.pos, 36, c, 3.2, 0.5)
+			fx.burst(e.pos, 12, Color("e8e2f5"), 2.2, 0.35)
+			fx.ring(e.pos, sim.t.seismos_wave, c.lightened(0.4))   # portée de l'onde
+			fx.ring(e.pos, sim.t.seismos_wave * 0.6, c)
+			fx.jolt(5.0)
 		"evasion":
 			fx.burst(e.pos, 30, Mods.color("phygi"), 2.6, 0.5, -e.dir)
 			fx.ring(e.pos, 26, Mods.color("phygi"))
@@ -384,18 +401,6 @@ func _copies(p: Vector2) -> Array[Vector2]:
 	return out
 
 
-## Petit coffre de bois cerclé d'or.
-func _draw_chest(p: Vector2) -> void:
-	var o := p + Vector2(-6, -9)
-	_actors.draw_rect(Rect2(o - Vector2.ONE, Vector2(14, 11)), SkinLib.OUTLINE)   # le contour mord d'un pixel sur le sol, comme les bottes
-	_actors.draw_rect(Rect2(o, Vector2(12, 9)), Color("7a4526"))
-	_actors.draw_rect(Rect2(o, Vector2(12, 3)), Color("a8683a"))
-	for x: int in [0, 11]:
-		_actors.draw_rect(Rect2(o + Vector2(x, 0), Vector2(1, 9)), UI.GOLD)
-	_actors.draw_rect(Rect2(o + Vector2(0, 3), Vector2(12, 1)), UI.GOLD)
-	_actors.draw_rect(Rect2(o + Vector2(5, 3), Vector2(2, 3)), Color.WHITE)
-
-
 func _update_night() -> void:
 	_night.visible = sim.arena_mod == "nyx"
 	if not _night.visible:
@@ -420,37 +425,6 @@ func _update_night() -> void:
 	m.set_shader_parameter("lights", l)
 
 
-## Bloc de glace autour d'un corps figé.
-func _draw_ice(p: Vector2, w: float, h: float, left: int) -> void:
-	var o := Vector2(randf_range(-1, 1), 0) if left < 14 else Vector2.ZERO   # tremble avant de céder
-	var q := Rect2(p + o + Vector2(-w * 0.5 - 4, -h - 5), Vector2(w + 8, h + 7))
-	_actors.draw_rect(q, Color(0.55, 0.85, 1.0, 0.5))
-	_actors.draw_rect(q, Color("e8fbff"), false, 1.0)
-	_actors.draw_line(q.position + Vector2(3, 6), q.position + Vector2(8, 2), Color(1, 1, 1, 0.9), 1.0)
-	_actors.draw_line(q.position + Vector2(3, 10), q.position + Vector2(5, 8), Color(1, 1, 1, 0.7), 1.0)
-
-
-## Aile d'Ikaros, attachée au dos. De profil, l'aile lointaine passe derrière le corps et dépasse un peu.
-func _draw_wing(p: Vector2, w: Wizard, far: bool, seen: float) -> void:
-	var back := -w.facing
-	var flap := sin(clock * 22.0 - (0.5 if far else 0.0)) * 4.0
-	var root := p + Vector2(back * (0 if far else 2), -5 if w.low else -11)
-	var tip := root + Vector2(back * (9 if far else 14), (-12 if far else -7) - flap)
-	var c := Color("b9b6d6") if far else Color.WHITE
-	_actors.draw_colored_polygon(PackedVector2Array([root + Vector2(0, -1), tip, root.lerp(tip, 0.75) + Vector2(back * 1.0, 5.0), root.lerp(tip, 0.4) + Vector2(0, 6.0), root + Vector2(0, 3)]), Color(c, 0.9 * seen))
-	for k: float in [0.45, 0.75]:   # plumes
-		_actors.draw_line(root.lerp(tip, k), root.lerp(tip, k) + Vector2(back * 0.5, 5.0), Color(Color("8f8cb8"), seen), 1.0)
-
-
-## Étoiles au-dessus d'un corps sonné.
-func _draw_daze(p: Vector2) -> void:
-	for k in 3:
-		var a := clock * 7.0 + k * TAU / 3.0
-		var q := p + Vector2(cos(a) * 8.0, sin(a) * 2.5)
-		_actors.draw_rect(Rect2(q - Vector2(1, 0), Vector2(3, 1)), UI.GOLD)
-		_actors.draw_rect(Rect2(q - Vector2(0, 1), Vector2(1, 3)), UI.GOLD)
-
-
 ## Ce corps est-il en train d'être relevé ?
 func _floats(w: Wizard) -> bool:
 	return not w.alive and w.index < sim.players and w.revive_t > 0
@@ -462,111 +436,15 @@ func _lift(w: Wizard) -> float:
 	return -sim.lift_room(w) * smoothstep(0.0, 0.5, k) + sin(clock * 3.0) * 1.2 * smoothstep(0.1, 0.4, k) * (1.0 - smoothstep(0.85, 1.0, k))
 
 
-## Réanimation, la même par un allié ou en fin de vague : cercle de runes au sol, colonne de lumière, étincelles en spirale.
-func _draw_rising(w: Wizard) -> void:
-	var c := color(w.index)
-	var k := float(w.revive_t) / sim.t.revive_ticks
-	var foot := w.foot()
-	var open := smoothstep(0.0, 0.12, k)
-	var body := foot + Vector2(0, _lift(w) - 8.0)
-	var wide := 15.0
-	var disc := func(a: float, r: float) -> Vector2: return foot + Vector2(cos(a) * r, sin(a) * r * 0.28 - 0.5)
-	# Colonne : large et pâle, puis étroite et vive.
-	for beam: Array in [[wide, 0.14], [wide * 0.55, 0.1]]:
-		var half: float = beam[0] * open
-		var top := body.y - 26.0
-		var glow := Color(c.lightened(0.3), beam[1] * (0.6 + k) * (0.85 + 0.15 * sin(clock * 9.0)))
-		_lights.draw_polygon(PackedVector2Array([Vector2(foot.x - half, foot.y), Vector2(foot.x + half, foot.y), Vector2(foot.x + half * 0.7, top), Vector2(foot.x - half * 0.7, top)]),
-			PackedColorArray([glow, glow, Color(glow, 0.0), Color(glow, 0.0)]))
-	# Cercle au sol, runes qui tournent. Avec un allié, le trait blanc sert de jauge : il doit savoir combien de temps rester.
-	for i in 32:
-		var a := TAU * i / 32.0
-		var done := not w.rising and i < k * 32.0
-		_lights.draw_line(disc.call(a - PI / 2, wide * open), disc.call(a + TAU / 32.0 - PI / 2, wide * open), Color.WHITE if done else Color(c, 0.5), 1.5 if done else 1.0)
-	for i in 6:
-		var a := clock * 1.2 + TAU * i / 6.0
-		var at: Vector2 = disc.call(a, wide * 0.68 * open)
-		_lights.draw_line(at, at - Vector2(0, 2.0 + 2.0 * absf(sin(clock * 3.0 + i))), Color(c.lightened(0.5), 0.9), 1.0)
-	# Étincelles qui montent en spirale autour du corps, de plus en plus vite.
-	for i in 14:
-		var u := fposmod(i / 14.0 + clock * (0.35 + k * 0.5), 1.0)
-		var a := i * 2.4 + clock * (3.0 + k * 4.0)
-		var at := Vector2(foot.x + cos(a) * (12.0 - u * 6.0), lerpf(foot.y, body.y - 14.0, u) + sin(a) * 2.0)
-		var size := 2.0 if sin(a) > 0.0 else 1.0   # plus grosses devant
-		_lights.draw_rect(Rect2(at.round(), Vector2(size, size)), Color(Color.WHITE if i % 3 == 0 else c.lightened(0.3), open * sin(u * PI)))
-	UI.glow(_lights, body, 20.0 + k * 10.0 + sin(clock * 5.0) * 1.5, Color(c, 0.14 + k * 0.14))   # discret : le corps doit rester lisible
-
-
-## Allié à terre : une croix à sa couleur.
-func _draw_fallen(w: Wizard) -> void:
-	var at := w.foot() + Vector2(0, -22 + sin(clock * 4.0) * 1.5)
-	_actors.draw_circle(at, 7.0, Color(0.04, 0.03, 0.1, 0.8))
-	for arm: Rect2 in [Rect2(-1, -3, 2, 6), Rect2(-3, -1, 6, 2)]:
-		_actors.draw_rect(Rect2(at + arm.position, arm.size), color(w.index))
-	_actors.draw_arc(at, 7.0, 0, TAU, 24, Color(1, 1, 1, 0.25), 1.0)
-
-
 func _draw_actors() -> void:
 	for c in sim.chests:
 		for p in _copies(c.pos):
-			_draw_chest(p)
+			Figures.chest(_actors, p)
 	for g in _ghosts:
 		var c := color(g.i)
 		UI.sprite(_actors, anim_of(g.i, g.m), 0, g.pos, g.f, Vector2.ONE, Color(c.r, c.g, c.b, g.life * 0.5))
 	for w in sim.wizards:
-		var mv: Array = _moves.get(w.index, ["repos", sim.tick])
-		var a := anim_of(w.index, mv[0])
-		var f := SkinLib.frame_at(a, (sim.tick - mv[1]) / 60.0)
-		var tint := Color.WHITE if w.alive else Color(0.65, 0.6, 0.75)
-		var lift := Vector2.ZERO
-		if _floats(w):
-			var k := float(w.revive_t) / sim.t.revive_ticks
-			a = anim_of(w.index, "releve")
-			f = mini(int(k * a.frames), a.frames - 1)
-			lift.y = _lift(w)
-			tint = tint.lerp(Color(1.15, 1.15, 1.2), k)
-		var seen := shown(w)
-		if w.alive and seen < 1.0:
-			tint.a = lerpf(0.05, 1.0, seen)   # un frémissement, pour qui regarde bien
-		var rival := w.index >= skins.size()
-		if w.alive and w.spawn_t > 0:
-			tint.a = 1.0 - float(w.spawn_t) / sim.t.spawn_ticks
-		elif w.alive and w.invuln_t > 0 and w.invuln_t % 6 < 3:
-			tint.a = 0.4
-		elif w.cast_t > 0 and w.cast_t % 8 > 3:
-			tint = Color(1.7, 1.2, 1.2)
-		if rival and not w.alive:   # le corps d'un adversaire s'efface
-			tint.a = clampf(1.0 - (sim.tick - mv[1] - 40) / 35.0, 0.0, 1.0)
-			if tint.a == 0.0:
-				continue
-		for p in _copies(w.foot()):
-			var winged := w.alive and w.ikaros and seen > 0.0
-			if winged:
-				_draw_wing(p, w, true, seen)
-			UI.sprite(_actors, a, f, p + lift, w.facing, _squash.get(w.index, Vector2.ONE), tint)
-			if winged:
-				_draw_wing(p, w, false, seen)
-			if w.frozen_t > 0:
-				_draw_ice(p, 11, 17, w.frozen_t)
-			elif w.stun_t > 0 and seen > 0.0:
-				_draw_daze(p - Vector2(0, 27))
-			if w.alive and seen > 0.0:
-				var icons := w.bonuses()
-				for k in icons.size():
-					Icons.mini(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 9, -33), icons[k], 1.0, seen)
-			if w.alive and w.lethal_cd > 0 and seen > 0.0 and not rival:
-				var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
-				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6 * seen))
-				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), Color(color(w.index), seen))
-			if w.alive and w.max_lives > 1 and seen > 0.0:   # les vies d'un chef, sous ses pieds
-				for k in w.max_lives:
-					var r := Rect2((p + Vector2(k * 5 - w.max_lives * 2.5 + 0.5, 3)).round(), Vector2(4, 2))
-					_actors.draw_rect(r.grow(1), Color(0, 0, 0, 0.6 * seen))
-					_actors.draw_rect(r, Color(SkinLib.RIVAL_COLOR if k < w.lives else Color(0.45, 0.42, 0.55), seen))
-		if not w.alive and not rival and sim.can_revive() and not sim.locked and not _floats(w):
-			_draw_fallen(w)
-		if show_hitboxes:
-			_actors.draw_rect(Rect2(w.x, w.y, w.width, w.height), Color.LIME, false, 1.0)
+		_draw_mage(w)
 	if show_hitboxes:
 		for s in sim.spells:
 			_actors.draw_arc(s.pos, s.radius, 0, TAU, 12, Color.LIME, 1.0)
@@ -576,36 +454,104 @@ func _draw_actors() -> void:
 		_actors.draw_line(Vector2(x, y), Vector2(x - 1.5, y + 7), Color(0.7, 0.8, 1.0, 0.16), 1.0)
 
 
+func _draw_mage(w: Wizard) -> void:
+	var mv: Array = _moves.get(w.index, ["repos", sim.tick])
+	var a := anim_of(w.index, mv[0])
+	var f := SkinLib.frame_at(a, (sim.tick - mv[1]) / 60.0)
+	var tint := Color.WHITE if w.alive else Color(0.65, 0.6, 0.75)
+	var lift := Vector2.ZERO
+	if _floats(w):
+		var k := float(w.revive_t) / sim.t.revive_ticks
+		a = anim_of(w.index, "releve")
+		f = mini(int(k * a.frames), a.frames - 1)
+		lift.y = _lift(w)
+		tint = tint.lerp(Color(1.15, 1.15, 1.2), k)
+	var seen := shown(w)
+	if w.alive and seen < 1.0:
+		tint.a = lerpf(HIDDEN, 1.0, seen)
+	var rival := w.index >= skins.size()
+	if w.alive and w.spawn_t > 0:
+		tint.a = 1.0 - float(w.spawn_t) / sim.t.spawn_ticks
+	elif w.alive and w.invuln_t > 0 and w.invuln_t % 6 < 3:
+		tint.a = 0.4
+	elif w.cast_t > 0 and w.cast_t % 8 > 3:
+		tint = Color(1.7, 1.2, 1.2)
+	if rival and not w.alive:   # le corps d'un adversaire s'efface
+		tint.a = clampf(1.0 - (sim.tick - mv[1] - 40) / 35.0, 0.0, 1.0)
+		if tint.a == 0.0:
+			return
+	for p in _copies(w.foot()):
+		var winged := w.alive and w.has("hermes") and seen > 0.0
+		if winged:
+			Figures.wing(_actors, p, w, true, clock, _flaps.get(w.index, -1.0), seen)
+		UI.sprite(_actors, a, f, p + lift, w.facing, _squash.get(w.index, Vector2.ONE), tint)
+		if winged:
+			Figures.wing(_actors, p, w, false, clock, _flaps.get(w.index, -1.0), seen)
+		if w.frozen_t > 0:
+			Figures.ice(_actors, p, 11, 17, w.frozen_t)
+		elif w.stun_t > 0 and seen > 0.0:
+			Figures.daze(_actors, p - Vector2(0, 27), clock)
+		if w.alive and seen > 0.0:
+			var icons := w.mods
+			for k in icons.size():
+				Icons.mini(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 9, -33), icons[k], 1.0, seen)
+		if w.alive and w.lethal_cd > 0 and seen > 0.0 and not rival:
+			var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
+			_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6 * seen))
+			_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), Color(color(w.index), seen))
+		if w.alive and seen > 0.0 and w.max_lives > 1:   # les vies d'un chef, sous ses pieds
+			Figures.pips(_actors, p + Vector2(0, 3), w.lives, w.max_lives, 4, SkinLib.RIVAL_COLOR, seen)
+		elif w.alive and seen > 0.0 and w.spell_mod() != "" and not rival:   # tirs modifiés restants, sous la recharge
+			Figures.pips(_actors, p + Vector2(0, 6), w.charges, sim.t.spell_charges, 3, Mods.color(w.spell_mod()), seen)
+	if not w.alive and not rival and sim.can_revive() and not sim.locked and not _floats(w):
+		Figures.fallen(_actors, w, color(w.index), clock)
+	if show_hitboxes:
+		_actors.draw_rect(Rect2(w.x, w.y, w.width, w.height), Color.LIME, false, 1.0)
+
+
 func _draw_lights() -> void:
 	for w in sim.wizards:
-		if _floats(w):
-			_draw_rising(w)
-		if not w.alive or w.spawn_t > 0:
-			continue
-		var c := color(w.index)
-		if w.cast_t > 0:   # le danger grandit au bout de la baguette
-			var k := 1.0 - float(w.cast_t) / w.windup
-			var at := w.foot() + Vector2(w.facing * 9, -21)
-			UI.glow(_lights, at, 8.0 + k * 14.0, Color(c, 0.9))
-			UI.glow(_lights, at, 3.0 + k * 4.0, Color.WHITE)
-		if w.ward and w.ward_cd == 0 and w.stun_t == 0 and w.frozen_t == 0:
-			var mid := 0.0 if w.facing > 0 else PI
-			_lights.draw_arc(w.center(), 13.0, mid - 1.1, mid + 1.1, 14, Color(Color("9fd0ff"), 0.4 if w.cast_t > 0 else 0.95), 2.0)
-		if w.aigis and shown(w) > 0.0:
-			_lights.draw_arc(w.center(), 11.0, clock * 3.0, clock * 3.0 + 4.5, 20, Color(Mods.color("aigis"), 0.7 * shown(w)), 1.0)
-		if w.hermes and shown(w) > 0.0 and absf(w.vx) > 1.0:
-			for k in 3:
-				var y := w.y + 3 + k * 4
-				_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6 * shown(w)), 1.0)
-		if w.lethal_ready() and w.frozen_t == 0 and w.cast_t == 0 and shown(w) > 0.0:
-			var tip := w.foot() + Vector2(w.facing * 8, -5 if w.low else -11)
-			UI.glow(_lights, tip, 11.0 + sin(clock * 8.0) * 2.0, Color(c, 0.8 * shown(w)))
-			UI.glow(_lights, tip, 4.0, Color(Color.WHITE, shown(w)))
-		if w.shield_age >= 0:
-			var hot := w.shield_age < sim.t.parry_window
-			var sc := Color.WHITE if hot else c
-			UI.glow(_lights, w.center(), sim.t.shield_radius * 1.6, Color(c, 0.7 if hot else 0.35))
-			_lights.draw_arc(w.center(), sim.t.shield_radius, 0, TAU, 28, Color(sc, 0.95 if hot else 0.5), 2.0 if hot else 1.0)
+		_light_mage(w)
+	_light_places()
+	for s in sim.spells:
+		_light_spell(s)
+	_decor.draw_lights(_lights)
+	fx.draw_lights(_lights)
+
+
+func _light_mage(w: Wizard) -> void:
+	if _floats(w):
+		Figures.rising(_lights, w, float(w.revive_t) / sim.t.revive_ticks, _lift(w), color(w.index), clock)
+	if not w.alive or w.spawn_t > 0:
+		return
+	var c := color(w.index)
+	if w.cast_t > 0:   # le danger grandit au bout de la baguette
+		var k := 1.0 - float(w.cast_t) / w.windup
+		var at := w.foot() + Vector2(w.facing * 9, -21)
+		UI.glow(_lights, at, 8.0 + k * 14.0, Color(c, 0.9))
+		UI.glow(_lights, at, 3.0 + k * 4.0, Color.WHITE)
+	if w.ward and w.ward_cd == 0 and w.stun_t == 0 and w.frozen_t == 0:
+		var mid := 0.0 if w.facing > 0 else PI
+		_lights.draw_arc(w.center(), 13.0, mid - 1.1, mid + 1.1, 14, Color(Color("9fd0ff"), 0.4 if w.cast_t > 0 else 0.95), 2.0)
+	if w.has("aigis") and shown(w) > 0.0:
+		_lights.draw_arc(w.center(), 11.0, clock * 3.0, clock * 3.0 + 4.5, 20, Color(Mods.color("aigis"), 0.7 * shown(w)), 1.0)
+	if w.has("hermes") and shown(w) > 0.0 and absf(w.vx) > 1.0:
+		for k in 3:
+			var y := w.y + 3 + k * 4
+			_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6 * shown(w)), 1.0)
+	if w.lethal_ready() and w.frozen_t == 0 and w.cast_t == 0 and shown(w) > 0.0:
+		var tip := w.foot() + Vector2(w.facing * 8, -5 if w.low else -11)
+		UI.glow(_lights, tip, 11.0 + sin(clock * 8.0) * 2.0, Color(c, 0.8 * shown(w)))
+		UI.glow(_lights, tip, 4.0, Color(Color.WHITE, shown(w)))
+	if w.shield_age >= 0:
+		var hot := w.shield_age < sim.t.parry_window
+		var sc := Color.WHITE if hot else c
+		UI.glow(_lights, w.center(), sim.t.shield_radius * 1.6, Color(c, 0.7 if hot else 0.35))
+		_lights.draw_arc(w.center(), sim.t.shield_radius, 0, TAU, 28, Color(sc, 0.95 if hot else 0.5), 2.0 if hot else 1.0)
+
+
+## Coffres, portails et vent.
+func _light_places() -> void:
 	for c in sim.chests:
 		UI.glow(_lights, c.pos - Vector2(0, 5), 14.0 + sin(clock * 4.0) * 2.0, Color(UI.GOLD, 0.45))
 	for i in sim.portals.size():
@@ -620,28 +566,28 @@ func _draw_lights() -> void:
 			var x := fposmod(i * 61.7 + push * clock * (190.0 + i % 4 * 40.0), Arena.W + 60.0) - 30.0
 			var y := fposmod(i * 37.1, Arena.H)
 			_lights.draw_line(Vector2(x, y), Vector2(x - push * 22.0, y), Color(Mods.color("aiolos"), 0.22), 1.0)
-	for s in sim.spells:
-		var c := color(s.owner)
-		var path: PackedVector2Array = _trails.get(s.id, PackedVector2Array())
-		for i in range(1, path.size()):
-			if path[i].distance_to(path[i - 1]) > 40.0:
-				continue   # le sort vient de passer un bord
-			var k := float(i) / path.size()
-			if s.lethal:
-				var j := Vector2(randf_range(-3, 3), randf_range(-3, 3)) * (1.0 - k * 0.6)
-				_lights.draw_line(path[i - 1], path[i] + j, Color(c, k), 1.0 + k * 3.0)
-				_lights.draw_line(path[i - 1] - j, path[i], Color(1, 1, 1, k * 0.8), 1.0)
-			else:
-				_lights.draw_line(path[i - 1], path[i], Color(c, k * 0.6), 1.0)
-		var force := clampf(s.life / 16.0, 0.35, 1.0)   # il faiblit avant de se dissiper
+
+
+func _light_spell(s: Spell) -> void:
+	var c := color(s.owner)
+	var path: PackedVector2Array = _trails.get(s.id, PackedVector2Array())
+	for i in range(1, path.size()):
+		if path[i].distance_to(path[i - 1]) > 40.0:
+			continue   # le sort vient de passer un bord
+		var k := float(i) / path.size()
 		if s.lethal:
-			UI.glow(_lights, s.pos, (20.0 + s.reflects * 3.0) * force, Color(c, 0.9))
-			UI.glow(_lights, s.pos, 8.0 * force, Color.WHITE)
-			_lights.draw_circle(s.pos, s.radius * force, Color.WHITE)
-			if s.mod != "":
-				_lights.draw_arc(s.pos, 7.0, clock * 12.0, clock * 12.0 + 4.0, 12, Mods.color(s.mod), 1.5)
+			var j := Vector2(randf_range(-3, 3), randf_range(-3, 3)) * (1.0 - k * 0.6)
+			_lights.draw_line(path[i - 1], path[i] + j, Color(c, k), 1.0 + k * 3.0)
+			_lights.draw_line(path[i - 1] - j, path[i], Color(1, 1, 1, k * 0.8), 1.0)
 		else:
-			UI.glow(_lights, s.pos, 8.0 * force, Color(c, 0.6))
-			_lights.draw_arc(s.pos, 3.0, clock * 20.0, clock * 20.0 + 4.0, 8, Color(1, 1, 1, 0.8), 1.0)
-	_decor.draw_lights(_lights)
-	fx.draw_lights(_lights)
+			_lights.draw_line(path[i - 1], path[i], Color(c, k * 0.6), 1.0)
+	var force := clampf(s.life / 16.0, 0.35, 1.0)   # il faiblit avant de se dissiper
+	if s.lethal:
+		UI.glow(_lights, s.pos, (20.0 + s.reflects * 3.0) * force, Color(c, 0.9))
+		UI.glow(_lights, s.pos, 8.0 * force, Color.WHITE)
+		_lights.draw_circle(s.pos, s.radius * force, Color.WHITE)
+		if s.mod != "":
+			_lights.draw_arc(s.pos, 7.0, clock * 12.0, clock * 12.0 + 4.0, 12, Mods.color(s.mod), 1.5)
+	else:
+		UI.glow(_lights, s.pos, 8.0 * force, Color(c, 0.6))
+		_lights.draw_arc(s.pos, 3.0, clock * 20.0, clock * 20.0 + 4.0, 8, Color(1, 1, 1, 0.8), 1.0)
