@@ -11,6 +11,9 @@ nécessaire que pour dessiner, pas pour jouer.
    au jeu ; dans les icônes, seuls les calques visibles comptent.
 2. Dessine et enregistre. Test > Animations recharge les mages tout seul ; pour les icônes, relance le jeu.
 
+Le calque `fond` de `mage.aseprite`, vert et verrouillé, sert seulement à mieux voir les gris : le jeu l'ignore. Tu peux le
+masquer ou changer sa couleur.
+
 Reste en couleurs **RGB** (Sprite > Color Mode) et garde la taille du document. L'opacité des calques et les modes de fusion
 sont ignorés : seuls comptent les pixels.
 
