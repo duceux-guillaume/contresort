@@ -406,7 +406,8 @@ func _clashes() -> void:
 		for j in range(i + 1, spells.size()):
 			var a := spells[i]
 			var b := spells[j]
-			if a.dead or b.dead or not a.lethal or not b.lethal or a.owner == b.owner or allies(a.owner, b.owner):
+			if a.dead or b.dead or not a.lethal or not b.lethal or a.owner == b.owner or allies(a.owner, b.owner) \
+					or (a.salvo != 0 and a.salvo == b.salvo):   # une salve renvoyée ne se heurte pas elle-même
 				continue
 			var d := Arena.delta(a.pos, b.pos)
 			# Face à face, deux sorts rapides pourraient se croiser entre deux ticks.
@@ -537,31 +538,19 @@ func _steal(a: Wizard, b: Wizard, d: Vector2) -> void:
 	emit("vol", {"joueur": thief.index, "a": victim.index, "bonus": loot, "pos": thief.center()})
 
 
+## Tue à découvert et de près ; plus loin ou derrière un mur, l'onde de choc repousse. Le lanceur est toujours repoussé.
 func explode(pos: Vector2, by: int) -> void:
 	emit("explosion", {"joueur": by, "pos": pos})
 	for w in wizards:
 		var d := Arena.delta(pos, w.center())
-		if spares(by, w.index):
-			continue
-		if w.index == by and w.alive and d.length() <= t.ekrixi_radius + 5.0:
-			# Son propre souffle propulse le lanceur : de quoi s'envoler, pas mourir.
-			var lift := d.normalized() if d.length() > 1.0 else Vector2.UP
-			w.vx = lift.x * t.ekrixi_jump
-			w.vy = minf(lift.y * t.ekrixi_jump, -t.ekrixi_jump * 0.6)
-			w.on_ground = false
-			w.can_dash = true
-			w.move_lock = 8
-			continue
-		if not w.alive or w.dash_t > 0 or w.invuln_t > 0 or d.length() > t.ekrixi_radius + 5.0 \
-				or not arena.ray_clear(pos, d):
+		if spares(by, w.index) or not w.alive or w.dash_t > 0 or w.invuln_t > 0 or locked or d.length() > t.ekrixi_wave:
 			continue
 		var away := d.normalized() if d.length() > 1.0 else Vector2.UP
-		if w.shield_age >= 0 or w.guard_t > 0:
-			w.vx = away.x * t.repel_speed
-			w.vy = -1.6
-			w.move_lock = 8
-		elif not locked:
+		var covered := w.shield_age >= 0 or w.guard_t > 0
+		if w.index != by and not covered and d.length() <= t.ekrixi_radius + 5.0 and arena.ray_clear(pos, d):
 			w.strike(self, by, "ekrixi", away)
+		else:
+			w.blast(self, by, away)
 
 
 # --- Camps ---

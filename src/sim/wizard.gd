@@ -55,6 +55,11 @@ var portal_cd := 0
 var invuln_t := 0
 
 # Bonus ramassés.
+var salvo: Spell = null     ## Triaina : premier tir de la salve en cours
+var salvo_dir := Vector2.ZERO
+var salvo_left := 0
+var salvo_t := 0
+var aigis_salvo := 0  ## salve qui a brisé Aigis
 var spell_mod := ""   ## pour le prochain Keravnos
 var aigis := false
 var phygi := false
@@ -150,6 +155,7 @@ func step(sim: MatchSim, mask: int) -> void:
 		_move(sim)
 		return
 	if frozen_t > 0:
+		salvo_left = 0
 		frozen_t -= 1
 		vx = 0.0
 		vy = 0.0
@@ -158,6 +164,7 @@ func step(sim: MatchSim, mask: int) -> void:
 			sim.emit("degel", {"joueur": index})
 		return
 
+	_follow_up(sim)
 	var d := Intent.dir(mask)
 	if cast_t > 0:
 		cast_t -= 1
@@ -497,7 +504,6 @@ func _cast(sim: MatchSim, d: Vector2i) -> void:
 		match s.mod:
 			"logchi": s.pierce = t.logchi_walls
 			"echo": s.bounces = t.echo_bounces
-			"triaina": s.life = t.triaina_life
 			"kynigos":
 				s.speed = t.kynigos_speed
 				s.life = t.kynigos_life
@@ -506,17 +512,39 @@ func _cast(sim: MatchSim, d: Vector2i) -> void:
 	sim.emit("tir", {"joueur": index, "sort": s.id, "mortel": s.lethal, "pos": s.pos,
 		"dir": s.dir, "aide": rad_to_deg(wanted.angle_to(s.dir)), "mod": s.mod})
 	if s.mod == "triaina":
-		for side: float in [-1.0, 1.0]:
-			var extra := Spell.new()
-			extra.owner = index
-			extra.mod = s.mod
-			extra.pos = s.pos
-			extra.dir = s.dir.rotated(deg_to_rad(t.triaina_angle) * side)
-			extra.speed = s.speed
-			extra.radius = s.radius
-			extra.life = s.life
-			extra.max_life = s.life
-			sim.add_spell(extra)
+		s.salvo = s.id
+		salvo = s
+		salvo_dir = s.dir
+		salvo_left = t.triaina_shots - 1
+		salvo_t = t.triaina_gap
+
+
+## Triaina : les tirs suivants partent d'où se trouve le mage, dans la direction du premier.
+func _follow_up(sim: MatchSim) -> void:
+	if salvo_left <= 0:
+		return
+	if stun_t > 0:   # frappé, il lâche sa salve
+		salvo_left = 0
+		return
+	salvo_t -= 1
+	if salvo_t > 0:
+		return
+	salvo_t = sim.t.triaina_gap
+	salvo_left -= 1
+	var s := Spell.new()
+	s.owner = index
+	s.mod = salvo.mod
+	s.salvo = salvo.id
+	s.pos = Arena.wrap(chest())
+	s.dir = salvo_dir
+	s.speed = sim.t.lethal_speed
+	s.radius = salvo.radius
+	s.homing = salvo.homing
+	s.low = salvo.low
+	s.life = salvo.max_life
+	s.max_life = s.life
+	sim.add_spell(s)
+	sim.emit("salve", {"joueur": index, "sort": s.id, "pos": s.pos, "dir": s.dir})
 
 
 ## Forte aide à la visée : si un rival visible est dans le secteur visé, on tire pile dessus.
@@ -589,6 +617,31 @@ func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 	else:
 		frozen_t = sim.t.freeze_ticks
 		sim.emit("pagos", {"joueur": index, "par": by, "pos": center()})
+
+
+## Onde de choc d'Ekrixi : projette et sonne comme Othisi, mais loin de l'explosion, et sans toucher aux bonus.
+func blast(sim: MatchSim, by: int, away: Vector2) -> void:
+	if frozen_t > 0:
+		shatter(sim, by)
+		return
+	ledge = 0
+	dive = false
+	sliding = false
+	cast_t = 0
+	vx = away.x * sim.t.ekrixi_push
+	vy = minf(away.y * sim.t.ekrixi_push, -sim.t.push_lift)
+	on_ground = false
+	if shield_age >= 0 or guard_t > 0:   # protégé : repoussé, mais pas sonné
+		move_lock = 8
+	elif by != index or sim.t.ekrixi_self_stun:
+		if stun_t == 0:
+			pushed = stun_immune == 0
+			drop = 0.0
+			stun_t = sim.t.push_stun if pushed else sim.t.push_stun_short
+	else:
+		can_dash = true
+		move_lock = 14
+	sim.emit("souffle", {"joueur": index, "par": by, "pos": center()})
 
 
 ## Figé, le moindre contact ou sort brise le mage comme une statue de glace.
@@ -683,4 +736,4 @@ func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 
 func state() -> Array:
 	return [team, kind, lives, cast_t, ward_cd, spawn_t, height, ledge, dive, sliding, x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
-		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, pushed, revive_t, bonuses()]
+		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, pushed, revive_t, salvo_left, salvo_t, aigis_salvo, bonuses()]

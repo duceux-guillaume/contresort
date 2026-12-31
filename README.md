@@ -57,11 +57,8 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 
 ## Version web (itch.io)
 
-`./contresort.sh web` prépare `export/contresort-web.zip` (modèles d'export Web de Godot requis).
-
-1. Sur itch.io : nouveau projet, type **HTML**, puis dépose le zip et coche « This file will be played in the browser ».
-2. Taille de la fenêtre : 1152 × 648, bouton plein écran activé. « SharedArrayBuffer » n'est pas nécessaire.
-3. Visibilité **Restricted** avec un mot de passe pour rester entre amis.
+`./contresort.sh publier` fabrique la version web et l'envoie sur https://papadork.itch.io/contresort (butler, déjà connecté).
+Textes, réglages et images de la page : `publication/page.md`. `./contresort.sh web` fait seulement le zip, sans rien envoyer.
 
 Dans un navigateur : P met en pause (Échap quitte aussi le plein écran), et le menu pause permet de télécharger le log.
 `-- --demo` lance deux bots contre une grosse vague et affiche les images par seconde dans la console.

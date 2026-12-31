@@ -378,8 +378,6 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	var lethal := me.lethal_ready()
 	var mod := me.spell_mod if lethal else ""
 	var reach := 110.0 if sim.arena_mod == "nyx" else 225.0
-	if mod == "triaina":
-		reach = minf(reach, sim.t.triaina_life * sim.t.lethal_speed * 0.95)
 	var best := INF
 	var aim := Vector2.ZERO
 	var eager := false

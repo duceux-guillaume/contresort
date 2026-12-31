@@ -3,10 +3,10 @@ class_name Mods
 ## ou "arene" (une manche).
 
 const ALL := {
-	"ekrixi": {"type": "sort", "nom": "Ekrixi", "texte": "explose ; ton propre souffle te propulse", "couleur": "ff7a3c"},
+	"ekrixi": {"type": "sort", "nom": "Ekrixi", "texte": "explose ; l'onde projette tout le monde, même derrière un mur", "couleur": "ff7a3c"},
 	"logchi": {"type": "sort", "nom": "Logchi", "texte": "traverse un mur", "couleur": "c8d4ff"},
 	"echo": {"type": "sort", "nom": "Echo", "texte": "3 rebonds", "couleur": "7dffb0"},
-	"triaina": {"type": "sort", "nom": "Triaina", "texte": "3 tirs, portée courte", "couleur": "ffd76a"},
+	"triaina": {"type": "sort", "nom": "Triaina", "texte": "3 tirs coup sur coup, perce Aigis", "couleur": "ffd76a"},
 	"kynigos": {"type": "sort", "nom": "Kynigos", "texte": "lent, mais contourne les murs", "couleur": "ff6fa8"},
 	"skia": {"type": "joueur", "nom": "Skia", "texte": "invisible, révélé par un tir ou un dash", "couleur": "9b8cff"},
 	"hermes": {"type": "joueur", "nom": "Hermes", "texte": "vitesse", "couleur": "5cf2ff"},

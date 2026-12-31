@@ -101,18 +101,18 @@ static func _mods() -> Array[Dictionary]:
 		"ekrixi": {"places": duel, "touches": [[0, 50, 52, SPELL]], "voir": ["tir", "explosion", "mort"]},
 		"logchi": {"places": duel, "murs": [Rect2i(15, 8, 2, 4)], "touches": [[0, 50, 52, SPELL]], "voir": ["tir", "mort"]},
 		"echo": {"murs": [Rect2i(21, 5, 2, 7), Rect2i(11, 5, 10, 1)], "touches": [[0, 50, 52, SPELL | R | U]], "voir": ["tir", "rebond"]},
-		"triaina": {"places": duel, "touches": [[0, 50, 52, SPELL]], "voir": ["tir", "mort"]},
+		"triaina": {"murs": [Rect2i(21, 7, 2, 5)], "touches": [[0, 50, 52, SPELL]], "voir": ["tir", "salve", "impact"]},
 		"kynigos": {"places": duel, "murs": [Rect2i(15, 8, 2, 4)], "touches": [[0, 50, 52, SPELL]], "duree": 260, "voir": ["tir", "mort"]},
-		"skia": {"touches": STROLL + [[0, 60, 62, SPELL]], "duree": 240, "voir": ["tir"]},
+		"skia": {"murs": [Rect2i(22, 7, 2, 5)], "touches": STROLL + [[0, 60, 62, SPELL]], "duree": 240, "voir": ["tir"]},
 		"hermes": {"touches": [[0, 20, 62, R], [0, 90, 132, L]]},
 		"aigis": {"places": duel, "touches": [[1, 50, 52, SPELL]], "voir": ["tir", "aigis_brise"]},
-		"ikaros": {"touches": [[0, 30, 65, JUMP | R], [0, 80, 100, JUMP]], "voir": ["saut", "atterrit"]},
+		"ikaros": {"touches": [[0, 30, 44, JUMP | R], [0, 60, 70, JUMP | R], [0, 90, 98, JUMP | L]], "voir": ["saut", "atterrit"]},
 		"phygi": {"places": duel, "touches": [[1, 50, 52, SPELL]], "voir": ["tir", "evasion"]},
-		"nyx": {"touches": STROLL + [[0, 95, 97, SPELL]], "duree": 240, "voir": ["tir"]},
+		"nyx": {"murs": [Rect2i(22, 7, 2, 5)], "touches": STROLL + [[0, 95, 97, SPELL]], "duree": 240, "voir": ["tir"]},
 		"selene": {"touches": [[0, 30, 90, JUMP | R]], "voir": ["saut"]},
 		"aiolos": {"touches": [[0, 50, 52, SPELL | U]], "voir": ["tir"]},
 		"hekate": {"touches": [[0, 40, 90, R]], "voir": ["portail"]},
-		"chronos": {"touches": STROLL + [[0, 95, 97, SPELL]], "duree": 240, "voir": ["tir"]},
+		"chronos": {"murs": [Rect2i(22, 7, 2, 5)], "touches": STROLL + [[0, 95, 97, SPELL]], "duree": 240, "voir": ["tir"]},
 	}
 	var out: Array[Dictionary] = []
 	for id: String in Mods.ALL:
@@ -172,6 +172,12 @@ static func _effects() -> Array[Dictionary]:
 			var c := Chest.new(Vector2i(17, 11), "hermes")
 			s.chests.append(c)
 			s.emit("coffre", {"pos": c.pos, "bonus": c.bonus})}, "voir": ["coffre", "coffre_ouvert"]},
+		{"nom": "Ekrixi : l'onde à travers un mur", "places": [Vector2i(12, 11), Vector2i(17, 11)], "murs": [Rect2i(15, 8, 1, 4)], "touches": shot,
+			"regle": func(s: MatchSim) -> void: s.wizards[0].give("ekrixi"), "voir": ["explosion", "souffle"]},
+		{"nom": "Triaina contre une protection", "places": duel, "touches": shot + [[1, 58, 60, GUARD]], "regle": func(s: MatchSim) -> void: s.wizards[0].give("triaina"), "voir": ["renvoi", "mort"]},
+		{"nom": "Triaina contre Aigis", "places": duel, "touches": shot, "regle": func(s: MatchSim) -> void:
+			s.wizards[0].give("triaina")
+			s.wizards[1].give("aigis"), "voir": ["salve", "aigis_brise", "mort"]},
 		{"nom": "Bonus perdu", "places": duel, "touches": [[1, 50, 52, SPELL]], "regle": func(s: MatchSim) -> void:
 			s.wizards[1].lethal_cd = 400
 			s.wizards[0].give("hermes"), "voir": ["bonus_perdu"]},

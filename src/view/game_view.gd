@@ -24,6 +24,7 @@ var _moves := {}               # joueur -> [mouvement, tick de début]
 var _squash := {}              # joueur -> échelle
 var _trails := {}              # sort -> positions
 var _ghosts: Array[Dictionary] = []
+var _veil := {}                # joueur -> 0 invisible (Skia), 1 visible
 
 
 func _init() -> void:
@@ -97,12 +98,18 @@ func _build_ahead() -> void:
 			return
 
 
+## Part visible d'un mage, de 0 à 1.
+func shown(w: Wizard) -> float:
+	return _veil.get(w.index, 1.0 if w.is_visible() else 0.0)
+
+
 ## Oublie les effets en cours, après un saut dans un rejeu.
 func reset() -> void:
 	fx.clear()
 	_ghosts.clear()
 	_moves.clear()
 	_trails.clear()
+	_veil.clear()
 	_new_round()
 
 
@@ -228,6 +235,7 @@ func _react(e: Dictionary) -> void:
 		"explosion":
 			fx.burst(e.pos, 60, Color("ff9a4a"), 4.0, 0.6)
 			fx.burst(e.pos, 20, Color.WHITE, 2.5, 0.35)
+			fx.ring(e.pos, sim.t.ekrixi_wave, Color("ffd0a8"))   # portée de l'onde
 			fx.ring(e.pos, sim.t.ekrixi_radius, Color("ff7a3c"))
 			fx.ring(e.pos, sim.t.ekrixi_radius * 0.6, Color.WHITE)
 			fx.jolt(7.0)
@@ -285,6 +293,9 @@ func _react(e: Dictionary) -> void:
 			if e.mortel:
 				fx.jolt(2.0)
 				fx.ring(e.pos + e.dir * 8.0, 14, c)
+		"salve":
+			fx.burst(e.pos + e.dir * 8.0, 10, color(e.joueur), 2.0, 0.3, e.dir)
+			fx.ring(e.pos + e.dir * 8.0, 10, color(e.joueur))
 		"impact":
 			fx.burst(e.pos, 16 if e.mortel else 5, Color("ffe9b8"), 1.8, 0.4)
 			if e.mortel:
@@ -322,6 +333,8 @@ func _react(e: Dictionary) -> void:
 			fx.burst(e.pos, 14, Color("bdf3ff"), 1.4, 0.5)
 		"othisi":
 			fx.burst(e.pos, 10, Color("f3e6ff"), 1.8, 0.35)
+		"souffle":
+			fx.burst(e.pos, 10, Color("ffd0a8"), 1.8, 0.35)
 		"degel":
 			fx.burst(sim.wizards[e.joueur].center(), 12, Color("bdf3ff"), 1.8, 0.4)
 		"recharge":
@@ -354,6 +367,8 @@ func advance(delta: float) -> void:
 	_ghosts = _ghosts.filter(func(g: Dictionary) -> bool: return g.life > 0.0)
 	for i: int in _squash:
 		_squash[i] = (_squash[i] as Vector2).move_toward(Vector2.ONE, delta * 3.0)
+	for w in sim.wizards:   # Skia : on apparaît vite, on s'efface en douceur
+		_veil[w.index] = move_toward(shown(w), 1.0 if w.is_visible() or not w.alive else 0.0, delta * (7.0 if w.is_visible() else 3.0))
 	_update_night()
 	_arena.advance(delta)
 	_decor.advance(delta, sim, fx.shake)
@@ -391,8 +406,8 @@ func _update_night() -> void:
 		return
 	var l := PackedVector3Array()
 	for w in sim.wizards:
-		if w.alive and w.is_visible():
-			l.append(Vector3(w.center().x, w.center().y, 46.0 if w.lethal_ready() else 32.0))
+		if w.alive and shown(w) > 0.0:
+			l.append(Vector3(w.center().x, w.center().y, (46.0 if w.lethal_ready() else 32.0) * shown(w)))
 	for s in sim.spells:
 		l.append(Vector3(s.pos.x, s.pos.y, 78.0 if s.lethal else 40.0))
 	for w: Wizard in sim.wizards.slice(0, sim.players):
@@ -417,6 +432,18 @@ func _draw_ice(p: Vector2, w: float, h: float, left: int) -> void:
 	_actors.draw_rect(q, Color("e8fbff"), false, 1.0)
 	_actors.draw_line(q.position + Vector2(3, 6), q.position + Vector2(8, 2), Color(1, 1, 1, 0.9), 1.0)
 	_actors.draw_line(q.position + Vector2(3, 10), q.position + Vector2(5, 8), Color(1, 1, 1, 0.7), 1.0)
+
+
+## Aile d'Ikaros, attachée au dos. De profil, l'aile lointaine passe derrière le corps et dépasse un peu.
+func _draw_wing(p: Vector2, w: Wizard, far: bool, seen: float) -> void:
+	var back := -w.facing
+	var flap := sin(clock * 22.0 - (0.5 if far else 0.0)) * 4.0
+	var root := p + Vector2(back * (0 if far else 2), -5 if w.low else -11)
+	var tip := root + Vector2(back * (9 if far else 14), (-12 if far else -7) - flap)
+	var c := Color("b9b6d6") if far else Color.WHITE
+	_actors.draw_colored_polygon(PackedVector2Array([root + Vector2(0, -1), tip, root.lerp(tip, 0.75) + Vector2(back * 1.0, 5.0), root.lerp(tip, 0.4) + Vector2(0, 6.0), root + Vector2(0, 3)]), Color(c, 0.9 * seen))
+	for k: float in [0.45, 0.75]:   # plumes
+		_actors.draw_line(root.lerp(tip, k), root.lerp(tip, k) + Vector2(back * 0.5, 5.0), Color(Color("8f8cb8"), seen), 1.0)
 
 
 ## Étoiles au-dessus d'un corps sonné.
@@ -502,8 +529,9 @@ func _draw_actors() -> void:
 			f = mini(int(k * a.frames), a.frames - 1)
 			lift.y = _lift(w)
 			tint = tint.lerp(Color(1.15, 1.15, 1.2), k)
-		if w.alive and not w.is_visible():
-			tint.a = 0.05   # un frémissement, pour qui regarde bien
+		var seen := shown(w)
+		if w.alive and seen < 1.0:
+			tint.a = lerpf(0.05, 1.0, seen)   # un frémissement, pour qui regarde bien
 		var rival := w.index >= skins.size()
 		if w.alive and w.spawn_t > 0:
 			tint.a = 1.0 - float(w.spawn_t) / sim.t.spawn_ticks
@@ -516,24 +544,24 @@ func _draw_actors() -> void:
 			if tint.a == 0.0:
 				continue
 		for p in _copies(w.foot()):
+			var winged := w.alive and w.ikaros and seen > 0.0
+			if winged:
+				_draw_wing(p, w, true, seen)
 			UI.sprite(_actors, a, f, p + lift, w.facing, _squash.get(w.index, Vector2.ONE), tint)
+			if winged:
+				_draw_wing(p, w, false, seen)
 			if w.frozen_t > 0:
 				_draw_ice(p, 11, 17, w.frozen_t)
-			elif w.stun_t > 0 and w.is_visible():
+			elif w.stun_t > 0 and seen > 0.0:
 				_draw_daze(p - Vector2(0, 27))
-			if w.alive and w.ikaros and w.is_visible():
-				var flap := sin(clock * 22.0) * 4.0
-				for side: int in [-1, 1]:
-					_actors.draw_colored_polygon(PackedVector2Array([p + Vector2(side * 2, -10), p + Vector2(side * 14, -17 - flap),
-						p + Vector2(side * 11, -9 - flap * 0.4), p + Vector2(side * 3, -6)]), Color(1, 1, 1, 0.75))
-			if w.alive and w.is_visible():
+			if w.alive and seen > 0.0:
 				var icons := w.bonuses()
 				for k in icons.size():
-					Icons.small(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 13, -34), icons[k])
-			if w.alive and w.lethal_cd > 0 and w.is_visible() and not rival:
+					Icons.small(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 13, -34), icons[k], 1.0, seen)
+			if w.alive and w.lethal_cd > 0 and seen > 0.0 and not rival:
 				var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
-				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6))
-				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), color(w.index))
+				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6 * seen))
+				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), Color(color(w.index), seen))
 		if not w.alive and not rival and sim.can_revive() and not sim.locked and not _floats(w):
 			_draw_fallen(w)
 		if show_hitboxes:
@@ -562,16 +590,16 @@ func _draw_lights() -> void:
 		if w.ward and w.ward_cd == 0 and w.stun_t == 0 and w.frozen_t == 0:
 			var mid := 0.0 if w.facing > 0 else PI
 			_lights.draw_arc(w.center(), 13.0, mid - 1.1, mid + 1.1, 14, Color(Color("9fd0ff"), 0.4 if w.cast_t > 0 else 0.95), 2.0)
-		if w.aigis and w.is_visible():
-			_lights.draw_arc(w.center(), 11.0, clock * 3.0, clock * 3.0 + 4.5, 20, Color(Mods.color("aigis"), 0.7), 1.0)
-		if w.hermes and w.is_visible() and absf(w.vx) > 1.0:
+		if w.aigis and shown(w) > 0.0:
+			_lights.draw_arc(w.center(), 11.0, clock * 3.0, clock * 3.0 + 4.5, 20, Color(Mods.color("aigis"), 0.7 * shown(w)), 1.0)
+		if w.hermes and shown(w) > 0.0 and absf(w.vx) > 1.0:
 			for k in 3:
 				var y := w.y + 3 + k * 4
-				_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6), 1.0)
-		if w.lethal_ready() and w.frozen_t == 0 and w.cast_t == 0 and w.is_visible():
+				_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6 * shown(w)), 1.0)
+		if w.lethal_ready() and w.frozen_t == 0 and w.cast_t == 0 and shown(w) > 0.0:
 			var tip := w.foot() + Vector2(w.facing * 8, -5 if w.low else -11)
-			UI.glow(_lights, tip, 11.0 + sin(clock * 8.0) * 2.0, Color(c, 0.8))
-			UI.glow(_lights, tip, 4.0, Color.WHITE)
+			UI.glow(_lights, tip, 11.0 + sin(clock * 8.0) * 2.0, Color(c, 0.8 * shown(w)))
+			UI.glow(_lights, tip, 4.0, Color(Color.WHITE, shown(w)))
 		if w.shield_age >= 0:
 			var hot := w.shield_age < sim.t.parry_window
 			var sc := Color.WHITE if hot else c

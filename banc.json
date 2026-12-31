@@ -41,44 +41,44 @@
 			8
 		],
 		"echo|triaina": [
-			61,
-			55,
+			48,
+			68,
 			4
 		],
 		"ekrixi|aigis": [
-			39,
-			81,
-			0
-		],
-		"ekrixi|echo": [
-			62,
-			51,
-			7
-		],
-		"ekrixi|hermes": [
-			58,
-			58,
+			50,
+			66,
 			4
 		],
+		"ekrixi|echo": [
+			65,
+			51,
+			4
+		],
+		"ekrixi|hermes": [
+			55,
+			60,
+			5
+		],
 		"ekrixi|ikaros": [
-			69,
-			49,
+			65,
+			53,
 			2
 		],
 		"ekrixi|kynigos": [
+			52,
 			57,
-			57,
-			6
+			11
 		],
 		"ekrixi|logchi": [
-			51,
+			49,
 			65,
-			4
+			6
 		],
 		"ekrixi|phygi": [
-			33,
-			87,
-			0
+			47,
+			69,
+			4
 		],
 		"ekrixi|skia": [
 			53,
@@ -86,9 +86,9 @@
 			3
 		],
 		"ekrixi|triaina": [
-			58,
-			61,
-			1
+			51,
+			63,
+			6
 		],
 		"hermes|aigis": [
 			28,
@@ -171,9 +171,9 @@
 			3
 		],
 		"logchi|triaina": [
-			65,
-			53,
-			2
+			57,
+			62,
+			1
 		],
 		"skia|aigis": [
 			30,
@@ -196,34 +196,34 @@
 			1
 		],
 		"triaina|aigis": [
-			32,
-			88,
-			0
-		],
-		"triaina|hermes": [
-			59,
-			61,
-			0
-		],
-		"triaina|ikaros": [
-			64,
-			55,
-			1
-		],
-		"triaina|kynigos": [
-			52,
-			64,
+			48,
+			68,
 			4
 		],
+		"triaina|hermes": [
+			62,
+			53,
+			5
+		],
+		"triaina|ikaros": [
+			66,
+			52,
+			2
+		],
+		"triaina|kynigos": [
+			64,
+			51,
+			5
+		],
 		"triaina|phygi": [
-			32,
-			88,
-			0
+			36,
+			83,
+			1
 		],
 		"triaina|skia": [
-			51,
-			69,
-			0
+			52,
+			65,
+			3
 		],
 		"|aigis": [
 			29,
@@ -236,9 +236,9 @@
 			5
 		],
 		"|ekrixi": [
-			50,
-			67,
-			3
+			47,
+			66,
+			7
 		],
 		"|hermes": [
 			53,
@@ -271,10 +271,10 @@
 			2
 		],
 		"|triaina": [
-			58,
-			61,
-			1
+			51,
+			67,
+			2
 		]
 	},
-	"version": "0.7.0"
+	"version": "0.8.3"
 }

@@ -37,7 +37,7 @@ func test_ekrixi_kills_around_impact_and_lifts_caster() -> void:
 	sim = _two(Vector2i(28, 16), Vector2i(3, 16))
 	ev = _fire(sim, "ekrixi", 20)
 	check(first(ev, "mort").is_empty() and sim.wizards[0].alive, "le lanceur survit à son souffle")
-	check(sim.wizards[0].vy < -1.0 or sim.wizards[0].y < 170, "et s'envole")
+	check(not first(ev, "souffle").is_empty(), "et il est projeté")
 
 
 func test_logchi_crosses_one_wall() -> void:
@@ -61,22 +61,68 @@ func test_echo_bounces_three_times() -> void:
 	equal(n, 3, "rebonds")
 
 
-func test_triaina_three_short_shots() -> void:
+func test_triaina_three_shots_in_a_row() -> void:
 	var sim := _two(Vector2i(4, 16), Vector2i(28, 16))
-	run(sim, 1)
-	_fire(sim, "triaina", 1)
+	var ev := _fire(sim, "triaina", 1 + 2 * sim.t.triaina_gap)
 	equal(sim.spells.size(), 3, "3 sorts")
-	run(sim, 40)
-	check(sim.wizards[1].alive, "portée courte")
+	equal(ev.filter(func(e: Dictionary) -> bool: return e.e == "salve").size(), 2, "deux tirs suivent le premier")
+	for s in sim.spells:
+		check(absf(s.dir.angle_to(sim.spells[0].dir)) < 0.05, "même direction")
+	run(sim, 60)
+	check(not sim.wizards[1].alive, "longue portée")
 
 
-func test_one_parry_covers_grouped_shots() -> void:
-	var sim := _two(Vector2i(5, 16), Vector2i(8, 16))
-	sim.wizards[0].invuln_t = 200
-	sim.wizards[0].give("triaina")
-	run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
-	run(sim, 60, {1: Intent.PROTECT})
-	check(sim.wizards[1].alive, "un renvoi parfait couvre les tirs groupés")
+func test_triaina_pierces_aigis() -> void:
+	for mod: String in ["triaina", "logchi"]:
+		var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
+		sim.wizards[1].give("aigis")
+		var ev := _fire(sim, mod, 40)
+		check(not first(ev, "aigis_brise").is_empty(), "Aigis brisé par " + mod)
+		equal(sim.wizards[1].alive, mod != "triaina", "le deuxième tir de la salve tue, pas un tir seul")
+
+
+func test_protection_stops_two_shots_not_three() -> void:
+	var stopped := {}
+	for wait in 14:
+		var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
+		sim.wizards[0].invuln_t = 200
+		sim.wizards[0].give("triaina")
+		run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
+		run(sim, wait)
+		var ev := run(sim, 1, {1: Intent.PROTECT})
+		ev.append_array(run(sim, 50))
+		for how: String in ["blocage", "renvoi"]:
+			if not first(ev, how).is_empty():
+				stopped[how] = true
+				check(not sim.wizards[1].alive, "%s à %d ticks : le troisième tir passe" % [how, wait])
+		check(first(ev, "collision").is_empty(), "la salve ne se heurte pas elle-même")
+	equal(stopped.size(), 2, "blocage et renvoi essayés")
+
+
+func test_dash_escapes_the_salvo() -> void:
+	var safe := 0
+	for wait in 14:
+		var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
+		sim.wizards[0].give("triaina")
+		run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
+		run(sim, wait)
+		run(sim, 1, {1: Intent.DASH | Intent.LEFT})
+		run(sim, 50)
+		safe += int(sim.wizards[1].alive)
+	check(safe >= 2 and safe < 14, "un dash bien placé traverse les trois tirs (%d instants sur 14)" % safe)
+
+
+func test_ekrixi_wave_pushes_through_walls() -> void:
+	var a := box()
+	for y in range(10, 17):
+		a.set_cell(12, y, true)
+	var sim := _two(Vector2i(9, 16), Vector2i(14, 16), a)
+	var ev := _fire(sim, "ekrixi", 12)
+	var hit := ev.filter(func(e: Dictionary) -> bool: return e.e == "souffle").map(func(e: Dictionary) -> int: return e.joueur)
+	hit.sort()
+	equal(hit, [0, 1], "l'onde touche le lanceur et l'autre côté du mur")
+	check(sim.wizards[1].alive and sim.wizards[1].stun_t > 0 and sim.wizards[1].vx > 1.0, "repoussé et sonné, pas tué")
+	check(sim.wizards[0].vx < -1.0, "le lanceur recule aussi")
 
 
 func test_kynigos_hunts() -> void:
@@ -101,7 +147,8 @@ func test_kynigos_goes_around_walls() -> void:
 func test_spells_fade_out() -> void:
 	var sim := _two(Vector2i(4, 16), Vector2i(29, 16))
 	sim.wizards[1].alive = false
-	var e := first(_fire(sim, "triaina"), "extinction")
+	sim.t.lethal_life = 20
+	var e := first(_fire(sim, "logchi"), "extinction")
 	check(e.has("dir") and e.mortel and e.joueur == 0, "dissipation décrite pour l'affichage")
 
 

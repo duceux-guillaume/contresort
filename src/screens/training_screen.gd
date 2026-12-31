@@ -31,7 +31,7 @@ func _init(p_mod: String, p_device: String, p_foe := "") -> void:
 		sim.set_arena_mod(mod)
 	elif mod != "":
 		sim.t.durable_delay = 90
-		sim.options = {"durables": [mod]}
+		sim.options = {"durables": [mod, mod].slice(0, sim.players)}   # l'adversaire a le même
 
 
 ## Le novice vient à portée, montre son geste, puis tire : de quoi travailler l'esquive et le renvoi.

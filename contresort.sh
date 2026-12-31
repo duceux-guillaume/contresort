@@ -6,6 +6,7 @@
 # ./contresort.sh voir <log>       regarde un combat
 # ./contresort.sh banc [duels]     bots contre bots, tous les bonus deux à deux (120 duels par opposition)
 # ./contresort.sh web              prépare export/contresort-web.zip, à déposer sur itch.io
+# ./contresort.sh publier          fabrique la version web et l'envoie sur itch.io (butler)
 # ./contresort.sh dessiner-sons    synthétise les sons manquants (--tout : refait tout ; ffmpeg requis)
 # ./contresort.sh exporter-skins   skins/mage.aseprite vers les images du jeu, après une retouche dans Aseprite
 # ./contresort.sh dessiner-skins   redessine skins/mage.aseprite de zéro (--tout : même s'il existe, tes retouches sont perdues)
@@ -65,6 +66,10 @@ case "$cmd" in
     rm -f "$ici/export/contresort-web.zip"
     (cd "$ici/export/web" && python3 -m zipfile -c ../contresort-web.zip *)
     du -h "$ici/export/contresort-web.zip" ;;
+  publier)
+    "$ici/contresort.sh" web
+    version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$ici/project.godot")"
+    butler push "$ici/export/web" papadork/contresort:html5 --userversion "$version" ;;
   dessiner-sons)
     "${g[@]}" --headless -s res://tools/gen_audio.gd -- "$@"
     shopt -s nullglob
@@ -76,5 +81,5 @@ case "$cmd" in
     fi
     aseprite -b --script-param sortie="$ici/skins/mage.aseprite" --script "$ici/tools/dessiner_mage.lua"
     exporter_skins ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac

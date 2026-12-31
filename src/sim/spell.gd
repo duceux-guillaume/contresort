@@ -14,6 +14,7 @@ var owner_safe := true         ## faux dès que le sort s'est éloigné de son l
 var dodged := {}               ## joueurs qui l'ont déjà traversé en dash
 var dead := false
 var mod := ""                  ## modificateur de sort (voir Mods)
+var salvo := 0                 ## Triaina : numéro commun aux tirs d'une même salve
 var pierce := 0                ## murs encore traversables
 var in_wall := false
 var bounces := 0
@@ -127,16 +128,20 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 			dead = true
 			w.blocked(sim, self)
 		return true
-	# Tirs groupés : la protection qui vient de servir couvre aussi les suivants.
+	# Tirs groupés : la protection qui vient de servir en couvre un deuxième, presque simultané. Pas un troisième.
 	if w.guard_t > 0 and reflects == 0 and d.length() <= sim.t.shield_radius + radius:
+		w.guard_t = 0
 		if w.guard_perfect:
 			_reflect(sim, w)
+			w.guard_t = 0
 		else:
 			dead = true
 		return true
 	if w.distance_to(pos) > radius or sim.locked:
 		return false
-	if w.dash_t > 0 or w.invuln_t > 0:
+	# La salve qui vient de briser Aigis passe au travers du répit : le deuxième tir tue.
+	var safe := w.invuln_t > 0 and (salvo == 0 or salvo != w.aigis_salvo)
+	if w.dash_t > 0 or safe:
 		if not dodged.has(w.index):
 			dodged[w.index] = true
 			sim.emit("esquive", {"joueur": w.index, "sort": id, "pos": pos})
@@ -145,7 +150,8 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 	if lethal:
 		if mod == "ekrixi":
 			sim.explode(pos, owner)
-		if w.alive and w.invuln_t == 0:
+		if w.alive:
+			w.aigis_salvo = salvo if w.aigis else 0
 			w.strike(sim, owner, mod if mod != "" else "keravnos", dir)
 	else:
 		w.harass(sim, owner, dir)

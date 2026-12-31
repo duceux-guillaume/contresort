@@ -97,12 +97,14 @@ var chest_every := 360
 var chest_max := 2
 
 # --- Modificateurs de sort ---
-var ekrixi_radius := 40.0
-var ekrixi_jump := 5.0         ## élan donné au lanceur par son propre souffle
+var ekrixi_radius := 40.0      ## tue à découvert
+var ekrixi_wave := 76.0        ## l'onde repousse et sonne, même à travers un mur, lanceur compris
+var ekrixi_push := 4.6
+var ekrixi_self_stun := true   ## le lanceur est sonné lui aussi
 var logchi_walls := 1
 var echo_bounces := 3
-var triaina_angle := 14.0
-var triaina_life := 22
+var triaina_shots := 3
+var triaina_gap := 3            ## ticks entre deux tirs
 var kynigos_speed := 3.2
 var kynigos_turn := 5.0
 var kynigos_corner := 24.0     ## degrés par tick pour contourner un mur
