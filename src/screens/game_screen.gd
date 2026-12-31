@@ -136,7 +136,7 @@ func on_press(_device: String, mask: int) -> void:
 			main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
 	elif paused:
 		if mask & (Intent.UP | Intent.DOWN):
-			_choice = posmod(_choice + (1 if mask & Intent.DOWN else -1), 4)
+			_choice = posmod(_choice + (1 if mask & Intent.DOWN else -1), pause_lines().size())
 			Sound.play("menu")
 		elif mask & (Intent.LEFT | Intent.RIGHT):
 			if _choice == 1 or _choice == 2:
@@ -146,10 +146,19 @@ func on_press(_device: String, mask: int) -> void:
 				paused = false
 				for p: Dictionary in players:
 					main.hub.sample(p.device)
+			elif _choice == 4:
+				log_file.download()
 			elif _choice == 3:
 				main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
 		elif mask & Intent.PROTECT:
 			paused = false
+
+
+func pause_lines() -> Array:
+	var out := ["Reprendre", "Musique   ‹ %d ›" % main.sound.volumes.Musique, "Effets   ‹ %d ›" % main.sound.volumes.Effets, "Retour au salon"]
+	if OS.has_feature("web"):   # dans un navigateur, le dossier des logs n'est pas accessible
+		out.append("Télécharger le log du combat")
+	return out
 
 
 func _draw_overlay() -> void:
@@ -171,7 +180,7 @@ func _draw_overlay() -> void:
 	elif paused:
 		_overlay.draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, 0.55))
 		UI.text(_overlay, Vector2(192, 80), "PAUSE", 24, UI.GOLD, 0)
-		var lines := ["Reprendre", "Musique   ‹ %d ›" % main.sound.volumes.Musique, "Effets   ‹ %d ›" % main.sound.volumes.Effets, "Retour au salon"]
-		for i in 4:
+		var lines := pause_lines()
+		for i in lines.size():
 			UI.text(_overlay, Vector2(192, 104 + i * 15), lines[i], 11, UI.INK if i == _choice else UI.DIM, 0)
-		UI.text(_overlay, Vector2(192, 176), "F9 ou Select : signaler un bug à cet instant", 8, UI.DIM, 0)
+		UI.text(_overlay, Vector2(192, 190), "F9 ou Select : signaler un bug à cet instant", 8, UI.DIM, 0)

@@ -9,5 +9,6 @@ func _ready() -> void:
 		["Survie", func() -> void: main.go(LobbyScreen.new("survie"))],
 		["Test", func() -> void: main.go(TestScreen.new())],
 		["Options", func() -> void: main.go(OptionsScreen.new())],
-		["Quitter", func() -> void: get_tree().quit()],
 	]
+	if not OS.has_feature("web"):   # dans un navigateur, on ferme l'onglet
+		items.append(["Quitter", func() -> void: get_tree().quit()])

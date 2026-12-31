@@ -72,7 +72,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey:
 		if e.echo:
 			return
-		if e.pressed and e.physical_keycode == KEY_ESCAPE:
+		if e.pressed and e.physical_keycode in [KEY_ESCAPE, KEY_P]:   # Échap quitte aussi le plein écran d'un navigateur
 			pause_pressed.emit()
 		elif e.pressed and e.physical_keycode == KEY_F9:
 			bug_pressed.emit()

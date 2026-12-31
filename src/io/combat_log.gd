@@ -72,6 +72,13 @@ func mark_bug(sim: MatchSim) -> void:
 		_file.flush()
 
 
+## Version web : le navigateur enregistre le log dans les téléchargements du joueur.
+func download() -> void:
+	if _file:
+		_file.flush()
+	JavaScriptBridge.download_buffer(FileAccess.get_file_as_bytes(path), path.get_file(), "application/json")
+
+
 func close(sim: MatchSim) -> void:
 	if _file:
 		_line({"k": "fin", "t": sim.tick, "scores": Array(sim.scores), "h": sim.checksum(),

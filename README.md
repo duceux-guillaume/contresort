@@ -37,3 +37,14 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 - **Architecture** : `src/sim` est la simulation, déterministe et sans affichage ; `src/view` la dessine sans la modifier ;
   `src/io` gère commandes, log et rejeu ; `src/screens` contient les écrans.
   Ne jamais utiliser `randf()`, l'horloge ou un nœud Godot dans `src/sim` : le rejeu ne serait plus exact.
+
+## Version web (itch.io)
+
+`./contresort.sh web` prépare `export/contresort-web.zip` (modèles d'export Web de Godot requis).
+
+1. Sur itch.io : nouveau projet, type **HTML**, puis dépose le zip et coche « This file will be played in the browser ».
+2. Taille de la fenêtre : 1152 × 648, bouton plein écran activé. « SharedArrayBuffer » n'est pas nécessaire.
+3. Visibilité **Restricted** avec un mot de passe pour rester entre amis.
+
+Dans un navigateur : P met en pause (Échap quitte aussi le plein écran), et le menu pause permet de télécharger le log.
+`-- --demo` lance deux bots contre une grosse vague et affiche les images par seconde dans la console.

@@ -19,7 +19,42 @@ func _ready() -> void:
 		if arg.begins_with("--voir="):
 			go(ReplayScreen.new(arg.trim_prefix("--voir=")))
 			return
+		if arg == "--demo":
+			_demo()
+			return
 	go(TitleScreen.new())
+
+
+## Mesure de fluidité : deux bots contre une grosse vague, images par seconde dans la console.
+func _demo() -> void:
+	var ids := SkinLib.ids()
+	var g := GameScreen.new([0, 1].map(func(i: int) -> Dictionary: return {"device": "robot", "skin": ids[i], "ready": true, "niveau": "difficile"}), 1, 5, {"mode": "survie", "arenes": false})
+	g.sim.survival.wave = 11
+	go(g)
+	var worst := 0.0
+	var total := 0.0
+	var frames := 0
+	var t0 := Time.get_ticks_usec()
+	while is_instance_valid(g):
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		var dt := (now - t0) / 1000.0
+		t0 = now
+		worst = maxf(worst, dt)
+		total += dt
+		frames += 1
+		if total >= 1000.0:
+			var out := 0
+			for w in g.sim.wizards:
+				out += int(w.alive)
+			print("demo tick %d vague %d mages %d : %.0f img/s, pire image %.0f ms, calcul %.1f ms" % [g.sim.tick, g.sim.survival.wave, out, frames * 1000.0 / total,
+				worst, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
+			worst = 0.0
+			total = 0.0
+			frames = 0
+		if g.sim.phase == MatchSim.Phase.OVER:
+			print("demo finie")
+			return
 
 
 func go(next: Screen) -> void:
