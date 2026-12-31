@@ -1,0 +1,6 @@
+{
+	"nom": "La Sorcière",
+	"base": "apprenti",
+	"pieces": {"cape": "longue", "corps": "robe", "tete": "long", "chapeau": "sorciere", "baguette": "tordue"},
+	"palette": {"#3a3f5c": "#3d2a55", "#565d80": "#7a5aa0", "#272b42": "#291b3b", "#5a3a28": "#c2502e", "#7d5638": "#e87a48"}
+}

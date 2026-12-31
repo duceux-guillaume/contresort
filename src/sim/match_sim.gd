@@ -3,6 +3,8 @@ class_name MatchSim extends RefCounted
 
 enum Phase { INTRO, PLAY, ROUND_END, OVER }
 
+const NAV_STEPS := 420         ## ticks de physique essayés par tick de jeu
+
 var t: Tuning
 var seed_value := 0
 var points_to_win := 5
@@ -23,8 +25,10 @@ var options := {}              ## {"coffres": bool, "arenes": bool}
 var chests: Array[Chest] = []
 var arena_mod := ""            ## modificateur de cette manche (voir Mods)
 var portals: Array[Vector2] = []
-var survival: Survival = null  ## présent en mode survie : pas de duel, des vagues de créatures
-var foes: Array[Foe] = []
+var survival: Survival = null  ## présent en mode survie : pas de duel, des vagues de sorciers
+var players := 0               ## les mages suivants (survie) sont dirigés par la simulation
+var nav: Nav = null            ## carte des déplacements, si un bot la demande
+var history: Array[Dictionary] = []   ## derniers ticks : un bot voit le jeu avec du retard
 var kills := PackedInt32Array()
 var foe_rng := RandomNumberGenerator.new()
 var _next_spell := 1
@@ -33,12 +37,15 @@ var _rng := RandomNumberGenerator.new()
 
 func _init(p_seed: int, count: int, points := 5, tuning: Tuning = null, p_options := {}) -> void:
 	options = p_options
+	players = count
 	t = tuning if tuning else Tuning.new()
 	seed_value = p_seed
 	points_to_win = points
 	scores.resize(count)
 	kills.resize(count)
-	foe_rng.seed = hash([p_seed, "creatures"])
+	foe_rng.seed = hash([p_seed, "adversaires"])
+	if options.get("mode", "") == "fantome":
+		return
 	if options.get("mode", "") == "survie":
 		survival = Survival.new()
 		survival.pause_t = 60
@@ -58,6 +65,15 @@ static func sandbox(p_arena: Arena, cells: Array) -> MatchSim:
 	return s
 
 
+## Copie vide de la même arène, où Nav essaie ses sauts.
+static func ghost(of: MatchSim) -> MatchSim:
+	var s := MatchSim.new(0, 0, 1, of.t, {"mode": "fantome"})
+	s.arena = of.arena
+	s.arena_mod = of.arena_mod
+	s.portals = of.portals
+	return s
+
+
 func emit(kind: String, data := {}) -> void:
 	var e := {"t": tick, "e": kind}
 	e.merge(data)
@@ -72,8 +88,8 @@ func add_spell(s: Spell) -> void:
 
 func alive_count() -> int:
 	var n := 0
-	for w in wizards:
-		n += int(w.alive)
+	for i in players:
+		n += int(wizards[i].alive)
 	return n
 
 
@@ -86,7 +102,8 @@ func _start_round() -> void:
 	spells.clear()
 	wizards.clear()
 	chests.clear()
-	foes.clear()
+	nav = null
+	history.clear()
 	arena = ArenaGen.generate(hash([seed_value, round_no]))
 	_rng.seed = hash([seed_value, round_no, "bonus"])
 	var mod := ""
@@ -98,6 +115,7 @@ func _start_round() -> void:
 	for i in count:
 		var w := Wizard.new()
 		w.index = i
+		w.team = 0 if survival else i
 		var stride := 2 if count == 2 else 1
 		w.place(arena.spawns[(i * stride + round_no - 1) % 4])
 		w.on_ground = true
@@ -109,9 +127,16 @@ func step(intents: PackedInt32Array) -> void:
 	events.clear()
 	tick += 1
 	phase_t += 1
+	if survival:
+		navigation()   # dès le premier tick, pour qu'un rejeu retrouve la même carte au même moment
+	if nav:
+		nav.build(NAV_STEPS)
+		history.append(_snapshot())
+		if history.size() > 45:
+			history.pop_front()
 	match phase:
 		Phase.INTRO:
-			for i in wizards.size():
+			for i in players:
 				wizards[i].prev = intents[i]
 			if phase_t >= t.intro_ticks:
 				phase = Phase.PLAY
@@ -164,16 +189,12 @@ func _settle() -> void:
 
 func _world(intents: PackedInt32Array) -> void:
 	for w in wizards:
-		w.step(self, intents[w.index])
-	for f in foes:
-		f.step(self)
+		w.step(self, intents[w.index] if w.index < players else survival.mask(self, w))
 	for s in spells:
 		if not s.dead:
 			s.step(self)
 	_clashes()
 	_contacts()
-	_foe_contacts()
-	foes = foes.filter(func(f: Foe) -> bool: return f.alive)
 	_chests()
 	spells = spells.filter(func(s: Spell) -> bool: return not s.dead)
 
@@ -183,7 +204,7 @@ func _clashes() -> void:
 		for j in range(i + 1, spells.size()):
 			var a := spells[i]
 			var b := spells[j]
-			if a.dead or b.dead or not a.lethal or not b.lethal or a.owner == b.owner or (survival and (a.owner >= 0) == (b.owner >= 0)):
+			if a.dead or b.dead or not a.lethal or not b.lethal or a.owner == b.owner or allies(a.owner, b.owner):
 				continue
 			var d := Arena.delta(a.pos, b.pos)
 			# Face à face, deux sorts rapides pourraient se croiser entre deux ticks.
@@ -212,7 +233,7 @@ func _contacts() -> void:
 		for b in wizards:
 			if a == b or not a.alive or not b.alive:
 				continue
-			if b.frozen_t > 0 and not locked and a.overlaps(b, -1):
+			if b.frozen_t > 0 and not locked and not allies(a.index, b.index) and a.overlaps(b, -1):
 				b.shatter(self, a.index)
 			elif a.dash_t > 0:
 				_dash_into(a, b)
@@ -227,7 +248,7 @@ func _contacts() -> void:
 
 ## Un dash traverse un mage, sauf s'il a levé sa protection.
 func _dash_into(a: Wizard, b: Wizard) -> void:
-	if b.shield_age < 0:
+	if b.shield_age < 0 or allies(a.index, b.index):
 		return
 	var d := Arena.delta(b.center(), a.center())
 	if a.distance_to(b.center()) > t.shield_radius or a.dash_dir.dot(-d) < 0.0:
@@ -241,7 +262,7 @@ func _stomp(a: Wizard, b: Wizard) -> void:
 	var d := Arena.delta(Vector2(b.x, b.y), Vector2(a.x, a.y + a.height))
 	a.dash_t = 0
 	a.dive = false
-	if survival:   # entre alliés, la tête sert de tremplin
+	if allies(a.index, b.index):   # entre alliés, la tête sert de tremplin
 		a.vy = -t.stomp_bounce
 		a.can_dash = true
 		return
@@ -274,47 +295,6 @@ func _repel(a: Wizard, b: Wizard, what: String, away: Vector2) -> void:
 		b.parry_anim = 18
 
 
-## Créatures : le contact tue, le bouclier repousse, l'écrasement tue, une créature figée se brise.
-func _foe_contacts() -> void:
-	for f in foes:
-		for w in wizards:
-			if not f.alive or f.spawn_t > 0 or not w.alive or locked:
-				continue
-			if f.frozen_t > 0:
-				if f.overlaps(w, -1):
-					f.hurt(self, w.index, 1, "statue")
-				continue
-			if (w.dash_t == 0 or w.diving()) and w.lands_on(f):
-				w.dash_t = 0
-				w.dive = false
-				f.hurt(self, w.index, 1, "ecrasement")
-				w.vy = -t.stomp_bounce
-				w.can_dash = true
-				w.invuln_t = maxi(w.invuln_t, 6)
-				continue
-			if w.shield_age >= 0 and f.harmful() and f.distance_to(w.center()) <= t.shield_radius:
-				_repel_foe(f, w)
-				continue
-			if w.dash_t > 0 or w.invuln_t > 0 or w.guard_t > 0 or not f.harmful() or not f.overlaps(w, 2):
-				continue
-			w.strike(self, f.owner_id(), f.kind, Vector2(signf(Arena.delta(f.center(), w.center()).x), 0))
-
-
-func _repel_foe(f: Foe, w: Wizard) -> void:
-	var perfect := w.shield_age < t.body_parry_window
-	var away := Arena.delta(w.center(), f.center())
-	emit("contre", {"joueur": w.index, "ennemi": f.id, "geste": "contact", "parfait": perfect,
-		"ecart": w.shield_age, "pos": Arena.wrap(w.center() + away.normalized() * 8.0)})
-	w.shield_age = -1
-	w.shield_cd = 0 if perfect else t.shield_block_cooldown
-	w.guard_t = t.guard_grace
-	w.guard_perfect = perfect
-	if perfect:
-		w.parry_anim = 18
-	var speed := (t.repel_perfect_speed if perfect else t.repel_speed) * (0.6 if f.boss() else 1.0)
-	f.push(self, signf(away.x) if away.x != 0.0 else 1.0, speed, (t.foe_stun if perfect else t.foe_stun / 2) / (2 if f.boss() else 1))
-
-
 ## Deux mages qui se touchent rebondissent l'un sur l'autre.
 func _bump(a: Wizard, b: Wizard) -> void:
 	if not a.alive or not b.alive or a.frozen_t > 0 or b.frozen_t > 0 or a.dash_t > 0 or b.dash_t > 0 or a.invuln_t > 0 or b.invuln_t > 0:
@@ -337,10 +317,6 @@ func _bump(a: Wizard, b: Wizard) -> void:
 
 func explode(pos: Vector2, by: int) -> void:
 	emit("explosion", {"joueur": by, "pos": pos})
-	for f in foes:
-		var to := Arena.delta(pos, f.center())
-		if by >= 0 and to.length() < t.ekrixi_radius + f.width * 0.5 and arena.ray_clear(pos, to):
-			f.hurt(self, by, 1, "ekrixi")
 	for w in wizards:
 		var d := Arena.delta(pos, w.center())
 		if allies(by, w.index):
@@ -359,37 +335,23 @@ func explode(pos: Vector2, by: int) -> void:
 
 # --- Camps ---
 
-## En survie, les sorts d'un joueur traversent ses alliés (mais pas lui-même).
+## Les sorts d'un mage traversent ses alliés (mais pas lui-même).
 func allies(owner: int, index: int) -> bool:
-	return survival != null and owner >= 0 and owner != index
+	return owner != index and wizards[owner].team == wizards[index].team
 
 
 ## Centres des cibles visibles pour ce lanceur : aide à la visée et guidage.
 func targets(owner: int, low := false) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for f in foes:
-		if f.alive and f.spawn_t == 0:
-			out.append(f.center())
-	if survival == null:
-		for w in wizards:
-			if w.alive and w.index != owner and w.is_visible():
-				out.append(w.center() if low else w.target_point())
+	for w in wizards:
+		if w.alive and w.index != owner and not allies(owner, w.index) and w.is_visible() and w.spawn_t == 0:
+			out.append(w.center() if low else w.target_point())
 	return out
-
-
-## Mage (numéro positif) ou créature (négatif) derrière un sort.
-func body_of(owner: int) -> Body:
-	if owner >= 0:
-		return wizards[owner]
-	for f in foes:
-		if f.owner_id() == owner:
-			return f
-	return null
 
 
 ## Sort faible réussi : le mortel du lanceur est prêt aussitôt.
 func reward(by: int, victim: int) -> void:
-	if by < 0 or by == victim or not wizards[by].alive:
+	if by == victim or not wizards[by].alive:
 		return
 	var w := wizards[by]
 	w.nuisance_cd = mini(w.nuisance_cd, t.nuisance_chain)
@@ -398,17 +360,45 @@ func reward(by: int, victim: int) -> void:
 		emit("recharge", {"joueur": by, "cause": "sort_faible"})
 
 
-func lethal_cooldown() -> int:
-	return int(t.lethal_cooldown * (t.survival_cooldown if survival else 1.0))
+## En survie, les joueurs (seuls contre beaucoup) rechargent plus vite.
+func lethal_cooldown(index := 0) -> int:
+	return int(t.lethal_cooldown * (t.survival_cooldown if survival and index < players else 1.0))
 
 
 ## Survie : nouvelle arène, en gardant les bonus.
 func change_arena() -> void:
-	var old := wizards.duplicate()
+	var old := wizards.slice(0, players)
 	_start_round()
 	for w: Wizard in old:
 		wizards[w.index].spell_mod = w.spell_mod
 		wizards[w.index].aigis = w.aigis
+
+
+# --- Pour les bots ---
+
+func navigation() -> Nav:
+	if nav == null:
+		nav = Nav.new(self)
+	return nav
+
+
+## Ce que l'écran montrait il y a `delay` ticks.
+func seen(delay: int) -> Dictionary:
+	if history.is_empty():
+		history.append(_snapshot())
+	return history[maxi(0, history.size() - 1 - delay)]
+
+
+func _snapshot() -> Dictionary:
+	var ws := []
+	for w in wizards:
+		ws.append({"i": w.index, "pos": w.center(), "at": w.target_point(), "v": Vector2(w.vx, w.vy), "alive": w.alive and w.spawn_t == 0,
+			"visible": w.is_visible(), "helpless": w.frozen_t > 0 or w.stun_t > 12, "frozen": w.frozen_t > 0, "shield": w.shield_age >= 0,
+			"spent": w.shield_cd > 12, "dash": w.dash_t > 0 or w.invuln_t > 0, "ground": w.on_ground, "low": w.low, "armed": w.lethal_ready(), "casting": w.cast_t > 0})
+	var ss := []
+	for s in spells:
+		ss.append({"id": s.id, "pos": s.pos, "dir": s.dir, "speed": s.speed, "owner": s.owner, "lethal": s.lethal, "n": s.reflects, "low": s.low})
+	return {"w": ws, "s": ss}
 
 
 # --- Modificateurs d'arène ---
@@ -433,6 +423,7 @@ func time_rate() -> float:
 
 func set_arena_mod(id: String) -> void:
 	arena_mod = id
+	nav = null
 	portals.clear()
 	if id != "hekate":
 		return
@@ -468,7 +459,8 @@ func portal_exit(p: Vector2) -> Vector2:
 func respawn(i: int) -> void:
 	var w := Wizard.new()
 	w.index = i
-	w.place(arena.spawns[(i * 2 if wizards.size() == 2 else i) % 4])
+	w.team = wizards[i].team
+	w.place(arena.spawns[(i * 2 if players == 2 else i) % 4])
 	wizards[i] = w
 
 
@@ -480,7 +472,7 @@ func _chests() -> void:
 		spawn_chest()
 	for c in chests.duplicate():
 		for w in wizards:
-			if w.alive and c.touches(w):
+			if w.alive and w.index < players and c.touches(w):
 				chests.erase(c)
 				w.give(self, c.bonus)
 				emit("coffre_ouvert", {"joueur": w.index, "bonus": c.bonus, "pos": c.pos})
@@ -501,8 +493,6 @@ func spawn_chest() -> void:
 	if spots.is_empty():
 		return
 	var pool := Mods.of_type("sort") + Mods.of_type("joueur")
-	if survival:
-		pool.erase("metathesi")   # pas de rival avec qui échanger
 	var chest := Chest.new(spots[_rng.randi() % spots.size()], pool[_rng.randi() % pool.size()])
 	chests.append(chest)
 	emit("coffre", {"pos": chest.pos, "bonus": chest.bonus})
@@ -518,8 +508,6 @@ func checksum() -> int:
 	for c in chests:
 		all.append([c.pos.x, c.pos.y, c.bonus])
 	all.append(arena_mod)
-	for f in foes:
-		all.append(f.state())
 	if survival:
 		all.append([survival.wave, survival.pause_t, survival.queue.size(), Array(kills)])
 	return hash(all)

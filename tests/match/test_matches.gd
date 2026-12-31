@@ -8,9 +8,9 @@ const DIR := "user://tests_logs"
 
 func _play(seed_value: int, count: int, log_dir := "") -> MatchSim:
 	var sim := MatchSim.new(seed_value, count, 3, null, {"coffres": true, "arenes": true})
-	var bots: Array[Robot] = []
+	var bots: Array[Bot] = []
 	for i in count:
-		bots.append(Robot.new(i, seed_value, 0.5 + 0.1 * i))
+		bots.append(Bot.new(i, seed_value, Bot.LEVELS.keys()[(i + seed_value) % 3]))
 	var log_file: CombatLog = null
 	if log_dir != "":
 		log_file = CombatLog.new(sim, range(count).map(func(i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), log_dir)
@@ -90,7 +90,7 @@ func test_survival_games_and_replay() -> void:
 		var count := 1 + s % 4
 		var sim := MatchSim.new(500 + s, count, 1, null, {"mode": "survie", "arenes": true})
 		var log_file := CombatLog.new(sim, range(count).map(func(_i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), ProjectSettings.globalize_path(DIR))
-		var bots := range(count).map(func(i: int) -> Robot: return Robot.new(i, s, 0.9))
+		var bots := range(count).map(func(i: int) -> Bot: return Bot.new(i, s, "difficile"))
 		var masks := PackedInt32Array()
 		masks.resize(count)
 		while sim.phase != MatchSim.Phase.OVER and sim.tick < 60000:
@@ -101,8 +101,11 @@ func test_survival_games_and_replay() -> void:
 			if sim.events.filter(func(e: Dictionary) -> bool: return e.e == "manche").is_empty():
 				worst = maxi(worst, Time.get_ticks_usec() - t0)
 			log_file.record(sim, masks)
-			for f in sim.foes:
-				if f.kind != "fantasma" and sim.arena.rect_hits(f.x, f.y, f.width, f.height):
+			if sim.wizards.size() > count + 9:
+				check(false, "les places d'adversaires sont réutilisées")
+				return
+			for f in sim.wizards:
+				if sim.arena.rect_hits(f.x, f.y, f.width, f.height):
 					check(false, "graine %d tick %d : %s dans un mur" % [s, sim.tick, f.kind])
 					return
 		log_file.close(sim)
@@ -114,6 +117,24 @@ func test_survival_games_and_replay() -> void:
 		equal(r.sim.checksum(), sim.checksum(), "même état final")
 		DirAccess.remove_absolute(log_file.path)
 	print("        vagues atteintes par les robots (1, 2, 3, 4 joueurs...) : %s ; tick le plus long : %.1f ms" % [waves, worst / 1000.0])
+
+
+## Un niveau doit se sentir : chacun bat nettement celui d'en dessous, sur 200 manches.
+func test_bot_levels_are_ordered() -> void:
+	for pair: Array in [["difficile", "moyen"], ["moyen", "facile"]]:
+		var wins := [0, 0]
+		var s := 0
+		while wins[0] + wins[1] < 200:
+			var sim := MatchSim.new(3000 + s, 2, 10, null, {"coffres": true, "arenes": true})
+			var swap := s % 2   # chacun commence d'un côté puis de l'autre
+			var bots := [Bot.new(0, s, pair[swap]), Bot.new(1, s, pair[1 - swap])]
+			while sim.phase != MatchSim.Phase.OVER and sim.tick < 100000:
+				sim.step(PackedInt32Array([bots[0].decide(sim), bots[1].decide(sim)]))
+			wins[0] += sim.scores[swap]
+			wins[1] += sim.scores[1 - swap]
+			s += 1
+		print("        %s contre %s : %d à %d" % [pair[0], pair[1], wins[0], wins[1]])
+		check(wins[0] > wins[1] * 1.6, "%s bat %s (%s)" % [pair[0], pair[1], wins])
 
 
 func test_tampered_log_is_detected() -> void:

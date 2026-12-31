@@ -23,8 +23,11 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 - **Sort faible** : en l'air il change la cible en statue de glace, que tout contact ou sort brise ; au sol il la repousse
   et la sonne. S'il touche, le sort mortel est rechargé aussitôt.
 - **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Les morts reviennent
-  à la vague suivante. Les alliés ne se blessent pas. Bestiaire dans `src/sim/foe.gd`, vagues dans `src/sim/survival.gd`,
-  images dans `assets/ennemis`, essais dans Test > Bestiaire.
+  à la vague suivante. Les alliés ne se blessent pas. Les adversaires sont de vrais mages, avec les mêmes règles que les
+  joueurs : profils dans `src/sim/rivals.gd`, vagues dans `src/sim/survival.gd`, essais dans Test > Adversaires.
+  Chacun annonce son tir en levant sa baguette. Peu d'entre eux attaquent en même temps.
+- **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
+  dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs.
 - **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.
   Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.

@@ -15,8 +15,8 @@ const EVENTS := {
 	"portail": ["portail", -2.0, 0.05], "rebond": ["rebond", -2.0, 0.1], "coffre": ["coffre", -3.0, 0.0],
 	"coffre_ouvert": ["coffre_ouvert", 0.0, 0.0], "manche": ["manche", -3.0, 0.0], "debut": ["debut", -1.0, 0.0],
 	"fin_manche": ["fin_manche", -2.0, 0.0], "victoire": ["victoire", 0.0, 0.0],
-	"bris": ["bris", 0.0, 0.05], "ennemi_mort": ["ennemi_mort", -2.0, 0.1], "ennemi": ["ennemi", -4.0, 0.1],
-	"ennemi_vise": ["ennemi_vise", -3.0, 0.04], "ennemi_tir": ["ennemi_tir", -2.0, 0.06], "ennemi_touche": ["chef_touche", 0.0, 0.06],
+	"bris": ["bris", 0.0, 0.05], "ennemi": ["ennemi", -4.0, 0.1],
+	"vise": ["ennemi_vise", -3.0, 0.04], "touche": ["chef_touche", 0.0, 0.06],
 	"chef": ["chef", 0.0, 0.0], "vague": ["vague", -1.0, 0.0], "vague_finie": ["vague_finie", 0.0, 0.0],
 	"retour": ["releve", 0.0, 0.0], "defaite": ["defaite", 0.0, 0.0],
 }
@@ -157,12 +157,10 @@ static func event(e: Dictionary) -> void:
 		"vague":
 			if e.chef:
 				kind = "chef"
-		"ennemi_mort":
-			if e.genre == "kerveros":
-				play("explosion")
-				kind = "chef"
-			elif e.glace:
-				kind = "bris"
+		"mort":
+			if e.adversaire:
+				play("ennemi_mort", -1.0, 0.1)
+				return
 		"renvoi":
 			pitch = 1.0 + 0.09 * mini(e.echange - 1, 8)   # monte à chaque échange
 	if EVENTS.has(kind):

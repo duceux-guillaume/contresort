@@ -1,20 +1,38 @@
 class_name SkinLib
-## Charge les skins. Un skin = skins/<id>/skin.json + des images <couche>/<animation>.png.
+## Charge les skins. Un skin = skins/<id>/skin.json, qui assemble des pièces de skins/pieces/<couche>/<variante>/,
+## et au besoin ses propres images <couche>/<animation>.png.
 ## Chaque image est une bande horizontale de cases 32×32. Voir skins/LISEZMOI.md.
 
 const FRAME := 32
 const ROOT := "res://skins"
 const DEFAULT := "apprenti"
-const LAYERS := ["cape", "corps", "chapeau", "baguette"]
-const ANIMS := ["repos", "course", "saut", "chute", "mur", "rebord", "baisse", "glissade", "dash", "dash_haut", "dash_bas", "mortel", "nuisance",
+const LAYERS := ["cape", "corps", "tete", "chapeau", "baguette"]
+const ANIMS := ["repos", "course", "saut", "chute", "mur", "rebord", "baisse", "glissade", "dash", "dash_haut", "dash_bas", "vise", "mortel", "nuisance",
 	"protection", "renvoi", "fige", "repousse", "mort", "victoire"]
 const ANIM_LABELS := {"repos": "Repos", "course": "Course", "saut": "Saut", "chute": "Chute",
 	"mur": "Glisse au mur", "dash": "Dash", "dash_haut": "Dash vers le haut", "dash_bas": "Plongeon",
-	"rebord": "Accroché au rebord", "baisse": "Baissé", "glissade": "Dash baissé", "mortel": "Keravnos (mortel)", "nuisance": "Nuisance",
+	"rebord": "Accroché au rebord", "baisse": "Baissé", "glissade": "Dash baissé", "vise": "Prépare son tir (adversaires)", "mortel": "Keravnos (mortel)", "nuisance": "Nuisance",
 	"protection": "Aspida (protection)", "renvoi": "Nemesis (renvoi)", "fige": "Figé (Pagos)",
 	"repousse": "Repoussé (Othisi)", "mort": "Mort", "victoire": "Victoire"}
 const PLAYER_COLORS: Array[Color] = [Color("35d0e8"), Color("ff8a3c"), Color("b06cff"), Color("8be04e")]
 const OUTLINE := Color("0b0a18")
+const RIVAL_OUTLINE := Color("4a0f1e")   ## un liseré sang : on repère un adversaire d'un coup d'œil
+
+## Adversaires : la silhouette dit le profil, les teintes sourdes laissent les couleurs vives aux joueurs.
+const RIVAL_PIECES := {
+	"novice": {"cape": ["courte"], "corps": ["costume", "manteau"], "tete": ["court", "long", ""], "chapeau": ["casquette", "melon"], "baguette": ["droite"]},
+	"bagarreur": {"cape": ["dechiree", "echarpe"], "corps": ["costume"], "tete": ["", "barbe"], "chapeau": ["crete"], "baguette": ["tordue"]},
+	"tireur": {"cape": ["longue", "echarpe"], "corps": ["manteau", "robe"], "tete": ["masque", "long"], "chapeau": ["sorciere"], "baguette": ["baton"]},
+	"gardien": {"cape": ["courte"], "corps": ["armure"], "tete": ["barbe", "masque"], "chapeau": ["cornes"], "baguette": ["droite"]},
+	"duelliste": {"cape": ["longue"], "corps": ["costume", "manteau"], "tete": ["court", "masque"], "chapeau": ["haut"], "baguette": ["droite"]},
+	"archimage": {"cape": ["dechiree"], "corps": ["robe"], "tete": ["barbe"], "chapeau": ["couronne"], "baguette": ["baton"]},
+}
+const RIVAL_TINTS := ["b87a88", "9a90ba", "8fa79c", "bda684", "a87660", "8496b8"]
+const RIVAL_SUITS := [["4a4658", "7d778f", "302d3a"], ["57483c", "8f7a66", "392e26"], ["40524e", "72897f", "2a3634"], ["5e4654", "967a8a", "3d2d36"]]
+const RIVAL_SKINS := [["d9b594", "b88f70"], ["8a5a3c", "6d432b"], ["c9c2b4", "a29a8c"], ["b07a55", "8f5f40"]]
+const RIVAL_HAIRS := [["2a2226", "443a40"], ["8f8b88", "bdb8b2"], ["5c2f24", "7d4636"]]
+const VARIANTS := 8
+const RIVAL_COLOR := Color("ff4a5a")
 
 static var _defs := {}
 static var _anims := {}
@@ -30,7 +48,31 @@ static func ids() -> PackedStringArray:
 	return out
 
 
+## Identifiant de skin d'un adversaire : 8 variantes par profil.
+static func rival(kind: String, n: int) -> String:
+	return "@%s/%d" % [kind, posmod(n, VARIANTS)]
+
+
+static func _rival_def(id: String) -> Dictionary:
+	var kind := id.substr(1).get_slice("/", 0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	var pick := func(a: Array) -> Variant: return a[rng.randi() % a.size()]
+	var pieces := {}
+	for layer: String in LAYERS:
+		pieces[layer] = pick.call(RIVAL_PIECES[kind][layer])
+	var pal := {}
+	for set: Array in [[["3a3f5c", "565d80", "272b42"], pick.call(RIVAL_SUITS)], [["f2c9a0", "d39a72"], pick.call(RIVAL_SKINS)], [["5a3a28", "7d5638"], pick.call(RIVAL_HAIRS)]]:
+		for i in set[0].size():
+			pal["#" + set[0][i]] = "#" + set[1][i]
+	var tint: String = "#e0b040" if kind == "archimage" else "#" + RIVAL_TINTS[(id.hash() + rng.randi() % 3) % RIVAL_TINTS.size()]
+	return {"nom": Rivals.ALL[kind].nom, "base": DEFAULT, "pieces": pieces, "palette": pal, "effet": "#" + RIVAL_COLOR.to_html(false),
+		"teinte": {"cape": "#7a2030" if kind == "archimage" else tint, "chapeau": tint}}
+
+
 static func def(id: String) -> Dictionary:
+	if id.begins_with("@") and not _defs.has(id):
+		_defs[id] = _rival_def(id)
 	if not _defs.has(id):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skin.json" % [ROOT, id]))
 		if not d is Dictionary:
@@ -46,7 +88,7 @@ static func label(id: String) -> String:
 
 static func effect_color(id: String, player: int) -> Color:
 	var c: String = def(id).get("effet", "joueur")
-	return PLAYER_COLORS[player] if c == "joueur" else Color(c)
+	return PLAYER_COLORS[player % PLAYER_COLORS.size()] if c == "joueur" else Color(c)
 
 
 static func reload() -> void:
@@ -57,15 +99,17 @@ static func reload() -> void:
 ## Change dès qu'un fichier de skin est modifié : sert au rechargement à chaud.
 static func signature() -> int:
 	var parts := []
+	var dirs := [ROOT + "/pieces"]
 	for id in ids():
-		var base := "%s/%s" % [ROOT, id]
-		parts.append(FileAccess.get_modified_time(base + "/skin.json"))
-		for layer: String in LAYERS:
-			var dir := base + "/" + layer
-			if DirAccess.dir_exists_absolute(dir):
-				for f in DirAccess.get_files_at(dir):
-					if f.ends_with(".png"):
-						parts.append([f, FileAccess.get_modified_time(dir + "/" + f)])
+		parts.append(FileAccess.get_modified_time("%s/%s/skin.json" % [ROOT, id]))
+		dirs.append("%s/%s" % [ROOT, id])
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for d in DirAccess.get_directories_at(dir):
+			dirs.append(dir + "/" + d)
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".png"):
+				parts.append([f, FileAccess.get_modified_time(dir + "/" + f)])
 	return hash(parts)
 
 
@@ -77,12 +121,17 @@ static func anim(id: String, move: String, player: int) -> Dictionary:
 	return _anims[key]
 
 
+## Reste-t-il cette animation à préparer ? Sert à les construire d'avance, sans à-coup en plein combat.
+static func has_anim(id: String, move: String, player: int) -> bool:
+	return _anims.has("%s/%s/%d" % [id, move, player])
+
+
 static func frame_at(a: Dictionary, seconds: float) -> int:
 	var f := int(seconds * a.fps)
 	return f % int(a.frames) if a.loop else mini(f, a.frames - 1)
 
 
-## Remonte la chaîne des skins de base jusqu'à trouver l'image.
+## Image propre au skin, sinon sa pièce, sinon celle du skin de base. "" = rien à dessiner.
 static func find_image(id: String, layer: String, move: String) -> String:
 	var seen := {}
 	while id != "" and not seen.has(id):
@@ -90,6 +139,13 @@ static func find_image(id: String, layer: String, move: String) -> String:
 		var p := "%s/%s/%s/%s.png" % [ROOT, id, layer, move]
 		if FileAccess.file_exists(p):
 			return p
+		var pieces: Dictionary = def(id).get("pieces", {})
+		if pieces.has(layer):
+			if str(pieces[layer]) == "":
+				return ""
+			p = "%s/pieces/%s/%s/%s.png" % [ROOT, layer, pieces[layer], move]
+			if FileAccess.file_exists(p):
+				return p
 		id = def(id).get("base", DEFAULT if id != DEFAULT else "")
 	return ""
 
@@ -127,39 +183,46 @@ static func _build(id: String, move: String, player: int) -> Dictionary:
 		out = Image.create(FRAME, FRAME, false, Image.FORMAT_RGBA8)
 		out.fill_rect(Rect2i(12, 16, 8, 14), Color.MAGENTA)
 	var info: Dictionary = _setting(id, "animations", move, {})
-	return {"texture": ImageTexture.create_from_image(_outlined(out)),
+	return {"texture": ImageTexture.create_from_image(_outlined(out, RIVAL_OUTLINE if id.begins_with("@") else OUTLINE)),
 		"frames": maxi(1, out.get_width() / FRAME),
 		"fps": float(info.get("fps", 8)), "loop": bool(info.get("boucle", true))}
 
 
 static func _recolor(img: Image, palette: Dictionary, tint: String, player: int) -> void:
-	var swaps := {}
-	for k: String in palette:
-		swaps[Color(k).to_rgba32()] = Color(str(palette[k]))
 	var t := Color.WHITE
 	if tint == "joueur":
 		t = PLAYER_COLORS[player]
 	elif tint != "":
 		t = Color(tint)
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := img.get_pixel(x, y)
-			if c.a > 0.0:
-				c = swaps.get(c.to_rgba32(), c)
-				img.set_pixel(x, y, c * t)
+	var swaps := {}
+	for k: String in palette:
+		swaps[Color(k).to_abgr32()] = Color(str(palette[k]))
+	# Une image a très peu de couleurs : chacune n'est calculée qu'une fois.
+	var px := img.get_data().to_int32_array()
+	var done := {}
+	for i in px.size():
+		var v := px[i]
+		if v == 0:
+			continue
+		if not done.has(v):
+			var key := v & 0xffffffff
+			var c := Color.from_rgba8(key & 255, key >> 8 & 255, key >> 16 & 255, key >> 24 & 255)
+			c = (swaps.get(key, c) as Color) * t
+			done[v] = c.to_abgr32()
+		px[i] = done[v]
+	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px.to_byte_array())
 
 
-static func _outlined(src: Image) -> Image:
-	var out := src.duplicate() as Image
-	for y in src.get_height():
-		for x in src.get_width():
-			if src.get_pixel(x, y).a > 0.0:
-				continue
-			for o: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var p := Vector2i(x, y) + o
-				# Reste dans la même case de la bande.
-				if p.x >= 0 and p.y >= 0 and p.x < src.get_width() and p.y < src.get_height() \
-						and p.x / FRAME == x / FRAME and src.get_pixelv(p).a > 0.0:
-					out.set_pixel(x, y, OUTLINE)
-					break
+static func _outlined(src: Image, line: Color) -> Image:
+	var out := Image.create(src.get_width(), FRAME, false, Image.FORMAT_RGBA8)
+	var ink := Image.create(FRAME, FRAME, false, Image.FORMAT_RGBA8)
+	ink.fill(line)
+	var box := Rect2i(0, 0, FRAME, FRAME)
+	for i in src.get_width() / FRAME:   # case par case, pour ne pas déborder sur la voisine
+		var cell := src.get_region(Rect2i(i * FRAME, 0, FRAME, FRAME))
+		var o := Image.create(FRAME, FRAME, false, Image.FORMAT_RGBA8)
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			o.blend_rect_mask(ink, cell, box, d)
+		o.blend_rect(cell, box, Vector2i.ZERO)
+		out.blit_rect(o, box, Vector2i(i * FRAME, 0))
 	return out

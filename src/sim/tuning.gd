@@ -123,9 +123,11 @@ var chronos_rate := 0.45
 
 # --- Survie ---
 var survival_cooldown := 0.5   ## recharge du sort mortel, par rapport au duel
-var foe_freeze := 110
-var foe_stun := 70
+var ward_recovery := 75        ## Gardien : sans bouclier après un blocage
+var boss_grace := 70           ## Archimage : invulnérable après une vie perdue
+var spawn_ticks := 50
 var wave_pause := 170
+var wave_patience := 1200     ## après 20 s, même les novices viennent chercher les joueurs
 
 # --- Collision de deux Keravnos ---
 var clash_distance := 8.0

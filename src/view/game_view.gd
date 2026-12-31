@@ -1,12 +1,12 @@
 class_name GameView extends Node2D
 ## Affiche une simulation. Ne la modifie jamais.
 
-const FOE_COLOR := Color("ff4a5a")
 
 var skins: Array = []          ## identifiant de skin par joueur
 var shake := 0.0
 var show_hitboxes := false
 var mute := false
+var _to_build: Array = []      # animations à préparer, une par image affichée
 
 var _backdrop := Backdrop.new()
 var _world := Node2D.new()
@@ -52,13 +52,37 @@ func _init() -> void:
 func setup(sim: MatchSim, p_skins: Array) -> void:
 	_sim = sim
 	skins = p_skins
+	for i in skins.size():
+		for m: String in SkinLib.ANIMS:
+			_to_build.append([skins[i], m, i])
+	if sim.survival:
+		for kind: String in Rivals.ALL:
+			for n in SkinLib.VARIANTS:
+				for m: String in SkinLib.ANIMS:
+					_to_build.append([SkinLib.rival(kind, n), m, 0])
+	_to_build.reverse()
 	_new_round()
 
 
 func color(i: int) -> Color:
-	if i < 0:
-		return FOE_COLOR   # sort d'une créature
+	if i >= skins.size():
+		return SkinLib.RIVAL_COLOR
 	return SkinLib.effect_color(skins[i], i)
+
+
+## Image d'un mage, joueur ou adversaire.
+func anim_of(i: int, move: String) -> Dictionary:
+	if i < skins.size():
+		return SkinLib.anim(skins[i], move, i)
+	return SkinLib.anim(SkinLib.rival(_sim.wizards[i].kind, _sim.wizards[i].look), move, 0)
+
+
+func _build_ahead() -> void:
+	while not _to_build.is_empty():
+		var a: Array = _to_build.pop_back()
+		if not SkinLib.has_anim(a[0], a[1], a[2]):
+			SkinLib.anim(a[0], a[1], a[2])
+			return
 
 
 ## Oublie les effets en cours, après un saut dans un rejeu.
@@ -110,6 +134,7 @@ func move_of(w: Wizard) -> String:
 	if w.stun_t > 0: return "repousse"
 	if w.parry_anim > 0: return "renvoi"
 	if w.shield_age >= 0: return "protection"
+	if w.cast_t > 0: return "vise"
 	if w.sliding: return "glissade"
 	if w.diving(): return "dash_bas"
 	if w.dash_t > 0: return "dash_haut" if w.dash_dir.y < -0.9 else "dash"
@@ -132,27 +157,22 @@ func _react(e: Dictionary) -> void:
 			_shatter(e.pos)
 			_word(e.pos, "Brisé !", Color("bdf3ff"), 9)
 		"ennemi":
-			_ring(e.pos, 16, Color("a05cff"))
-		"ennemi_vise":
-			_ring(e.pos, 14, FOE_COLOR)
-		"ennemi_tir":
-			_burst(e.pos, 8, FOE_COLOR, 1.8, 0.3, e.dir)
-		"ennemi_touche":
-			_burst(e.pos, 14, Color.WHITE, 2.2, 0.3)
-			shake = maxf(shake, 2.5)
-		"ennemi_mort":
-			var big: bool = e.genre == "kerveros"
-			if e.glace:
-				_shatter(e.pos)
-			_burst(e.pos, 70 if big else 18, FOE_COLOR if big else Color("c9a6ff"), 4.0 if big else 2.2, 0.8 if big else 0.45)
-			_ring(e.pos, 50 if big else 16, color(e.par) if e.par >= 0 else Color.WHITE)
-			shake = maxf(shake, 8.0 if big else 1.5)
-			if big:
-				_flash = maxf(_flash, 0.4)
+			_moves.erase(e.joueur)
+			_squash.erase(e.joueur)
+			_ghosts = _ghosts.filter(func(g: Dictionary) -> bool: return g.i != e.joueur)
+			_ring(e.pos, 20, SkinLib.RIVAL_COLOR)
+			_burst(e.pos, 14, Color("a05cff"), 1.4, 0.7)
+		"vise":
+			_ring(e.pos + Vector2(0, -6), 10, SkinLib.RIVAL_COLOR if e.mortel else Color("f3e6ff"))
+		"touche":
+			_burst(e.pos, 40, UI.GOLD, 3.2, 0.6)
+			_ring(e.pos, 34, Color.WHITE)
+			_word(e.pos, "Encore %d !" % e.vies, UI.GOLD, 9)
+			shake = maxf(shake, 5.0)
 		"vague_finie":
 			_banner = ["Vague %d repoussée" % e.numero, UI.GOLD, 1.0]
 		"vague":
-			_banner = ["KERVEROS !" if e.chef else "Vague %d" % e.numero, FOE_COLOR if e.chef else UI.INK, 1.0]
+			_banner = ["L'ARCHIMAGE !" if e.chef else "Vague %d" % e.numero, SkinLib.RIVAL_COLOR if e.chef else UI.INK, 1.0]
 			if e.chef:
 				shake = maxf(shake, 5.0)
 		"retour":
@@ -236,8 +256,9 @@ func _react(e: Dictionary) -> void:
 			_burst(e.pos, 45, c, 3.4, 0.8)
 			_burst(e.pos, 14, Color.WHITE, 2.0, 0.4)
 			_ring(e.pos, 30, c)
-			shake = maxf(shake, 6.0)
-			_flash = maxf(_flash, 0.25)
+			var mine: bool = e.joueur < skins.size()
+			shake = maxf(shake, 6.0 if mine else 3.0)
+			_flash = maxf(_flash, 0.25 if mine else 0.08)
 		"pagos":
 			_burst(e.pos, 14, Color("bdf3ff"), 1.4, 0.5)
 			_word(e.pos, "Pagos", Color("bdf3ff"), 7)
@@ -291,6 +312,7 @@ func _word(pos: Vector2, s: String, c: Color, size: int) -> void:
 ## delta : temps écoulé à l'écran, déjà ralenti s'il y a un ralenti.
 func advance(delta: float) -> void:
 	_clock += delta
+	_build_ahead()
 	shake = move_toward(shake, 0.0, delta * 18.0)
 	_banner[2] = maxf(0.0, _banner[2] - delta * 0.55)
 	_flash = move_toward(_flash, 0.0, delta * 1.6)
@@ -355,8 +377,6 @@ func _update_night() -> void:
 			l.append(Vector3(w.center().x, w.center().y, 46.0 if w.lethal_ready() else 32.0))
 	for s in _sim.spells:
 		l.append(Vector3(s.pos.x, s.pos.y, 78.0 if s.lethal else 40.0))
-	for f in _sim.foes:
-		l.append(Vector3(f.center().x, f.center().y, 26.0 if f.boss() else 13.0))
 	for r in _rings:
 		l.append(Vector3(r.p.x, r.p.y, r.r * 2.5 * r.l + 1.0))
 	for c in _sim.chests:
@@ -387,62 +407,31 @@ func _draw_daze(p: Vector2) -> void:
 		_actors.draw_rect(Rect2(q - Vector2(0, 1), Vector2(1, 3)), UI.GOLD)
 
 
-## Gardées en mémoire : une texture libérée avant l'affichage donne un carré blanc.
-static var _foe_textures := {}
-
-
-static func foe_texture(kind: String) -> Texture2D:
-	if not _foe_textures.has(kind):
-		_foe_textures[kind] = load("res://assets/ennemis/%s.png" % kind)
-	return _foe_textures[kind]
-
-
-func _draw_foe(f: Foe) -> void:
-	var tex := foe_texture(f.kind)
-	var cell := Vector2(tex.get_width() / 2.0, tex.get_height())
-	var frame := (_sim.tick / 8 + f.id) % 2 if f.frozen_t == 0 else 0
-	if f.kind == "magissa":
-		frame = int(f.warn_t > 0)
-	for p in _copies(f.foot()):
-		if f.spawn_t > 0:
-			var k := f.spawn_t / 50.0
-			_actors.draw_circle(p - Vector2(0, f.height * 0.5), 10.0 * (1.0 - k) + 3.0, Color(0.35, 0.1, 0.55, 0.5))
-		var tint := Color(1, 1, 1, 1.0 - f.spawn_t / 60.0)
-		if f.hurt_t % 6 > 2:
-			tint = Color(3, 3, 3)
-		elif f.warn_t % 8 > 3:
-			tint = Color(1.8, 0.9, 0.9)
-		if f.kind == "fantasma":
-			tint.a *= 0.8
-		_actors.draw_set_transform(p, 0.0, Vector2(f.facing, 1))
-		_actors.draw_texture_rect_region(tex, Rect2(Vector2(-cell.x * 0.5, 1 - cell.y), cell), Rect2(Vector2(frame * cell.x, 0), cell), tint)
-		_actors.draw_set_transform(Vector2.ZERO)
-		if f.frozen_t > 0:
-			_draw_ice(p, f.width, f.height, f.frozen_t)
-		elif f.stun_t > 0:
-			_draw_daze(p - Vector2(0, f.height + 7))
-	if show_hitboxes:
-		_actors.draw_rect(Rect2(f.x, f.y, f.width, f.height), Color.RED, false, 1.0)
-
-
 func _draw_actors() -> void:
 	for c in _sim.chests:
 		for p in _copies(c.pos):
 			_draw_chest(p)
 	for g in _ghosts:
 		var c := color(g.i)
-		UI.sprite(_actors, SkinLib.anim(skins[g.i], g.m, g.i), 0, g.pos, g.f, Vector2.ONE, Color(c.r, c.g, c.b, g.life * 0.5))
-	for f in _sim.foes:
-		_draw_foe(f)
+		UI.sprite(_actors, anim_of(g.i, g.m), 0, g.pos, g.f, Vector2.ONE, Color(c.r, c.g, c.b, g.life * 0.5))
 	for w in _sim.wizards:
 		var mv: Array = _moves.get(w.index, ["repos", _sim.tick])
-		var a := SkinLib.anim(skins[w.index], mv[0], w.index)
+		var a := anim_of(w.index, mv[0])
 		var f := SkinLib.frame_at(a, (_sim.tick - mv[1]) / 60.0)
 		var tint := Color.WHITE if w.alive else Color(0.65, 0.6, 0.75)
 		if w.alive and not w.is_visible():
 			tint.a = 0.05   # un frémissement, pour qui regarde bien
-		if w.alive and w.invuln_t > 0 and w.invuln_t % 6 < 3:
+		var rival := w.index >= skins.size()
+		if w.alive and w.spawn_t > 0:
+			tint.a = 1.0 - float(w.spawn_t) / _sim.t.spawn_ticks
+		elif w.alive and w.invuln_t > 0 and w.invuln_t % 6 < 3:
 			tint.a = 0.4
+		elif w.cast_t > 0 and w.cast_t % 8 > 3:
+			tint = Color(1.7, 1.2, 1.2)
+		if rival and not w.alive:   # le corps d'un adversaire s'efface
+			tint.a = clampf(1.0 - (_sim.tick - mv[1] - 40) / 35.0, 0.0, 1.0)
+			if tint.a == 0.0:
+				continue
 		for p in _copies(_foot(w)):
 			UI.sprite(_actors, a, f, p, w.facing, _squash.get(w.index, Vector2.ONE), tint)
 			if w.frozen_t > 0:
@@ -458,8 +447,8 @@ func _draw_actors() -> void:
 				var icons := w.bonuses()
 				for k in icons.size():
 					UI.icon(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 10, -32), icons[k])
-			if w.alive and w.lethal_cd > 0 and w.is_visible():
-				var k := 1.0 - float(w.lethal_cd) / _sim.t.lethal_cooldown
+			if w.alive and w.lethal_cd > 0 and w.is_visible() and not rival:
+				var k := 1.0 - float(w.lethal_cd) / _sim.lethal_cooldown(w.index)
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6))
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), color(w.index))
 		if show_hitboxes:
@@ -475,16 +464,24 @@ func _draw_actors() -> void:
 
 func _draw_lights() -> void:
 	for w in _sim.wizards:
-		if not w.alive:
+		if not w.alive or w.spawn_t > 0:
 			continue
 		var c := color(w.index)
+		if w.cast_t > 0:   # le danger grandit au bout de la baguette
+			var k := 1.0 - float(w.cast_t) / w.windup
+			var at := _foot(w) + Vector2(w.facing * 9, -21)
+			UI.glow(_lights, at, 8.0 + k * 14.0, Color(c, 0.9))
+			UI.glow(_lights, at, 3.0 + k * 4.0, Color.WHITE)
+		if w.ward and w.ward_cd == 0 and w.stun_t == 0 and w.frozen_t == 0:
+			var mid := 0.0 if w.facing > 0 else PI
+			_lights.draw_arc(w.center(), 13.0, mid - 1.1, mid + 1.1, 14, Color(Color("9fd0ff"), 0.4 if w.cast_t > 0 else 0.95), 2.0)
 		if w.aigis and w.is_visible():
 			_lights.draw_arc(w.center(), 11.0, _clock * 3.0, _clock * 3.0 + 4.5, 20, Color(Mods.color("aigis"), 0.7), 1.0)
 		if w.hermes_t > 0 and w.is_visible() and absf(w.vx) > 1.0:
 			for k in 3:
 				var y := w.y + 3 + k * 4
 				_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + _sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6), 1.0)
-		if w.lethal_ready() and w.frozen_t == 0 and w.is_visible():
+		if w.lethal_ready() and w.frozen_t == 0 and w.cast_t == 0 and w.is_visible():
 			var tip := _foot(w) + Vector2(w.facing * 8, -5 if w.low else -11)
 			UI.glow(_lights, tip, 11.0 + sin(_clock * 8.0) * 2.0, Color(c, 0.8))
 			UI.glow(_lights, tip, 4.0, Color.WHITE)
@@ -539,17 +536,18 @@ func _draw_lights() -> void:
 
 
 func _draw_survival_hud() -> void:
-	var n := _sim.wizards.size()
+	var n := _sim.players
 	for i in n:
 		var c := SkinLib.PLAYER_COLORS[i]
 		UI.text(_hud, Vector2(46 + i * 292.0 / maxi(1, n - 1) if n > 1 else 46.0, 9), "J%d  %d" % [i + 1, _sim.kills[i]], 7,
 			c if _sim.wizards[i].alive else Color(c, 0.4), 0)
 	UI.text(_hud, Vector2(Arena.W * 0.5, 9), "Vague %d" % maxi(1, _sim.survival.wave), 8, UI.GOLD, 0)
-	for f in _sim.foes:
-		if f.boss():
-			var r := Rect2(Arena.W * 0.5 - 70, 206, 140, 4)
-			_hud.draw_rect(r.grow(1), Color(0, 0, 0, 0.7))
-			_hud.draw_rect(Rect2(r.position, Vector2(140.0 * f.hp / f.max_hp, 4)), FOE_COLOR)
+	for w in _sim.wizards:
+		if w.max_lives > 1 and w.alive:
+			for k in w.max_lives:
+				var r := Rect2(Arena.W * 0.5 + (k - w.max_lives * 0.5) * 16, 206, 14, 4)
+				_hud.draw_rect(r.grow(1), Color(0, 0, 0, 0.7))
+				_hud.draw_rect(r, SkinLib.RIVAL_COLOR if k < w.lives else Color(1, 1, 1, 0.15))
 	if _banner[2] > 0.0:
 		UI.text(_hud, Vector2(Arena.W * 0.5, 92), _banner[0], 20, Color(_banner[1], minf(1.0, _banner[2] * 3.0)), 0)
 	if _sim.arena_mod != "":
@@ -559,7 +557,7 @@ func _draw_survival_hud() -> void:
 func _draw_hud() -> void:
 	if _sim.survival:
 		_draw_survival_hud()
-	var n := 0 if _sim.survival else _sim.wizards.size()
+	var n := 0 if _sim.survival else _sim.players
 	for i in n:
 		var x := Arena.W * (i + 0.5) / n
 		var c := SkinLib.PLAYER_COLORS[i]

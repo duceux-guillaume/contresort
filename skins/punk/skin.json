@@ -1,5 +1,6 @@
 {
 	"nom": "Le Punk",
 	"base": "apprenti",
-	"palette": {"#3a3f5c": "#1f1f24", "#565d80": "#8d95a8", "#f2c9a0": "#8a5a3c"}
+	"pieces": {"cape": "dechiree", "corps": "costume", "tete": "", "chapeau": "crete", "baguette": "droite"},
+	"palette": {"#3a3f5c": "#1f1f24", "#565d80": "#8d95a8", "#272b42": "#141418", "#f2c9a0": "#8a5a3c", "#d39a72": "#6d432b"}
 }

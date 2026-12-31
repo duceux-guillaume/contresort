@@ -1,0 +1,6 @@
+{
+	"nom": "La Reine",
+	"base": "apprenti",
+	"pieces": {"cape": "longue", "corps": "robe", "tete": "long", "chapeau": "couronne", "baguette": "baton"},
+	"palette": {"#3a3f5c": "#7a1f3a", "#565d80": "#f0c860", "#272b42": "#561428", "#f2c9a0": "#7a4a30", "#d39a72": "#5e3622", "#5a3a28": "#1d1518", "#7d5638": "#3a2a30"}
+}

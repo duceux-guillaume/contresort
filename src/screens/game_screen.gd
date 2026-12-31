@@ -26,7 +26,7 @@ func _init(p_players: Array, points: int, seed_value: int, options := {}) -> voi
 	_masks.resize(players.size())
 	for i in players.size():
 		if players[i].device == "robot":
-			_robots[i] = Robot.new(i, seed_value)
+			_robots[i] = Bot.new(i, seed_value, players[i].get("niveau", "moyen"))
 
 
 func _ready() -> void:
@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(_overlay)
 	_overlay.draw.connect(_draw_overlay)
 	view.setup(sim, players.map(func(p: Dictionary) -> String: return p.skin))
-	log_file = CombatLog.new(sim, players.map(func(p: Dictionary) -> Dictionary: return {"skin": p.skin, "appareil": p.device}))
+	log_file = CombatLog.new(sim, players.map(func(p: Dictionary) -> Dictionary: return {"skin": p.skin, "appareil": p.device, "niveau": p.get("niveau", "")}))
 	for p: Dictionary in players:   # l'appui qui a lancé le match ne doit pas compter
 		main.hub.sample(p.device)
 	Input.joy_connection_changed.connect(_joy_changed)
@@ -85,8 +85,11 @@ func tick() -> void:
 	for e in sim.events:
 		match e.e:
 			"mort":
-				_freeze = 6
-				_slow = 28
+				if e.joueur < players.size():
+					_freeze = 6
+					_slow = 28
+				else:   # les adversaires tombent sans casser le rythme
+					_freeze = maxi(_freeze, 3)
 			"renvoi":
 				_freeze = maxi(_freeze, 4)
 				_slow = maxi(_slow, 8)
@@ -101,10 +104,9 @@ func tick() -> void:
 				_slow = maxi(_slow, 14)
 			"bris":
 				_freeze = maxi(_freeze, 5)
-			"ennemi_mort":
-				if e.genre == "kerveros":
-					_freeze = 10
-					_slow = 45
+			"touche":
+				_freeze = 6
+				_slow = maxi(_slow, 16)
 			"victoire":
 				log_file.close(sim)
 			"defaite":

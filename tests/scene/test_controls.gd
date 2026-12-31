@@ -189,6 +189,7 @@ func test_animation_screens() -> void:
 	check(main.screen is AnimScreen, "écran d'animations")
 	var s := main.screen as AnimScreen
 	var seen := {}
+	equal(s.looks().size(), SkinLib.ids().size() + Rivals.ALL.size() * SkinLib.VARIANTS, "adversaires visibles aussi")
 	for skin in SkinLib.ids().size():
 		for p in 4:
 			for m in SkinLib.ANIMS.size():
@@ -226,6 +227,10 @@ func test_lobby_options() -> void:
 	await _tap(KEY_D)
 	equal(o.arenes, false, "arènes modifiées coupées")
 	await _tap(KEY_J)
+	await _tap(KEY_S)
+	equal(main.lobby_players[1].niveau, "moyen", "niveau de départ du bot")
+	await _tap(KEY_D)
+	equal(main.lobby_players[1].niveau, "difficile", "niveau réglable place par place")
 	await _tap(KEY_SPACE)
 	var game := main.screen as GameScreen
 	equal(game.sim.options, {"mode": "versus", "coffres": false, "arenes": false}, "réglages transmis au match")
@@ -265,9 +270,9 @@ func test_every_modifier_screen() -> void:
 	await tree.process_frame
 
 
-func test_every_foe_screen() -> void:
+func test_every_rival_screen() -> void:
 	var main := await _boot()
-	for kind: String in Foe.KINDS:
+	for kind: String in Rivals.ALL:
 		main.go(TrainingScreen.new("", "clavier1", kind))
 		await tree.process_frame
 		var t := main.screen as TrainingScreen
@@ -277,7 +282,7 @@ func test_every_foe_screen() -> void:
 			t.view.advance(1.0 / 60.0)
 			if k == 150:
 				await tree.process_frame
-		check(t.sim.foes.any(func(f: Foe) -> bool: return f.kind == kind), kind + " présent")
+		check(Survival.foes(t.sim).any(func(f: Wizard) -> bool: return f.kind == kind), kind + " présent")
 	main.queue_free()
 	await tree.process_frame
 
@@ -333,7 +338,7 @@ func test_every_sound_exists_and_plays() -> void:
 func test_replay_screen() -> void:
 	var sim := MatchSim.new(3, 2, 1)
 	var log_file := CombatLog.new(sim, [{"skin": "dandy", "appareil": "robot"}, {"skin": "skin_disparu", "appareil": "robot"}], ProjectSettings.globalize_path("user://tests_logs"))
-	var bots := [Robot.new(0, 3), Robot.new(1, 3)]
+	var bots := [Bot.new(0, 3), Bot.new(1, 3)]
 	for i in 500:
 		var m := PackedInt32Array([bots[0].decide(sim), bots[1].decide(sim)])
 		sim.step(m)

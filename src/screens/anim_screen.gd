@@ -25,8 +25,17 @@ func _ready() -> void:
 	_signature = SkinLib.signature()
 
 
+## Skins des joueurs, puis toutes les variantes d'adversaires.
+func looks() -> PackedStringArray:
+	var out := SkinLib.ids()
+	for kind: String in Rivals.ALL:
+		for n in SkinLib.VARIANTS:
+			out.append(SkinLib.rival(kind, n))
+	return out
+
+
 func anim() -> Dictionary:
-	return SkinLib.anim(SkinLib.ids()[skin], SkinLib.ANIMS[move], player)
+	return SkinLib.anim(looks()[skin], SkinLib.ANIMS[move], player)
 
 
 func frame() -> int:
@@ -40,7 +49,7 @@ func frame() -> int:
 
 func reload() -> void:
 	SkinLib.reload()
-	skin = mini(skin, SkinLib.ids().size() - 1)
+	skin = mini(skin, looks().size() - 1)
 	_signature = SkinLib.signature()
 	_notice = 1.5
 
@@ -82,7 +91,7 @@ func _change(what: String, d: int) -> void:
 		"Joueur":
 			player = posmod(player + d, 4)
 		"Skin":
-			skin = posmod(skin + d, SkinLib.ids().size())
+			skin = posmod(skin + d, looks().size())
 		"Lecture":
 			playing = not playing
 		"Image":
@@ -112,7 +121,7 @@ func _value(what: String) -> String:
 	match what:
 		"Mouvement": return SkinLib.ANIM_LABELS[SkinLib.ANIMS[move]]
 		"Joueur": return "J%d" % (player + 1)
-		"Skin": return SkinLib.label(SkinLib.ids()[skin])
+		"Skin": return SkinLib.label(looks()[skin]) + (" %d" % (int(looks()[skin].get_slice("/", 1)) + 1) if looks()[skin].begins_with("@") else "")
 		"Lecture": return "en cours" if playing else "pause"
 		"Image": return "%d / %d" % [frame() + 1, anim().frames]
 		"Vitesse": return "×%s" % SPEEDS[speed]

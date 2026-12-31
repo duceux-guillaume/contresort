@@ -1,0 +1,6 @@
+{
+	"nom": "Le Masque",
+	"base": "apprenti",
+	"pieces": {"cape": "dechiree", "corps": "manteau", "tete": "masque", "chapeau": "capuche", "baguette": "tordue"},
+	"palette": {"#3a3f5c": "#23202e", "#565d80": "#6b6480", "#272b42": "#17151f", "#5a3a28": "#b9b3a4", "#7d5638": "#efe9da"}
+}

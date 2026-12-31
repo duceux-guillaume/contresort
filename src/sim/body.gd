@@ -1,5 +1,5 @@
 class_name Body extends RefCounted
-## Corps rectangulaire déplacé au pixel près : mages et créatures.
+## Corps rectangulaire déplacé au pixel près : base des mages.
 
 var width := 8
 var height := 14

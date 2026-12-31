@@ -1,5 +1,6 @@
 {
 	"nom": "Le Dandy",
 	"base": "apprenti",
-	"palette": {"#3a3f5c": "#6b2440", "#565d80": "#e8dcc8", "#a86b3c": "#d8b04a"}
+	"pieces": {"cape": "courte", "corps": "costume", "tete": "court", "chapeau": "haut", "baguette": "droite"},
+	"palette": {"#3a3f5c": "#6b2440", "#565d80": "#e8dcc8", "#272b42": "#4a182c", "#a86b3c": "#d8b04a"}
 }

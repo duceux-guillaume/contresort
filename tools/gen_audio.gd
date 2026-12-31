@@ -185,7 +185,6 @@ func _survival_effects() -> void:
 	_sfx("ennemi_mort", [{"dur": 0.3, "f0": 520, "f1": 90, "wave": "basse", "vib": 0.1, "vol": 0.5}, {"dur": 0.2, "noise": 1.0, "cut": 0.4, "vol": 0.8, "pow": 3.0}], 0.65)
 	_sfx("ennemi", [{"dur": 0.5, "f0": 90, "f1": 260, "fm": 3.0, "ratio": 0.5, "vol": 0.5, "att": 0.15}], 0.3)
 	_sfx("ennemi_vise", [{"dur": 0.5, "f0": 330, "f1": 760, "vib": 0.08, "vol": 0.4, "att": 0.2, "pow": 0.8}], 0.35)
-	_sfx("ennemi_tir", [{"dur": 0.35, "f0": 900, "f1": 180, "fm": 2.5, "ratio": 0.7, "vol": 0.5}, {"dur": 0.15, "noise": 1.0, "cut": 0.5, "vol": 0.5}], 0.55)
 	_sfx("chef_touche", [{"dur": 0.3, "f0": 170, "f1": 80, "wave": "basse", "fm": 3.0, "vol": 0.8}, {"dur": 0.12, "noise": 1.0, "cut": 0.3, "vol": 0.8}], 0.75)
 	_sfx("chef", [{"dur": 1.4, "f0": 95, "f1": 48, "wave": "basse", "fm": 5.0, "ratio": 0.31, "vib": 0.12, "vol": 0.9, "att": 0.08, "pow": 1.2},
 		{"dur": 1.2, "noise": 1.0, "cut": 0.15, "vol": 1.0, "att": 0.1}], 0.9)

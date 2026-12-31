@@ -6,6 +6,18 @@ const HEIGHT := 14
 const LOW_HEIGHT := 6     ## accroupi : les tirs horizontaux passent au-dessus
 
 var index := 0
+var team := 0         ## même numéro = alliés
+var kind := ""        ## adversaire de survie (voir Rivals)
+var look := 0         ## variante d'apparence, sans effet sur le jeu
+var lives := 1
+var max_lives := 1
+var windup := 0       ## adversaires : ticks de geste avant que le sort ne parte
+var cast_t := 0
+var cast_dir := Vector2i.ZERO
+var assisted := true  ## aide à la visée et guidage
+var ward := false     ## Gardien : bouclier levé en marchant, brisé par le premier sort
+var ward_cd := 0
+var spawn_t := 0      ## apparition : ni touchable, ni dangereux
 var wall := 0         ## côté du mur contre lequel on glisse
 var low := false      ## accroupi ou en glissade
 var sliding := false
@@ -88,6 +100,18 @@ func is_visible() -> bool:
 	return skia_t <= 0 or reveal_t > 0
 
 
+## Le Gardien arrête-t-il ce qui vient de cette direction ?
+func wards(from: Vector2) -> bool:
+	return ward and ward_cd == 0 and cast_t == 0 and stun_t == 0 and frozen_t == 0 and from.x * facing > 0.3
+
+
+func ward_hit(sim: MatchSim, s: Spell) -> void:
+	ward_cd = sim.t.ward_recovery
+	vx = s.dir.x * sim.t.block_recoil * 0.6
+	move_lock = 8
+	sim.emit("blocage", {"joueur": index, "de": s.owner, "sort": s.id, "pos": s.pos, "mortel": s.lethal, "ecart": 0})
+
+
 func give(sim: MatchSim, bonus: String) -> void:
 	match bonus:
 		"skia": skia_t = sim.t.skia_ticks
@@ -130,9 +154,18 @@ func step(sim: MatchSim, mask: int) -> void:
 		return
 
 	var d := Intent.dir(mask)
+	if cast_t > 0:
+		cast_t -= 1
+		mask &= ~(Intent.JUMP | Intent.DASH | Intent.PROTECT | Intent.SPELL)
+		pressed = 0
+		if on_ground:
+			d.x = 0
+		if cast_t == 0 and stun_t == 0:
+			_cast(sim, cast_dir)
 	if pressed & Intent.JUMP:
 		jump_buf = t.jump_buffer_ticks
 	if stun_t > 0:
+		cast_t = 0   # sonné, le geste est perdu
 		ledge = 0
 		dive = false
 		sliding = false
@@ -162,7 +195,12 @@ func step(sim: MatchSim, mask: int) -> void:
 		shield_age = 0
 		sim.emit("protection", {"joueur": index})
 	if pressed & Intent.SPELL and nuisance_cd <= 0 and shield_age < 0:
-		_cast(sim, d)
+		if windup > 0:
+			cast_t = windup
+			cast_dir = d if d != Vector2i.ZERO else Vector2i(facing, 0)
+			sim.emit("vise", {"joueur": index, "pos": chest(), "mortel": lethal_ready()})
+		else:
+			_cast(sim, d)
 
 	if dash_t > 0:
 		dash_t -= 1
@@ -194,6 +232,8 @@ func step(sim: MatchSim, mask: int) -> void:
 
 
 func _timers(sim: MatchSim) -> void:
+	ward_cd = maxi(ward_cd - 1, 0)
+	spawn_t = maxi(spawn_t - 1, 0)
 	coyote = maxi(coyote - 1, 0)
 	jump_buf = maxi(jump_buf - 1, 0)
 	ledge_cd = maxi(ledge_cd - 1, 0)
@@ -289,7 +329,7 @@ func _start_dash(sim: MatchSim, d: Vector2i) -> void:
 func _swap(sim: MatchSim) -> void:
 	var foe: Wizard = null
 	for w in sim.wizards:
-		if w != self and w.alive and (foe == null or Arena.delta(center(), w.center()).length() < Arena.delta(center(), foe.center()).length()):
+		if w != self and w.alive and not sim.allies(index, w.index) and (foe == null or Arena.delta(center(), w.center()).length() < Arena.delta(center(), foe.center()).length()):
 			foe = w
 	if foe == null:
 		return
@@ -422,12 +462,13 @@ func _cast(sim: MatchSim, d: Vector2i) -> void:
 		wanted = Vector2(-ledge, 0)   # accroché, on tire dos au mur
 	if low and (d.x == 0 or not sim.arena.ray_clear(chest(), wanted * 18.0)):
 		wanted = Vector2(facing, 0)   # accroupi, bas ne veut pas dire viser le sol
-	s.dir = aim(sim, wanted)
+	s.dir = aim(sim, wanted) if assisted else wanted
+	s.homing = assisted
 	if s.lethal:
 		s.speed = t.lethal_speed
 		s.radius = t.lethal_radius
 		s.life = t.lethal_life
-		lethal_cd = sim.lethal_cooldown()
+		lethal_cd = sim.lethal_cooldown(index)
 		lethal_anim = 18
 		nuisance_anim = 0
 	else:
@@ -509,6 +550,7 @@ func parried() -> void:
 func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 	ledge = 0
 	dive = false
+	cast_t = 0
 	sim.reward(by, index)
 	if frozen_t > 0:
 		shatter(sim, by)
@@ -545,12 +587,27 @@ func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 		vx = dir.x * 2.0
 		vy = -1.5
 		sim.emit("aigis_brise", {"joueur": index, "par": by, "cause": cause, "pos": center()})
+	elif lives > 1:
+		lives -= 1
+		if frozen_t > 0:
+			frozen_t = 0
+			freeze_immune = sim.t.freeze_immunity
+		stun_t = 0
+		cast_t = 0
+		lethal_cd = maxi(lethal_cd, 60)
+		invuln_t = sim.t.boss_grace
+		vx = dir.x * 2.5
+		vy = -2.6
+		sim.emit("touche", {"joueur": index, "par": by, "cause": cause, "pos": center(), "vies": lives})
 	else:
 		kill(sim, by, cause, dir)
 
 
 func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 	alive = false
+	cast_t = 0
+	if sim.survival and team != 0 and by < sim.players:
+		sim.kills[by] += 1
 	ledge = 0
 	dive = false
 	sliding = false
@@ -561,10 +618,10 @@ func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 	wall = 0
 	vx = dir.x * 2.5
 	vy = -2.4
-	sim.emit("mort", {"joueur": index, "par": by, "cause": cause, "pos": center()})
+	sim.emit("mort", {"joueur": index, "par": by, "cause": cause, "pos": center(), "adversaire": index >= sim.players})
 
 
 func state() -> Array:
-	return [height, ledge, dive, sliding, x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
+	return [team, kind, lives, cast_t, ward_cd, spawn_t, height, ledge, dive, sliding, x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
 		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, spell_mod, aigis, swap_ready,
 		skia_t, hermes_t, ikaros_t]

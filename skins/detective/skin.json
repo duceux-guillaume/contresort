@@ -1,0 +1,6 @@
+{
+	"nom": "Le Détective",
+	"base": "apprenti",
+	"pieces": {"cape": "courte", "corps": "manteau", "tete": "court", "chapeau": "melon", "baguette": "droite"},
+	"palette": {"#3a3f5c": "#7a5c3a", "#565d80": "#c9a878", "#272b42": "#553f28"}
+}

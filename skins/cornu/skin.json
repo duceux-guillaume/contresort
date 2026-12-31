@@ -1,0 +1,6 @@
+{
+	"nom": "Le Cornu",
+	"base": "apprenti",
+	"pieces": {"cape": "courte", "corps": "armure", "tete": "barbe", "chapeau": "cornes", "baguette": "droite"},
+	"palette": {"#3a3f5c": "#4c4a55", "#565d80": "#b8bccb", "#272b42": "#33323b", "#5a3a28": "#8c3b1f", "#7d5638": "#b85a30"}
+}

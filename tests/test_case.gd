@@ -31,7 +31,7 @@ static func box() -> Arena:
 static func run(sim: MatchSim, ticks: int, masks := {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var v := PackedInt32Array()
-	v.resize(sim.wizards.size())
+	v.resize(sim.players)
 	for i: int in masks:
 		v[i] = masks[i]
 	for i in ticks:

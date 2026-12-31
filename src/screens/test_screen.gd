@@ -7,7 +7,7 @@ func _ready() -> void:
 	items = [
 		["Animations", func() -> void: main.go(AnimScreen.new())],
 		["Modificateurs", func() -> void: main.go(ModsScreen.new())],
-		["Bestiaire", func() -> void: main.go(FoesScreen.new())],
+		["Adversaires", func() -> void: main.go(RivalsScreen.new())],
 		["Revoir un combat", func() -> void: main.go(LogsScreen.new())],
 		["Retour", back],
 	]

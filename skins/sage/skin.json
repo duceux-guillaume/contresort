@@ -1,0 +1,6 @@
+{
+	"nom": "Le Vieux Sage",
+	"base": "apprenti",
+	"pieces": {"cape": "longue", "corps": "robe", "tete": "barbe", "chapeau": "pointu", "baguette": "baton"},
+	"palette": {"#3a3f5c": "#4a5568", "#565d80": "#a0aec0", "#272b42": "#323a48", "#5a3a28": "#cfd6e2", "#7d5638": "#f4f6fa"}
+}

@@ -2,13 +2,19 @@ extends TestCase
 
 
 func test_every_skin_has_every_animation() -> void:
-	check(SkinLib.ids().size() >= 4, "au moins 4 skins")
-	for id in SkinLib.ids():
+	check(SkinLib.ids().size() >= 12, "au moins 12 skins")
+	var all := SkinLib.ids()
+	for kind: String in Rivals.ALL:
+		for n in SkinLib.VARIANTS:
+			all.append(SkinLib.rival(kind, n))
+	for id in all:
 		check(SkinLib.def(id).has("nom"), id + " a un nom")
 		for move: String in SkinLib.ANIMS:
 			var frames := {}
 			for layer: String in SkinLib.LAYERS:
 				var p := SkinLib.find_image(id, layer, move)
+				if p == "" and str(SkinLib.def(id).get("pieces", {}).get(layer, "?")) == "":
+					continue   # pièce volontairement absente
 				check(p != "", "%s/%s/%s trouvé" % [id, layer, move])
 				var img := Image.new()
 				equal(img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)), OK, p)
@@ -18,19 +24,17 @@ func test_every_skin_has_every_animation() -> void:
 			equal(frames.size(), 1, "%s/%s : même nombre de cases par couche" % [id, move])
 
 
-func test_foe_images() -> void:
-	for kind: String in Foe.KINDS:
-		var alive: WeakRef = weakref(GameView.foe_texture(kind))
-		check(alive.get_ref() != null, kind + " : image gardée en mémoire")
-		var tex := GameView.foe_texture(kind)
-		equal(tex.get_width() % 2, 0, kind + " : 2 images")
-		check(tex.get_height() >= Foe.KINDS[kind].h, kind + " : assez haute pour sa hitbox")
-		check(tex.get_image().detect_alpha() != Image.ALPHA_NONE, kind + " : fond transparent")
+func test_rivals_look_varied() -> void:
+	for kind: String in Rivals.ALL:
+		var looks := {}
+		for n in SkinLib.VARIANTS:
+			looks[hash((SkinLib.anim(SkinLib.rival(kind, n), "repos", 0).texture as Texture2D).get_image().get_data())] = true
+		check(looks.size() >= 6, "%s : %d apparences différentes" % [kind, looks.size()])
 
 
 func test_missing_images_come_from_base() -> void:
-	check(SkinLib.find_image("dandy", "corps", "course").contains("/apprenti/"), "corps repris de la base")
-	check(SkinLib.find_image("dandy", "chapeau", "course").contains("/dandy/"), "chapeau propre au skin")
+	check(SkinLib.find_image("dandy", "corps", "course").contains("/pieces/corps/costume/"), "corps assemblé")
+	check(SkinLib.find_image("dandy", "chapeau", "course").contains("/pieces/chapeau/haut/"), "chapeau propre au skin")
 
 
 func test_player_color_and_palette_change_image() -> void:

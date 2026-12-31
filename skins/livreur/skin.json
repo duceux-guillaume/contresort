@@ -1,0 +1,6 @@
+{
+	"nom": "Le Livreur",
+	"base": "apprenti",
+	"pieces": {"cape": "echarpe", "corps": "costume", "tete": "court", "chapeau": "casquette", "baguette": "droite"},
+	"palette": {"#3a3f5c": "#2f5d50", "#565d80": "#e0e6d8", "#272b42": "#20423a", "#f2c9a0": "#c68e62", "#d39a72": "#a3704a", "#5a3a28": "#20181a", "#7d5638": "#3a2c2e"}
+}

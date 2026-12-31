@@ -18,7 +18,7 @@ var pierce := 0                ## murs encore traversables
 var in_wall := false
 var bounces := 0
 var low := false              ## tiré accroupi : suit aussi les cibles accroupies
-var homing := true             ## les sorts des créatures vont tout droit
+var homing := true             ## les adversaires les plus simples tirent tout droit
 var portal_cd := 0
 
 
@@ -65,23 +65,6 @@ func step(sim: MatchSim) -> void:
 		for w in sim.wizards:
 			if w.alive and _touch(sim, w):
 				return
-		for f in sim.foes:
-			if owner >= 0 and _touch_foe(sim, f):
-				return
-
-
-func _touch_foe(sim: MatchSim, f: Foe) -> bool:
-	if not f.alive or f.spawn_t > 0 or f.distance_to(pos) > radius + 1.0:
-		return false
-	dead = true
-	if not lethal:
-		f.harass(sim, owner, dir)
-		return true
-	f.hurt(sim, owner, 2 if reflects > 0 else 1, mod if mod != "" else "keravnos")
-	sim.emit("impact", {"sort": id, "pos": pos, "mortel": true})
-	if mod == "ekrixi":
-		sim.explode(pos, owner)
-	return true
 
 
 func _bounce(sim: MatchSim) -> void:
@@ -124,6 +107,10 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 		return false
 	if sim.allies(owner, w.index):
 		return false
+	if w.wards(-dir) and d.length() <= sim.t.shield_radius + radius:
+		dead = true
+		w.ward_hit(sim, self)
+		return true
 	if w.shield_age >= 0 and d.length() <= sim.t.shield_radius + radius:
 		if w.shield_age < sim.t.parry_window:
 			_reflect(sim, w)
@@ -159,8 +146,8 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 func _reflect(sim: MatchSim, w: Wizard) -> void:
 	var from := owner
 	var back := -dir
-	var foe := sim.body_of(from)
-	if from != w.index and foe and foe.alive:
+	var foe := sim.wizards[from]
+	if from != w.index and foe.alive:
 		var d := Arena.delta(w.chest(), foe.center())
 		if d.length() > 1.0 and sim.arena.ray_clear(w.chest(), d):
 			back = d.normalized()

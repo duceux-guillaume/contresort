@@ -1,5 +1,6 @@
 {
 	"nom": "L'Encapuchonné",
 	"base": "apprenti",
-	"palette": {"#3a3f5c": "#2b2a33", "#565d80": "#45434f", "#f2c9a0": "#c98f63"}
+	"pieces": {"cape": "longue", "corps": "manteau", "tete": "", "chapeau": "capuche", "baguette": "tordue"},
+	"palette": {"#3a3f5c": "#2b2b33", "#565d80": "#4a4a58", "#272b42": "#1c1c24"}
 }

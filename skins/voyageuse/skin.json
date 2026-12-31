@@ -1,0 +1,6 @@
+{
+	"nom": "La Voyageuse",
+	"base": "apprenti",
+	"pieces": {"cape": "echarpe", "corps": "manteau", "tete": "long", "chapeau": "turban", "baguette": "baton"},
+	"palette": {"#3a3f5c": "#35506b", "#565d80": "#d9b36a", "#272b42": "#24384c", "#f2c9a0": "#a06a45", "#d39a72": "#7f5134", "#5a3a28": "#2a1c18", "#7d5638": "#4a342c"}
+}
