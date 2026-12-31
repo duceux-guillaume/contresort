@@ -562,6 +562,11 @@ func _draw_actors() -> void:
 				var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6 * seen))
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), Color(color(w.index), seen))
+			if w.alive and w.max_lives > 1 and seen > 0.0:   # les vies d'un chef, sous ses pieds
+				for k in w.max_lives:
+					var r := Rect2((p + Vector2(k * 5 - w.max_lives * 2.5 + 0.5, 3)).round(), Vector2(4, 2))
+					_actors.draw_rect(r.grow(1), Color(0, 0, 0, 0.6 * seen))
+					_actors.draw_rect(r, Color(SkinLib.RIVAL_COLOR if k < w.lives else Color(0.45, 0.42, 0.55), seen))
 		if not w.alive and not rival and sim.can_revive() and not sim.locked and not _floats(w):
 			_draw_fallen(w)
 		if show_hitboxes:

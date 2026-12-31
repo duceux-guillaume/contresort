@@ -75,22 +75,14 @@ func _draw() -> void:
 	view.fx.draw_icons(self)
 
 
-## Le milieu reste toujours libre, pour l'icône d'arène.
+## Le milieu reste toujours libre.
 func _slot(i: int, n: int) -> float:
 	if n <= 2:
 		return [84.0, Arena.W - 84.0][i]
 	return [48.0, 132.0, Arena.W - 132.0, Arena.W - 48.0][i]
 
 
-## Modificateur de l'arène en cours : une icône au sommet, toujours au même endroit.
-func _arena_mod(sim: MatchSim, x: float) -> void:
-	if sim.arena_mod != "" and sim.phase != MatchSim.Phase.INTRO:
-		var beat := 1.0 + 0.05 * sin(view.clock * 3.0)
-		Icons.small(self, Vector2(x, 9), sim.arena_mod, beat)
-
-
 func _scores(sim: MatchSim) -> void:
-	_arena_mod(sim, CENTER)
 	if sim.points_to_win <= 0:
 		return
 	if sim.melee():
@@ -120,18 +112,11 @@ func _kills(sim: MatchSim) -> void:
 
 
 func _survival(sim: MatchSim) -> void:
-	_arena_mod(sim, CENTER)
-	for w in sim.wizards:
-		if w.max_lives > 1 and w.alive:
-			for k in w.max_lives:
-				var r := Rect2(CENTER + (k - w.max_lives * 0.5) * 16, 206, 14, 4)
-				draw_rect(r.grow(1), Color(0, 0, 0, 0.7))
-				draw_rect(r, SkinLib.RIVAL_COLOR if k < w.lives else Color(1, 1, 1, 0.15))
 	if sim.phase == MatchSim.Phase.PLAY and sim.survival.announced(sim):
 		_card(sim)
 
 
-## Annonce de la prochaine vague : qui arrive, combien, et le temps qui reste pour souffler.
+## Annonce de la prochaine vague : qui arrive, combien, avec quel modificateur d'arène, et le temps qui reste pour souffler.
 func _card(sim: MatchSim) -> void:
 	var s := sim.survival
 	var total := float(sim.t.wave_card)
@@ -142,8 +127,11 @@ func _card(sim: MatchSim) -> void:
 	var kinds: Array = Rivals.ALL.keys().filter(func(k: String) -> bool: return counts.has(k))
 	var boss := kinds.has("archimage")
 	var edge := SkinLib.RIVAL_COLOR if boss else UI.GOLD
-	var w := maxf(80.0, kinds.size() * 50.0 + 16.0)
-	var box := Rect2(CENTER - w * 0.5, 34 - (1.0 - a) * 8.0, w, 74)
+	var mod := sim.arena_mod
+	var label := "" if mod == "" else "%s : %s" % [Mods.ALL[mod].nom, Mods.ALL[mod].texte]
+	var wide := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 16.0   # avec l'icône
+	var w := maxf(maxf(80.0, wide + 16.0), kinds.size() * 50.0 + 16.0)
+	var box := Rect2(CENTER - w * 0.5, 34 - (1.0 - a) * 8.0, w, 74 if mod == "" else 92)
 	draw_rect(box, Color(UI.PANEL, 0.82 * a))
 	draw_rect(box, Color(edge, a), false, 1.0)
 	_roman(Vector2(CENTER - _roman_width(s.wave + 1) * 0.5, box.position.y + 6), s.wave + 1, Color(edge, a))
@@ -158,7 +146,11 @@ func _card(sim: MatchSim) -> void:
 		UI.text(self, Vector2(x, box.position.y + 60), Rivals.ALL[kind].nom, 6, Color(UI.GOLD if fresh else UI.INK, a), 0)
 		if fresh:
 			UI.text(self, Vector2(x, box.position.y + 25), "NOUVEAU", 5, Color(UI.GOLD, a), 0)
-	draw_rect(Rect2(box.position + Vector2(8, 67), Vector2((w - 16) * s.pause_t / total, 2)), Color(edge, a * 0.8))
+	if mod != "":
+		var left := CENTER - wide * 0.5
+		Icons.small(self, Vector2(left + 6, box.position.y + 74), mod, 1.0, a)
+		UI.text(self, Vector2(left + 16, box.position.y + 77), label, 7, Color(Mods.color(mod), a))
+	draw_rect(Rect2(Vector2(box.position.x + 8, box.end.y - 7), Vector2((w - 16) * s.pause_t / total, 2)), Color(edge, a * 0.8))
 
 
 func _intro(sim: MatchSim) -> void:
@@ -168,7 +160,7 @@ func _intro(sim: MatchSim) -> void:
 	if sim.survival:
 		head = "Nouvelle arène" if sim.round_no > 1 else "Survivez !"
 	UI.text(self, Vector2(CENTER, 92), head, 20, UI.INK, 0)
-	if sim.arena_mod != "":
+	if sim.arena_mod != "" and not sim.survival:   # en survie, c'est l'annonce de la vague qui le dit
 		var info: Dictionary = Mods.ALL[sim.arena_mod]
 		Icons.medal(self, Vector2(CENTER, 114), sim.arena_mod)
 		UI.text(self, Vector2(CENTER, 142), "%s : %s" % [info.nom, info.texte], 11, Mods.color(sim.arena_mod), 0)
