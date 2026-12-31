@@ -2,7 +2,7 @@ class_name CombatLog extends RefCounted
 ## Journal d'un match, une ligne JSON par information (k = nature de la ligne) :
 ##   debut : version, graine, joueurs, réglages    c : commandes, écrites quand elles changent
 ##   e : événement                                 h : empreinte de contrôle, une fois par seconde
-##   bug : marqueur posé par le joueur             fin : résultat
+##   capture : capture d'écran prise               fin : résultat
 ## Reste sur la machine. On garde les 20 derniers, plus tous ceux qui portent un marqueur.
 
 const KEEP := 20
@@ -62,12 +62,12 @@ func record(sim: MatchSim, intents: PackedInt32Array) -> void:
 			_file.flush()
 
 
-func mark_bug(sim: MatchSim) -> void:
+func mark(sim: MatchSim) -> void:
 	last_mark = sim.tick
 	var state := []
 	for w in sim.wizards:
 		state.append(w.state())
-	_line({"k": "bug", "t": sim.tick, "manche": sim.round_no, "mages": state})
+	_line({"k": "capture", "t": sim.tick, "manche": sim.round_no, "mages": state})
 	if _file:
 		_file.flush()
 
@@ -106,7 +106,8 @@ static func list(dir := "") -> PackedStringArray:
 
 
 static func has_mark(p: String) -> bool:
-	return FileAccess.get_file_as_string(p).contains("\"k\":\"bug\"")
+	var text := FileAccess.get_file_as_string(p)
+	return text.contains("\"k\":\"capture\"") or text.contains("\"k\":\"bug\"")   # bug : avant la 0.9.0
 
 
 static func _purge(dir: String) -> void:

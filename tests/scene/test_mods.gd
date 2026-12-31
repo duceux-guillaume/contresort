@@ -326,3 +326,11 @@ func test_options_off_means_no_bonus() -> void:
 	for i in 900:
 		run(sim, 1)
 	check(sim.chests.is_empty() and sim.arena_mod == "", "options coupées")
+
+
+func test_weak_spell_takes_phygi() -> void:
+	var sim := MatchSim.new(1, 2)
+	var w := sim.wizards[0]
+	w.give("phygi")
+	w._lose_bonuses(sim, 1)
+	check(not w.phygi, "Phygi perdu sur un sort faible")

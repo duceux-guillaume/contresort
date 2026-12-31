@@ -12,5 +12,10 @@ func on_pause() -> void:
 	pass
 
 
-func on_bug() -> void:
+func on_capture() -> void:
+	pass
+
+
+## Tab ou stick droit : réservé aux écrans de test.
+func on_extra() -> void:
 	pass

@@ -652,7 +652,7 @@ func shatter(sim: MatchSim, by: int) -> void:
 ## Un sort faible reçu chasse les bonus durables. C'est la seule façon de les perdre en vie.
 func _lose_bonuses(sim: MatchSim, by: int) -> void:
 	var lost: Array[String] = []
-	for b: String in ["skia", "hermes", "ikaros"]:
+	for b: String in ["skia", "hermes", "ikaros", "phygi"]:
 		if get(b):
 			set(b, false)
 			lost.append(b)

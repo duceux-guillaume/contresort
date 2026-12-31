@@ -48,7 +48,7 @@ func back() -> void:
 
 
 func _draw() -> void:
-	UI.text(self, Vector2(192, 62), title, 34 if items.size() < 6 else 20, UI.GOLD, 0)
+	UI.text(self, Vector2(192, 62), title, 34 if items.size() < 8 else 20, UI.GOLD, 0)
 	var first := clampi(index - 4, 0, maxi(0, items.size() - 8))
 	for i in range(first, mini(first + 8, items.size())):
 		var y := 108 + (i - first) * 13

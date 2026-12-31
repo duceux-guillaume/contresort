@@ -29,7 +29,7 @@ func _play(seed_value: int, count: int, log_dir := "") -> MatchSim:
 		if log_file:
 			log_file.record(sim, masks)
 			if sim.tick == 300:
-				log_file.mark_bug(sim)
+				log_file.mark(sim)
 		for w in sim.wizards:
 			if sim.arena.rect_hits(w.x, w.y, w.width, w.height):
 				check(false, "graine %d tick %d : J%d dans un mur" % [seed_value, sim.tick, w.index + 1])
@@ -73,7 +73,7 @@ func test_replay_is_identical() -> void:
 		var sim := _play(100 + s, 4, ProjectSettings.globalize_path(DIR))
 		var r := Replay.open(get_meta("log"))
 		equal(r.error, "", "log lisible")
-		equal(r.marks, [300], "marqueur de bug retrouvé")
+		equal(r.marks, [300], "marque de capture retrouvé")
 		r.seek(r.last_tick)
 		equal(r.diverged_at, -1, "aucune divergence")
 		equal(r.sim.checksum(), sim.checksum(), "même état final")

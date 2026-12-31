@@ -3,12 +3,9 @@ class_name LobbyScreen extends Screen
 var mode := "versus"
 var players: Array = []   ## {device, skin, couleur, ready} ; device "robot" pour un robot
 var options := {}
-var line := 0             ## réglage choisi : règle, équipe ou niveau d'un bot
+var line := 0             ## bot dont on règle le niveau
 var _clock := 0.0
 var _backdrop := Backdrop.new()
-
-
-const RULES := {"dernier": "Dernier debout", "melee": "Mêlée", "equipes": "Équipes"}
 
 
 func _init(p_mode := "versus") -> void:
@@ -52,10 +49,6 @@ func _small_team() -> int:
 	return int(n > 0)
 
 
-func teams_on() -> bool:
-	return mode == "versus" and options.regle == "equipes"
-
-
 ## Prochaine couleur que personne ne porte. Il y en a deux fois plus que de joueurs.
 func _free_color(from: int, step: int) -> int:
 	var c := posmod(from + step, SkinLib.COLORS.size())
@@ -64,27 +57,13 @@ func _free_color(from: int, step: int) -> int:
 	return c
 
 
-## Réglages proposés dans ce mode.
+## Places tenues par des bots.
 func rows() -> Array:
-	var out := ["regle"] if mode == "versus" else []
-	for i in players.size():
-		if teams_on():
-			out.append("equipe%d" % i)
-		if players[i].device == "robot":
-			out.append("bot%d" % i)
-	return out
+	return range(players.size()).filter(func(i: int) -> bool: return players[i].device == "robot")
 
 
 func can_start() -> bool:
-	if not players.all(func(p: Dictionary) -> bool: return p.ready):
-		return false
-	if teams_on() and not (players.any(func(p: Dictionary) -> bool: return p.equipe == 0) and players.any(func(p: Dictionary) -> bool: return p.equipe == 1)):
-		return false
-	return players.size() >= (1 if mode == "survie" else 2)
-
-
-func match_options() -> Dictionary:
-	return options_for(mode, options, players)
+	return players.size() >= (1 if mode == "survie" else 2) and players.all(func(p: Dictionary) -> bool: return p.ready)
 
 
 ## Options données à la simulation.
@@ -119,8 +98,8 @@ func on_press(device: String, mask: int) -> void:
 		return
 	if mask & Intent.SPELL:
 		_add("robot")
-	if mask & Intent.DASH and _find("robot") >= 0:
-		players.remove_at(_find("robot"))
+	if mask & Intent.DASH and not rows().is_empty():
+		players.remove_at(rows()[-1])
 	line = clampi(line, 0, maxi(0, rows().size() - 1))
 	if mask & (Intent.UP | Intent.DOWN):
 		var way := 1 if mask & Intent.DOWN else -1
@@ -134,17 +113,10 @@ func on_press(device: String, mask: int) -> void:
 	if p.ready and rows().is_empty():
 		pass
 	elif p.ready and mask & (Intent.LEFT | Intent.RIGHT):
-		# Une fois prêt, gauche/droite change le réglage choisi.
-		var row: String = rows()[line]
-		if row.begins_with("bot"):
-			var levels := Bot.LEVELS.keys()
-			var b: Dictionary = players[int(row.trim_prefix("bot"))]
-			b.niveau = levels[clampi(levels.find(b.niveau) + step, 0, levels.size() - 1)]
-		elif row.begins_with("equipe"):
-			var m: Dictionary = players[int(row.trim_prefix("equipe"))]
-			m.equipe = 1 - m.equipe
-		else:
-			options.regle = RULES.keys()[posmod(RULES.keys().find(options.regle) + step, RULES.size())]
+		# Une fois prêt, gauche/droite change le niveau du bot choisi.
+		var levels := Bot.LEVELS.keys()
+		var b: Dictionary = players[rows()[line]]
+		b.niveau = levels[clampi(levels.find(b.niveau) + step, 0, levels.size() - 1)]
 	elif mask & (Intent.LEFT | Intent.RIGHT):
 		var ids := SkinLib.ids()
 		p.skin = ids[posmod(ids.find(p.skin) + step, ids.size())]
@@ -165,32 +137,30 @@ func on_pause() -> void:
 func _draw() -> void:
 	UI.text(self, Vector2(192, 20), "SURVIE" if mode == "survie" else "VERSUS", 16, UI.GOLD, 0)
 	line = clampi(line, 0, maxi(0, rows().size() - 1))
-	var chosen: String = "" if rows().is_empty() else rows()[line]
+	var chosen: int = -1 if rows().is_empty() else rows()[line]
 	if mode == "survie":
 		UI.text(self, Vector2(192, 38), "Record à %d : vague %d" % [maxi(1, players.size()), Records.best(maxi(1, players.size()))], 8, UI.GOLD, 0)
-	else:
-		UI.text(self, Vector2(192, 38), ("‹ %s ›" if chosen == "regle" else "%s") % RULES[options.regle], 9, UI.INK if chosen == "regle" else UI.DIM, 0)
 	for i in 4:
 		var r := Rect2(14 + i * 91, 50, 83, 112)
 		if i >= players.size():
 			UI.panel(self, r, Color(UI.DIM, 0.5))
-			UI.text(self, r.get_center() - Vector2(0, 6), "Espace, Pavé 0", 7, UI.DIM, 0)
-			UI.text(self, r.get_center() + Vector2(0, 5), "ou A pour entrer", 7, UI.DIM, 0)
+			if i == players.size():   # la prochaine place libre : un joueur ou un bot
+				_offer(r.get_center() - Vector2(0, 18), "A", "Joueur", "Espace, Pavé 0")
+				if i > 0:
+					_offer(r.get_center() + Vector2(0, 18), "X", "Bot", "J, Pavé 1")
 			continue
 		var p: Dictionary = players[i]
 		var c := SkinLib.COLORS[p.couleur]
 		UI.panel(self, r, c)
-		if teams_on():
-			var pick := chosen == "equipe%d" % i
-			var team: String = SkinLib.TEAM_NAMES[p.equipe]
-			UI.text(self, Vector2(r.get_center().x, 73), "‹ %s ›" % team if pick else team, 8, UI.INK if pick else SkinLib.TEAM_COLORS[p.equipe], 0)
 		UI.text(self, Vector2(r.get_center().x, 62), "J%d  %s" % [i + 1, "bot" if p.device == "robot" else p.device], 7, c, 0)
-		var a := SkinLib.anim(p.skin, "victoire" if p.ready else "repos", p.couleur, p.equipe if teams_on() else -1)
+		var a := SkinLib.anim(p.skin, "victoire" if p.ready else "repos", p.couleur)
 		UI.sprite(self, a, SkinLib.frame_at(a, _clock), Vector2(r.get_center().x, 131), 1, Vector2.ONE * 2)
 		UI.text(self, Vector2(r.get_center().x, 146), ("%s" if p.ready else "‹ %s ›") % SkinLib.label(p.skin), 7, UI.INK, 0)
 		if p.device == "robot":
-			var on := chosen == "bot%d" % i
+			var on := chosen == i
 			UI.text(self, Vector2(r.get_center().x, 157), ("‹ %s ›" if on else "%s") % str(p.niveau).to_upper(), 8, UI.INK if on else UI.GOLD, 0)
+			if i == rows()[-1]:
+				_offer(Vector2(r.get_center().x, 76), "Y", "Retirer")
 		elif p.ready:
 			UI.text(self, Vector2(r.get_center().x, 157), "PRÊT", 8, UI.GOLD, 0)
 		else:
@@ -202,3 +172,11 @@ func _draw() -> void:
 					draw_rect(dot.grow(1.5), UI.INK, false, 1.0)
 	if can_start():
 		UI.text(self, Vector2(192, 174), "Saut pour continuer", 12, UI.GOLD, 0)
+
+
+## Bouton de manette, ce qu'il fait, et les touches qui font pareil.
+func _offer(at: Vector2, pad: String, what: String, keys := "") -> void:
+	draw_circle(at + Vector2(-17, -3), 6.0, Color(UI.DIM, 0.35))
+	UI.text(self, at + Vector2(-17, 0), pad, 8, UI.INK, 0)
+	UI.text(self, at + Vector2(-7, 0), what, 8, UI.GOLD)
+	UI.text(self, at + Vector2(0, 12), keys, 7, UI.DIM, 0)

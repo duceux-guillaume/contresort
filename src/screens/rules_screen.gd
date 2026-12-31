@@ -2,7 +2,8 @@ class_name RulesScreen extends MenuScreen
 ## Règles de la partie, entre le choix des personnages et le combat.
 
 const AIM := ["aucune", "légère", "normale", "forte"]
-const LABELS := {"points": "Manches à gagner", "cible": "Éliminations", "coffres": "Coffres", "arenes": "Arènes spéciales",
+const RULES := {"dernier": "Dernier debout", "melee": "Mêlée", "equipes": "Équipes"}
+const LABELS := {"regle": "Mode", "points": "Manches à gagner", "cible": "Éliminations", "coffres": "Coffres", "arenes": "Arènes spéciales",
 	"visee": "Aide à la visée", "tir_allie": "Tir allié", "vol_sort": "Vol de sort entre alliés", "reanimer": "Relever un allié"}
 
 var mode := "versus"
@@ -16,10 +17,19 @@ func _init(p_mode := "versus") -> void:
 func _ready() -> void:
 	super()
 	title = "RÈGLES"
-	items = [["Commencer", start]]
+	_fill()
+
+
+## Les lignes dépendent du mode choisi.
+func _fill() -> void:
+	items = [["Choisir les équipes" if teams_on() else "Commencer", start]]
 	for key in rows():
 		items.append([key, adjust.bind(1)])
 	items.append(["Modificateurs", _pick])
+
+
+func teams_on() -> bool:
+	return mode == "versus" and main.lobby_options.regle == "equipes"
 
 
 ## Réglages utiles pour cette partie : ceux entre alliés n'apparaissent que s'il y a des alliés.
@@ -27,15 +37,18 @@ func rows() -> Array[String]:
 	var o: Dictionary = main.lobby_options
 	var out: Array[String] = []
 	if mode == "versus":
+		out.append("regle")
 		out.append("cible" if o.regle == "melee" else "points")
 	out.append_array(["coffres", "arenes", "visee"])
-	if main.lobby_players.size() > 1 if mode == "survie" else o.regle == "equipes":
+	if main.lobby_players.size() > 1 if mode == "survie" else teams_on():
 		out.append_array(["tir_allie", "vol_sort", "reanimer"])
 	return out
 
 
 func value(key: String) -> String:
 	var v: Variant = main.lobby_options[key]
+	if key == "regle":
+		return RULES[v]
 	if key == "visee":
 		return AIM[v]
 	return ("oui" if v else "non") if v is bool else str(v)
@@ -46,7 +59,10 @@ func adjust(step: int) -> void:
 	var o: Dictionary = main.lobby_options
 	if not LABELS.has(key):
 		return
-	if key == "visee":
+	if key == "regle":
+		o.regle = RULES.keys()[posmod(RULES.keys().find(o.regle) + step, RULES.size())]
+		_fill()
+	elif key == "visee":
 		o.visee = posmod(o.visee + step, AIM.size())
 	elif o[key] is bool:
 		o[key] = not o[key]
@@ -56,9 +72,16 @@ func adjust(step: int) -> void:
 
 
 func start() -> void:
-	var o: Dictionary = main.lobby_options
-	main.go(GameScreen.new(main.lobby_players, o.cible if mode == "versus" and o.regle == "melee" else o.points, main.take_seed(),
-		LobbyScreen.options_for(mode, o, main.lobby_players)))
+	if teams_on():
+		main.go(TeamScreen.new())
+	else:
+		launch(main, mode)
+
+
+static func launch(m: Main, p_mode: String) -> void:
+	var o: Dictionary = m.lobby_options
+	m.go(GameScreen.new(m.lobby_players, o.cible if p_mode == "versus" and o.regle == "melee" else o.points, m.take_seed(),
+		LobbyScreen.options_for(p_mode, o, m.lobby_players)))
 
 
 func _process(_delta: float) -> void:
@@ -101,4 +124,4 @@ func _draw() -> void:
 			continue
 		var v := value(key) if LABELS.has(key) else "%d / %d" % [Mods.ALL.size() - main.lobby_options.sans.size(), Mods.ALL.size()]
 		UI.text(self, Vector2(92, y), LABELS.get(key, key), 10, c)
-		UI.text(self, Vector2(270, y), ("‹ %s ›" if i == index and LABELS.has(key) else "%s") % v, 10, c, 0)
+		UI.text(self, Vector2(282, y), ("‹ %s ›" if i == index and LABELS.has(key) else "%s") % v, 10, c, 0)

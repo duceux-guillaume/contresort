@@ -7,6 +7,8 @@ var lobby_options := {"regle": "dernier", "points": 5, "cible": 10, "coffres": t
 	"visee": 2, "sans": []}
 var next_seed := randi()      ## le prochain match : son arène se prépare dès le salon
 var sound := Sound.new()
+var last_capture := ""
+var _flash := ColorRect.new()
 
 
 func _ready() -> void:
@@ -15,9 +17,16 @@ func _ready() -> void:
 	hub.name = "Commandes"
 	add_child(hub)
 	add_child(sound)
+	var top := CanvasLayer.new()
+	add_child(top)
+	_flash.size = Arena.SIZE
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_flash)
 	hub.pressed.connect(func(d: String, m: int) -> void: screen.on_press(d, m))
 	hub.pause_pressed.connect(func() -> void: screen.on_pause())
-	hub.bug_pressed.connect(func() -> void: screen.on_bug())
+	hub.capture_pressed.connect(capture)
+	hub.extra_pressed.connect(func() -> void: screen.on_extra())
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--voir="):
 			go(ReplayScreen.new(arg.trim_prefix("--voir=")))
@@ -26,6 +35,28 @@ func _ready() -> void:
 			await _demo()
 			return
 	go(TitleScreen.new())
+
+
+## Capture d'écran : dans logs/captures (en développement) ou le dossier du jeu ; dans un navigateur, en téléchargement.
+func capture() -> void:
+	screen.on_capture()
+	var file := "contresort_%s_v%s.png" % [Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_"), ProjectSettings.get_setting("application/config/version")]
+	var img := Image.create(4, 4, false, Image.FORMAT_RGB8)   # les tests n'ont pas d'écran
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		img = get_viewport().get_texture().get_image()
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), file, "image/png")
+	else:
+		var dir := CombatLog.folder().path_join("captures")
+		DirAccess.make_dir_recursive_absolute(dir)
+		if not FileAccess.file_exists(dir.path_join(".gdignore")):
+			FileAccess.open(dir.path_join(".gdignore"), FileAccess.WRITE).close()   # Godot ne doit pas importer ces images
+		last_capture = dir.path_join(file)
+		img.save_png(last_capture)
+	Sound.play("bug")
+	_flash.color.a = 0.6
+	create_tween().tween_property(_flash, "color:a", 0.0, 0.25)
 
 
 ## Mesure de fluidité : deux bots contre une grosse vague, images par seconde dans la console.

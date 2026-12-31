@@ -7,6 +7,7 @@ func _ready() -> void:
 	items = [
 		["Versus", func() -> void: main.go(LobbyScreen.new())],
 		["Survie", func() -> void: main.go(LobbyScreen.new("survie"))],
+		["Badges", func() -> void: main.go(BadgesScreen.new())],
 		["Aide", func() -> void: main.go(HelpScreen.new())],
 		["Test", func() -> void: main.go(TestScreen.new())],
 		["Options", func() -> void: main.go(OptionsScreen.new())],

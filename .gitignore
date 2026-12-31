@@ -1,4 +1,5 @@
 .godot/
 logs/*.jsonl
+logs/captures/
 *.tmp
 export/

@@ -162,7 +162,11 @@ func test_full_path_from_title_to_match() -> void:
 
 	var path := game.log_file.path
 	await _tap(KEY_F9)
-	check(game.log_file.last_mark > 0, "F9 marque un bug")
+	check(game.log_file.last_mark > 0, "F9 date la capture dans le log")
+	for i in 5:
+		await tree.process_frame
+	check(FileAccess.file_exists(main.last_capture), "capture d'écran enregistrée")
+	DirAccess.remove_absolute(main.last_capture)
 	await _tap(KEY_ESCAPE)
 	check(game.paused, "Échap met en pause")
 	var v: int = main.sound.volumes.Musique
@@ -190,6 +194,7 @@ func test_animation_screens() -> void:
 	var main := await _boot()
 	for i in 3:
 		await _tap(KEY_S)
+	await _tap(KEY_S)
 	await _tap(KEY_SPACE)
 	check(main.screen is TestScreen, "menu Test")
 	await _tap(KEY_SPACE)
@@ -232,7 +237,8 @@ func test_lobby_options() -> void:
 	equal(main.lobby_players[1].niveau, "difficile", "niveau réglable place par place")
 	await _tap(KEY_SPACE)
 	var rules := main.screen as RulesScreen
-	equal(rules.rows(), ["points", "coffres", "arenes", "visee"] as Array[String], "sans allié, pas de règle entre alliés")
+	equal(rules.rows(), ["regle", "points", "coffres", "arenes", "visee"] as Array[String], "sans allié, pas de règle entre alliés")
+	await _tap(KEY_S)
 	for key: String in ["points", "coffres", "arenes", "visee"]:
 		await _tap(KEY_S)
 		await _tap(KEY_D)
@@ -255,24 +261,83 @@ func test_lobby_options() -> void:
 	DirAccess.remove_absolute(path)
 
 
-func test_lobby_teams() -> void:
+func test_teams_are_chosen_after_the_rules() -> void:
 	var main := await _boot()
 	await _tap(KEY_SPACE)
 	await _tap(KEY_SPACE)
+	await _tap(KEY_KP_0)
+	await _tap(KEY_KP_0)   # prêt
+	await _tap(KEY_J)   # un bot
+	equal(main.lobby_players.size(), 3, "deux joueurs et un bot")
 	await _tap(KEY_SPACE)   # prêt
+	await _tap(KEY_SPACE)
+	var rules := main.screen as RulesScreen
+	await _tap(KEY_S)
 	await _tap(KEY_D)
 	equal(main.lobby_options.regle, "melee", "mêlée")
+	check("cible" in rules.rows() and not "points" in rules.rows(), "la mêlée se règle en éliminations")
 	await _tap(KEY_D)
 	equal(main.lobby_options.regle, "equipes", "équipes")
-	await _tap(KEY_J)
-	var lobby := main.screen as LobbyScreen
-	equal(main.lobby_players.map(func(p: Dictionary) -> int: return p.equipe), [0, 1], "un de chaque côté")
-	check(lobby.can_start(), "prêts")
-	main.lobby_players[1].equipe = 0
-	check(not lobby.can_start(), "pas de départ sans adversaire")
-	main.lobby_players[1].equipe = 1
-	equal(lobby.match_options().get("equipes"), [0, 1], "équipes transmises")
+	check("reanimer" in rules.rows(), "règles entre alliés")
+	await _tap(KEY_W)
+	await _tap(KEY_SPACE)
+	var teams := main.screen as TeamScreen
+	check(teams != null, "choix des équipes")
+	var sides := func() -> Array: return main.lobby_players.map(func(p: Dictionary) -> int: return p.equipe)
+	await _tap(KEY_A)
+	await _tap(KEY_LEFT)
+	await _tap(KEY_S)   # le bot
+	await _tap(KEY_A)
+	equal(sides.call(), [0, 0, 0], "tous du même côté")
+	check(not teams.can_start(), "pas de départ sans adversaire")
+	await _tap(KEY_SPACE)
+	check(main.screen == teams, "on reste sur les équipes")
+	await _tap(KEY_RIGHT)
+	equal(sides.call(), [0, 1, 0], "chacun déplace son mage")
+	await _tap(KEY_D)
+	equal(sides.call(), [0, 1, 1], "et un joueur peut déplacer un bot")
+	await _tap(KEY_K)
+	check(main.screen is RulesScreen, "retour aux règles")
+	await _tap(KEY_SPACE)
+	await _tap(KEY_SPACE)
+	var game := main.screen as GameScreen
+	equal(game.sim.options.get("equipes"), [0, 1, 1], "équipes transmises")
+	var path := game.log_file.path
+	main.queue_free()
 	await tree.process_frame
+	DirAccess.remove_absolute(path)
+
+
+func test_bots_join_both_modes() -> void:
+	for mode: String in ["versus", "survie"]:
+		var main := await _boot()
+		main.go(LobbyScreen.new(mode))
+		await _tap(KEY_SPACE)
+		await _tap(KEY_J)
+		await _tap(KEY_J)
+		equal(main.lobby_players.map(func(p: Dictionary) -> String: return p.device), ["clavier1", "robot", "robot"], mode + " : deux bots")
+		await _tap(KEY_L)
+		equal(main.lobby_players.size(), 2, "le dernier bot retiré")
+		await tree.process_frame
+		main.queue_free()
+		await tree.process_frame
+
+
+func test_badges_screen() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Badges.file))
+	equal(Badges.unlock(["gecko", "puce"]), ["gecko", "puce"] as Array[String], "deux nouveaux")
+	equal(Badges.unlock(["gecko"]), [] as Array[String], "déjà connu")
+	equal(Badges.owned(), {"gecko": 2, "puce": 1}, "collection gardée")
+	var main := await _boot()
+	main.go(BadgesScreen.new())
+	var b := main.screen as BadgesScreen
+	for i in Badges.ALL.size() + 3:
+		await _tap(KEY_D)
+	equal(b.index, 3, "on fait le tour")
+	await _tap(KEY_W)
+	equal(b.index, 3, "pas de sortie par le haut")
+	await _tap(KEY_K)
+	check(main.screen is TitleScreen, "retour au titre")
 	main.queue_free()
 	await tree.process_frame
 
@@ -319,7 +384,7 @@ func test_every_modifier_screen() -> void:
 		if t.mod != "" and Mods.ALL[t.mod].type != "arene":
 			check(t.mod in t.sim.wizards[0].bonuses(), t.mod + " donné au joueur")
 		check(t.sim.wizards[1].windup > 0, "un novice en face")
-		await _tap(KEY_F9)
+		await _tap(KEY_TAB)
 		check(t.rival == 1 and t.sim.wizards[1].windup == 0, "puis un bot complet")
 		for k in 200:
 			t.tick()
@@ -367,6 +432,9 @@ func test_survival_from_title_to_defeat() -> void:
 		n += 1
 	equal(g.sim.phase, MatchSim.Phase.OVER, "la partie se termine")
 	check(Records.best(1) >= g.sim.survival.wave, "record enregistré")
+	equal(g.badges.map(func(l: Array) -> int: return l.size()), [3], "trois badges")
+	check(g.badges[0].all(func(id: String) -> bool: return Badges.owned().has(id)), "ajoutés à la collection")
+	equal(g.stats.of(0, "morts"), 1, "sa mort est comptée")
 	await tree.process_frame
 	equal(g._choice, 0, "le menu de fin commence sur Recommencer")
 	await _tap(KEY_SPACE)
@@ -424,7 +492,7 @@ func test_replay_screen() -> void:
 		sim.step(m)
 		log_file.record(sim, m)
 		if i == 300:
-			log_file.mark_bug(sim)
+			log_file.mark(sim)
 	log_file.close(sim)
 	var main := await _boot()
 	main.go(ReplayScreen.new(log_file.path))
@@ -432,7 +500,7 @@ func test_replay_screen() -> void:
 	var s := main.screen as ReplayScreen
 	s.set_physics_process(false)
 	await _tap(KEY_J)
-	equal(s.replay.sim.tick, 181, "saut 2 s avant le bug")
+	equal(s.replay.sim.tick, 181, "saut 2 s avant la capture")
 	await _tap(KEY_L)
 	equal(s.replay.sim.tick, 182, "image par image")
 	await _tap(KEY_A)
@@ -468,6 +536,7 @@ func test_colors_are_never_shared() -> void:
 
 func test_help_pages() -> void:
 	var main := await _boot()
+	await _tap(KEY_S)
 	await _tap(KEY_S)
 	await _tap(KEY_S)
 	await _tap(KEY_SPACE)
@@ -549,7 +618,7 @@ func test_scene_screen() -> void:
 	for what: String in ["Zoom", "Horizontal", "Vertical", "Matériau", "Ciel", "Décors", "Mage", "Son", "Son", "Vitesse"]:
 		s.change(what, 1)
 		s.advance()
-	await _tap(KEY_F9)
+	await _tap(KEY_TAB)
 	check(not s.panel, "panneau caché")
 	await _tap(KEY_K)
 	check(main.screen is TestScreen, "retour")

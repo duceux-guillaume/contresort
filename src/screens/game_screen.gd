@@ -14,12 +14,15 @@ var _masks := PackedInt32Array()
 var _debt := 0.0        # fraction de tick à rattraper
 var _freeze := 0        # images figées à l'impact
 var _slow := 0          # images au ralenti
-var _bug_notice := 0.0
 var _choice := 0
 var _points := 5
 var _help: HelpScreen
 var _overlay := Node2D.new()
 var _record := false
+var stats: Stats
+var badges: Array = []         ## trois identifiants par joueur, en fin de partie
+var _fresh: Array = []         # ceux qui viennent d'entrer dans la collection
+var _end_t := 0.0
 var on_quit: Callable          ## vide : retour au salon
 
 
@@ -28,6 +31,7 @@ func _init(p_players: Array, points: int, seed_value: int, options := {}) -> voi
 	_points = points
 	sim = MatchSim.new(seed_value, players.size(), points, null, options)
 	_masks.resize(players.size())
+	stats = Stats.new(players.size())
 	for i in players.size():
 		if players[i].device == "robot":
 			_robots[i] = Bot.new(i, seed_value, str(players[i].get("niveau", "moyen")))
@@ -60,7 +64,6 @@ func _joy_changed(id: int, connected: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_bug_notice = maxf(0.0, _bug_notice - delta)
 	_overlay.queue_redraw()
 	if paused:
 		return
@@ -79,6 +82,7 @@ func _physics_process(delta: float) -> void:
 			_debt -= 1.0
 			tick()
 	if sim.phase == MatchSim.Phase.OVER:   # une revanche ?
+		_end_t += delta
 		ArenaGen.prepare(hash([main.next_seed, 1]), sim.special_tiles(), 3000)
 	else:   # surtout quand rien ne se passe à l'écran
 		sim.prepare_next(2000 if sim.phase == MatchSim.Phase.PLAY else 8000)
@@ -90,6 +94,7 @@ func tick() -> void:
 		_masks[i] = _robots[i].decide(sim) if _robots.has(i) else main.hub.sample(players[i].device)
 	sim.step(_masks)
 	log_file.record(sim, _masks)
+	stats.read(sim)
 	view.consume()
 	for e in sim.events:
 		match e.e:
@@ -117,18 +122,30 @@ func tick() -> void:
 				_freeze = 6
 				_slow = maxi(_slow, 16)
 			"victoire":
-				log_file.close(sim)
+				_finish()
 			"defaite":
 				# Un record se gagne entre humains.
 				if _robots.is_empty():
 					_record = Records.submit(players.size(), e.vague)
-				log_file.close(sim)
+				_finish()
 
 
-func on_bug() -> void:
-	log_file.mark_bug(sim)
-	_bug_notice = 2.5
-	Sound.play("bug")
+## Fin de partie : le log se ferme, les badges sont remis. Seuls les humains complètent la collection.
+func _finish() -> void:
+	log_file.close(sim)
+	badges = Badges.award(stats, sim.survival != null)
+	_fresh = []
+	for i in players.size():
+		_fresh.append([] if _robots.has(i) else Badges.unlock(badges[i]))
+
+
+func allies_on() -> bool:
+	return players.size() > 1 if sim.survival else sim.team_play()
+
+
+## Une capture d'écran laisse une marque dans le log : on peut retrouver l'instant exact.
+func on_capture() -> void:
+	log_file.mark(sim)
 
 
 func on_pause() -> void:
@@ -146,8 +163,8 @@ func on_press(device: String, mask: int) -> void:
 		var lines := end_lines()
 		if mask & Intent.PROTECT:
 			_to_lobby()
-		elif mask & (Intent.UP | Intent.DOWN):
-			_choice = posmod(_choice + (1 if mask & Intent.DOWN else -1), lines.size())
+		elif mask & (Intent.UP | Intent.DOWN | Intent.LEFT | Intent.RIGHT):
+			_choice = posmod(_choice + (1 if mask & (Intent.DOWN | Intent.RIGHT) else -1), lines.size())
 			Sound.play("menu")
 		elif mask & Intent.JUMP:
 			Sound.play("valider")
@@ -209,30 +226,28 @@ func end_lines() -> Array:
 	return [["Recommencer" if sim.survival else "Revanche", _again], ["Menu" if on_quit.is_valid() else "Salon", _to_lobby]]
 
 
-func _draw_end_lines(top: float) -> void:
-	var lines := end_lines()
-	for i in lines.size():
-		UI.text(_overlay, Vector2(192, top + i * 15), ("›  %s  ‹" if i == _choice else "%s") % lines[i][0], 11, UI.INK if i == _choice else UI.DIM, 0)
-
-
 func _draw_overlay() -> void:
-	if _bug_notice > 0.0:
-		UI.text(_overlay, Vector2(380, 210), "Bug marqué : %s, tick %d" % [log_file.path.get_file(), log_file.last_mark], 7, UI.GOLD, 1)
-	if sim.phase == MatchSim.Phase.OVER and sim.survival:
-		UI.panel(_overlay, Rect2(82, 50, 220, 116), UI.GOLD)
-		UI.text(_overlay, Vector2(192, 76), "VAGUE %d" % sim.survival.wave, 16, UI.GOLD, 0)
-		UI.text(_overlay, Vector2(192, 92), "Nouveau record !" if _record else "Record : %d" % Records.best(players.size()), 9, UI.INK, 0)
-		for i in players.size():
-			UI.text(_overlay, Vector2(192 + (i - (players.size() - 1) * 0.5) * 50, 112), "J%d : %d" % [i + 1, sim.kills[i]], 10, view.color(i), 0)
-		_draw_end_lines(136)
-	elif sim.phase == MatchSim.Phase.OVER:
-		UI.panel(_overlay, Rect2(92, 60, 200, 96), view.winner_color())
-		UI.text(_overlay, Vector2(192, 90), view.winner_name() + " gagne !", 16, view.winner_color(), 0)
-		_draw_end_lines(120)
+	if sim.phase == MatchSim.Phase.OVER:
+		_draw_end()
 	elif paused:
 		_overlay.draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, 0.55))
 		UI.text(_overlay, Vector2(192, 80), "PAUSE", 24, UI.GOLD, 0)
 		var lines := pause_lines()
 		for i in lines.size():
 			UI.text(_overlay, Vector2(192, 102 + i * 14), lines[i][0], 11, UI.INK if i == _choice else UI.DIM, 0)
-		UI.text(_overlay, Vector2(192, 190), "F9 ou Select : signaler un bug à cet instant", 8, UI.DIM, 0)
+	elif sim.survival and sim.phase == MatchSim.Phase.PLAY and sim.survival.wave > 0 and sim.survival.pause_t > sim.t.wave_card:
+		# Entre la fin d'une vague et l'annonce de la suivante.
+		var left := sim.survival.pause_t - sim.t.wave_card
+		Recap.wave(_overlay, view, stats, allies_on(), minf(1.0, minf(left / 14.0, (sim.t.wave_pause - sim.survival.pause_t) / 14.0)))
+
+
+func _draw_end() -> void:
+	_overlay.draw_rect(Rect2(0, 0, 384, 216), Color(0.02, 0.02, 0.08, 0.7))
+	var head := view.winner_name() + " gagne !" if sim.survival == null else "Vague %d" % sim.survival.wave
+	if sim.survival and _robots.is_empty():
+		head += "  -  nouveau record !" if _record else "  -  record : %d" % Records.best(players.size())
+	UI.text(_overlay, Vector2(192, 22), head, 14, UI.GOLD if sim.survival else view.winner_color(), 0)
+	Recap.finale(_overlay, view, stats, badges, _fresh, allies_on(), _end_t)
+	var lines := end_lines()
+	for i in lines.size():
+		UI.text(_overlay, Vector2(192 + (i - (lines.size() - 1) * 0.5) * 110, 201), ("›  %s  ‹" if i == _choice else "%s") % lines[i][0], 11, UI.INK if i == _choice else UI.DIM, 0)

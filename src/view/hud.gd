@@ -1,5 +1,5 @@
 class_name Hud extends Node2D
-## Scores, vagues et annonces. Lit la simulation à travers la vue.
+## Scores et annonces. Lit la simulation à travers la vue.
 
 const CENTER := Arena.W * 0.5
 
@@ -75,18 +75,18 @@ func _draw() -> void:
 	view.fx.draw_icons(self)
 
 
-## Le milieu reste toujours libre, pour la vague et le médaillon d'arène.
+## Le milieu reste toujours libre, pour l'icône d'arène.
 func _slot(i: int, n: int) -> float:
 	if n <= 2:
 		return [84.0, Arena.W - 84.0][i]
 	return [48.0, 132.0, Arena.W - 132.0, Arena.W - 48.0][i]
 
 
-## Modificateur de l'arène en cours : un médaillon au sommet, toujours au même endroit.
+## Modificateur de l'arène en cours : une icône au sommet, toujours au même endroit.
 func _arena_mod(sim: MatchSim, x: float) -> void:
 	if sim.arena_mod != "" and sim.phase != MatchSim.Phase.INTRO:
 		var beat := 1.0 + 0.05 * sin(view.clock * 3.0)
-		Icons.medal(self, Vector2(x, 12), sim.arena_mod, beat)
+		Icons.small(self, Vector2(x, 9), sim.arena_mod, beat)
 
 
 func _scores(sim: MatchSim) -> void:
@@ -106,35 +106,21 @@ func _scores(sim: MatchSim) -> void:
 		var x := _slot(i, sides)
 		var c := SkinLib.TEAM_COLORS[i] if sim.team_play() else view.color(i)
 		var w := sim.points_to_win * 6
-		if sim.team_play():
-			UI.text(self, Vector2(x - w * 0.5 - 3, 9), SkinLib.TEAM_NAMES[i], 7, c, 1)
-		else:
-			UI.text(self, Vector2(x - w * 0.5 - 3, 9), "J%d" % (i + 1), 7, c if sim.wizards[i].alive else Color(c.lightened(0.25), 0.6), 1)
 		for k in sim.points_to_win:
 			var r := Rect2(x - w * 0.5 + k * 6, 4, 4, 4)
 			draw_rect(r.grow(1), Color(0, 0, 0, 0.6))
 			draw_rect(r, c if k < sim.scores[i] else Color(1, 1, 1, 0.15))
 
 
+## Mêlée : le compte de chacun, à sa couleur.
 func _kills(sim: MatchSim) -> void:
 	for i in sim.players:
-		var score := "%d / %d" % [sim.scores[i], sim.points_to_win] if sim.melee() else str(sim.kills[i])
 		var c := view.color(i)
-		UI.text(self, Vector2(_slot(i, sim.players), 10), "J%d  %s" % [i + 1, score], 7, c if sim.wizards[i].alive else Color(c.lightened(0.25), 0.6), 0)
+		UI.text(self, Vector2(_slot(i, sim.players), 10), str(sim.scores[i]), 8, c if sim.wizards[i].alive else Color(c.lightened(0.25), 0.6), 0)
 
 
 func _survival(sim: MatchSim) -> void:
-	_kills(sim)
-	# Le numéro de vague et le médaillon d'arène forment un seul groupe centré.
-	# Pendant l'annonce, c'est la carte qui porte le numéro.
-	var shown := not sim.survival.announced(sim) and sim.survival.wave > 0
-	var w0 := _roman_width(sim.survival.wave) if shown else 0.0
-	var badge := 21.0 if sim.arena_mod != "" else 0.0
-	var gap := 5.0 if shown and badge > 0.0 else 0.0
-	var left := CENTER - (w0 + gap + badge) * 0.5
-	if shown:
-		_roman(Vector2(left, 7), sim.survival.wave, UI.GOLD)
-	_arena_mod(sim, left + w0 + gap + badge * 0.5)
+	_arena_mod(sim, CENTER)
 	for w in sim.wizards:
 		if w.max_lives > 1 and w.alive:
 			for k in w.max_lives:
@@ -184,7 +170,7 @@ func _intro(sim: MatchSim) -> void:
 	UI.text(self, Vector2(CENTER, 92), head, 20, UI.INK, 0)
 	if sim.arena_mod != "":
 		var info: Dictionary = Mods.ALL[sim.arena_mod]
-		Icons.medal(self, Vector2(CENTER, 114), sim.arena_mod, 1.4)
+		Icons.medal(self, Vector2(CENTER, 114), sim.arena_mod)
 		UI.text(self, Vector2(CENTER, 142), "%s : %s" % [info.nom, info.texte], 11, Mods.color(sim.arena_mod), 0)
 
 

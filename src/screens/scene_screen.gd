@@ -211,7 +211,7 @@ func on_pause() -> void:
 
 
 ## Cache ou montre le panneau.
-func on_bug() -> void:
+func on_extra() -> void:
 	panel = not panel
 	_frame_view()
 
@@ -281,7 +281,7 @@ func _draw_over() -> void:
 		if v != "":
 			UI.text(_over, Vector2(PANEL - 5, y), ("‹ %s ›" if i == row else "%s") % v, 7, c, 1)
 	UI.text(_over, Vector2(6, 199), "Sort : pause   Dash : image suivante", 6, UI.DIM)
-	UI.text(_over, Vector2(6, 208), "Select / F9 : cacher le panneau", 6, UI.DIM)
+	UI.text(_over, Vector2(6, 208), "Tab / stick droit : cacher le panneau", 6, UI.DIM)
 	var mid := PANEL + (Arena.W - PANEL) * 0.5
 	UI.text(_over, Vector2(mid, 15), scene().nom, 11, UI.GOLD, 0)
 	if scene().get("texte", "") != "":

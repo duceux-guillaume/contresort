@@ -10,6 +10,7 @@ const CONTROLS := [
 	["Protection", "K", "Pavé 2", "B"],
 	["Dash", "L", "Pavé 3", "Y, gâchette"],
 	["Pause", "Échap, P", "Échap, P", "Start"],
+	["Capture d'écran", "F9", "F9", "Select"],
 ]
 const MOVES := [
 	["Bas", "se baisser : les tirs droits passent au-dessus"],

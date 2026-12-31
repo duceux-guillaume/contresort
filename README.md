@@ -15,7 +15,8 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 | Clavier 1 | ZQSD | Espace | J | K | L, Maj |
 | Clavier 2 | flèches | Pavé 0, Entrée | Pavé 1 | Pavé 2 | Pavé 3 |
 
-Échap / Start : pause. **F9 / Select : signaler un bug.** F11 : plein écran.
+Échap / Start : pause. **F9 / Select : capture d'écran** (`logs/captures`, ou un téléchargement dans un navigateur) ; l'instant est noté dans le log.
+Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein écran.
 
 - **Mouvements** : bas au sol pour se baisser (les tirs horizontaux passent au-dessus), dash baissé pour glisser, saut
   pendant la glissade pour garder l'élan. Dash vers le bas en l'air pour plonger et écraser. En tombant contre un coin de
@@ -35,6 +36,8 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 - **Règles** : écran entre le salon et le combat (`src/screens/rules_screen.gd`). Coffres, arènes, force de l'aide à la visée,
   liste des modificateurs, et entre alliés : tir allié, vol de sort (bousculer un allié prend son sort de coffre), réanimation.
   On n'écrase jamais un allié : sa tête sert de tremplin.
+- **Badges** : trois par joueur à la fin d'une partie, d'après sa façon de jouer ; ceux des humains rejoignent la collection
+  (menu Badges, gardée dans `user://badges.cfg`). Comptes dans `src/sim/stats.gd`, badges et seuils dans `src/io/badges.gd`.
 - **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
@@ -50,7 +53,7 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
   Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.
 - **Réglages de gameplay** : `src/sim/tuning.gd`, tout est là.
 - **Skins** : tout est dessiné dans `skins/mage.aseprite`, puis `./contresort.sh exporter-skins`. Voir `skins/LISEZMOI.md`.
-- **Logs de combat** : `logs/` (un rejeu n'est exact qu'avec la version du jeu qui l'a enregistré), les 20 derniers et tous ceux où un bug a été signalé.
+- **Logs de combat** : `logs/` (un rejeu n'est exact qu'avec la version du jeu qui l'a enregistré), les 20 derniers et tous ceux où une capture a été prise.
 - **Architecture** : `src/sim` est la simulation, déterministe et sans affichage ; `src/view` la dessine sans la modifier ;
   `src/io` gère commandes, log et rejeu ; `src/screens` contient les écrans.
   Ne jamais utiliser `randf()`, l'horloge ou un nœud Godot dans `src/sim` : le rejeu ne serait plus exact.

@@ -557,7 +557,7 @@ func _draw_actors() -> void:
 			if w.alive and seen > 0.0:
 				var icons := w.bonuses()
 				for k in icons.size():
-					Icons.small(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 13, -34), icons[k], 1.0, seen)
+					Icons.mini(_actors, p + Vector2((k - (icons.size() - 1) * 0.5) * 9, -33), icons[k], 1.0, seen)
 			if w.alive and w.lethal_cd > 0 and seen > 0.0 and not rival:
 				var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6 * seen))

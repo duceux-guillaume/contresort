@@ -105,7 +105,7 @@ func draw_lights(ci: CanvasItem) -> void:
 	for p in _pops:
 		if p.has("lost"):
 			continue
-		UI.glow(ci, _pop_at(p), 26.0, Color(Mods.color(p.id), minf(1.0, p.l * 2.0) * 0.8))
+		UI.glow(ci, _pop_at(p), 18.0, Color(Mods.color(p.id), minf(1.0, p.l * 2.0) * 0.8))
 	if flash > 0.0:
 		ci.draw_rect(Rect2(-10, -10, Arena.W + 20, Arena.H + 20), Color(1, 1, 1, flash))
 
@@ -113,12 +113,12 @@ func draw_lights(ci: CanvasItem) -> void:
 func draw_icons(ci: CanvasItem) -> void:
 	for p in _pops:
 		if p.has("lost"):
-			Icons.small(ci, p.p + Vector2(0, 40.0 * pow(0.8 - p.l, 2.0) * 2.0), p.id, 1.0, p.l if int(p.l * 24.0) % 2 else p.l * 0.4)
+			Icons.mini(ci, p.p + Vector2(0, 40.0 * pow(0.8 - p.l, 2.0) * 2.0), p.id, 1.0, p.l if int(p.l * 24.0) % 2 else p.l * 0.4)
 			continue
 		# Jaillit un peu trop grand, puis se pose.
 		var age: float = 1.0 - p.l
 		var grow := minf(age * 9.0, 1.0) + 0.35 * maxf(0.0, sin(clampf(age * 7.0, 0.0, PI)))
-		Icons.medal(ci, _pop_at(p), p.id, 1.4 * grow, minf(1.0, p.l * 3.0))
+		Icons.small(ci, _pop_at(p), p.id, grow, minf(1.0, p.l * 3.0))
 
 
 func _pop_at(p: Dictionary) -> Vector2:

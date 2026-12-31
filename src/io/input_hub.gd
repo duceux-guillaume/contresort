@@ -24,7 +24,8 @@ const BUTTONS := {
 
 signal pressed(device: String, mask: int)   ## nouvel appui, pour les menus
 signal pause_pressed
-signal bug_pressed
+signal capture_pressed                      ## F9, Select : capture d'écran
+signal extra_pressed                        ## Tab, stick droit enfoncé : écrans de test
 
 ## Tests : n'écoute que les événements du robot, pas les manettes branchées sur la machine.
 static var robot_only := false
@@ -75,7 +76,9 @@ func _input(e: InputEvent) -> void:
 		if e.pressed and e.physical_keycode in [KEY_ESCAPE, KEY_P]:   # Échap quitte aussi le plein écran d'un navigateur
 			pause_pressed.emit()
 		elif e.pressed and e.physical_keycode == KEY_F9:
-			bug_pressed.emit()
+			capture_pressed.emit()
+		elif e.pressed and e.physical_keycode == KEY_TAB:
+			extra_pressed.emit()
 		elif e.pressed and e.physical_keycode == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -86,7 +89,9 @@ func _input(e: InputEvent) -> void:
 		if e.pressed and e.button_index == JOY_BUTTON_START:
 			pause_pressed.emit()
 		elif e.pressed and e.button_index == JOY_BUTTON_BACK:
-			bug_pressed.emit()
+			capture_pressed.emit()
+		elif e.pressed and e.button_index == JOY_BUTTON_RIGHT_STICK:
+			extra_pressed.emit()
 		elif BUTTONS.has(e.button_index):
 			_apply(joy_name(e.device), e.button_index, BUTTONS[e.button_index] if e.pressed else 0)
 	elif e is InputEventJoypadMotion:

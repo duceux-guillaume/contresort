@@ -48,6 +48,7 @@ Contresort est un jeu de duels de mages sur les toits d'une ville, la nuit, sous
 
 - **Versus** : dernier debout, mêlée ou équipes, de 2 à 4, avec des bots de trois niveaux.
 - **Survie** : des vagues de sorciers de plus en plus retors, seul ou jusqu'à quatre. Reste auprès d'un allié tombé pour le ramener à la vie.
+- **Badges** : trois par joueur à la fin de chaque partie, selon ta façon de jouer. 36 à collectionner.
 - **15 modificateurs** à trouver dans les coffres ou à subir dans l'arène : sorts qui explosent, rebondissent ou contournent les murs, invisibilité, ailes, obscurité, portails, temps ralenti...
 - Des arènes toujours nouvelles, avec glace, dalles fragiles et auvents qui font rebondir.
 - Chaque règle se modifie avant la partie.
@@ -62,7 +63,7 @@ Contresort est un jeu de duels de mages sur les toits d'une ville, la nuit, sous
 
 Pause : P, Échap ou Start. Dans le navigateur, appuie sur un bouton de la manette pour qu'elle soit reconnue. Les manettes sont conseillées à partir de trois joueurs.
 
-Le jeu est en développement. Un bug ? F9 (ou Select) le note dans la partie, et le menu pause permet de télécharger le journal à joindre en commentaire.
+Le jeu est en développement. Un bug ? F9 (ou Select) télécharge une capture d'écran, et le menu pause permet de télécharger le journal du combat : joins les deux en commentaire.
 
 *Fait avec Godot. Code, dessins, sons et textes réalisés avec l'aide d'une IA.*
 

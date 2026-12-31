@@ -83,7 +83,7 @@ func tick() -> void:
 			_set_rival()
 
 
-func on_bug() -> void:
+func on_extra() -> void:
 	if rival_kind != "":
 		sim.survival.spawn(sim, rival_kind)
 		return
@@ -97,9 +97,9 @@ func on_pause() -> void:
 
 func _draw_overlay() -> void:
 	var label := "Entraînement libre" if mod == "" else "%s : %s" % [Mods.ALL[mod].nom, Mods.ALL[mod].texte]
-	var hint := "F9 / Select : rival %s" % RIVALS[rival]
+	var hint := "Tab / stick droit : rival %s" % RIVALS[rival]
 	if rival_kind != "":
 		label = "%s : %s" % [Rivals.ALL[rival_kind].nom, Rivals.ALL[rival_kind].texte]
-		hint = "F9 / Select : en appeler un de plus"
+		hint = "Tab / stick droit : en appeler un de plus"
 	UI.text(_overlay, Vector2(192, 26), label, 10, UI.GOLD if mod == "" else Mods.color(mod), 0)
 	UI.text(_overlay, Vector2(192, 213), hint + "      Échap / Start : retour", 7, UI.INK, 0)

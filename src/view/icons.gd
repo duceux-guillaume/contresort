@@ -24,13 +24,38 @@ const ART := {
 	"aspida": ["...........", "...#####...", "..#.....#..", ".#..+++..#.", "#..+ooo+..#", "#..+ooo+..#", "#..+ooo+..#", ".#..+++..#.", "..#.....#..", "...#####...", "..........."],
 	"nemesis": ["...#####...", "..#+...+#..", ".#+.....+#.", ".#.......#.", ".........#.", "..#.....+#.", ".##....+#..", "########...", ".##........", "..#........", "..........."],
 }
+## En jeu, au-dessus des têtes : 7×7, pour ne pas cacher l'action.
+const MINI := {
+	"ekrixi": ["...#...", ".#.#.#.", "..+o+..", "##ooo##", "..+o+..", ".#.#.#.", "...#..."],
+	"logchi": ["....###", ".....##", "....#.#", "...#...", "..#....", ".#.....", "#......"],
+	"echo": [".....oo", "#....oo", ".#..#..", "..##...", ".......", "#######", "-------"],
+	"triaina": ["#..#..#", "#..#..#", "#..#..#", ".#####.", "...#...", "...#...", "...#..."],
+	"kynigos": ["..###..", ".#...#.", "#..o..#", "#.ooo.#", "#..o..#", ".#...#.", "..###.."],
+	"skia": ["..###..", ".#####.", ".#o#o#.", ".#o#o#.", ".#####.", ".#####.", ".#.#.#."],
+	"hermes": ["##.....", ".###...", "..####.", "...####", "..####.", "...##..", "......."],
+	"aigis": ["#######", "#++o++#", "#+ooo+#", "#++o++#", ".#+o+#.", "..#+#..", "...#..."],
+	"ikaros": ["#.....#", "##...##", "###.###", "#######", ".##.##.", "..#.#..", "......."],
+	"phygi": ["...#...", "...##..", "-.####.", "-.#####", "-.####.", "...##..", "...#..."],
+	"nyx": ["..###..", ".##....", "##...o.", "##.....", "##.....", ".##..#.", "..###.."],
+	"selene": ["..###..", ".#+o+#.", ".#o++#.", ".#+++#.", "..###..", ".......", "#.#.#.#"],
+	"aiolos": ["...##..", ".....#.", "#####..", ".......", "######.", "......#", "....##."],
+	"hekate": ["..###..", ".#...#.", "#.+++.#", "#.+o+.#", "#.+++.#", ".#...#.", "..###.."],
+	"chronos": ["#######", ".#ooo#.", "..#o#..", "...#...", "..#o#..", ".#ooo#.", "#######"],
+}
 const SPELL_COLORS := {"keravnos": "ffd76a", "othisi": "e6c8ff", "pagos": "8fe0ff", "aspida": "8fb8ff", "nemesis": "ffffff"}
 
 static var _cache := {}
 
 
 static func color(id: String) -> Color:
+	if Badges.ALL.has(id):
+		return Badges.color(id)
 	return Color(SPELL_COLORS[id]) if SPELL_COLORS.has(id) else Mods.color(id)
+
+
+## Version réduite (9×9 avec son contour).
+static func mini(ci: CanvasItem, pos: Vector2, id: String, scale := 1.0, alpha := 1.0) -> void:
+	_draw(ci, pos, id, false, scale, alpha, true)
 
 
 ## Dessin seul, avec un contour sombre (13×13).
@@ -43,17 +68,19 @@ static func medal(ci: CanvasItem, pos: Vector2, id: String, scale := 1.0, alpha 
 	_draw(ci, pos, id, true, scale, alpha)
 
 
-static func _draw(ci: CanvasItem, pos: Vector2, id: String, framed: bool, scale: float, alpha: float) -> void:
-	var key := id + ("*" if framed else "")
+static func _draw(ci: CanvasItem, pos: Vector2, id: String, framed: bool, scale: float, alpha: float, tiny := false) -> void:
+	var key := id + ("*" if framed else "") + ("-" if tiny else "")
 	if not _cache.has(key):
-		_cache[key] = ImageTexture.create_from_image(_image(id, framed))
+		_cache[key] = ImageTexture.create_from_image(_image(id, framed, tiny))
 	var size := Vector2((_cache[key] as Texture2D).get_size()) * scale
 	ci.draw_texture_rect(_cache[key], Rect2(pos - size * 0.5, size), false, Color(1, 1, 1, alpha))
 
 
-static func _image(id: String, framed: bool) -> Image:
+static func _image(id: String, framed: bool, tiny := false) -> Image:
+	var art: Array = MINI[id] if tiny else (Badges.art(id) if Badges.ALL.has(id) else ART[id])
 	var c := color(id)
-	var n := 21 if framed else 13
+	var side := art.size()
+	var n := 21 if framed else side + 2
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	if framed:
 		for y in n:
@@ -62,19 +89,18 @@ static func _image(id: String, framed: bool) -> Image:
 				if d <= 10.4:
 					var shade := c.lightened(0.35) if y < 7 else (c.darkened(0.45) if y > 13 else c)
 					img.set_pixel(x, y, SkinLib.OUTLINE if d > 9.5 else (shade if d > 8.4 else Color("1a1533").lerp(c.darkened(0.6), 0.35)))
-	var o := (n - 11) / 2
+	var o := (n - side) / 2
 	var tones := {"#": c, "+": c.lerp(Color.WHITE, 0.5), "-": c.darkened(0.4), "o": Color.WHITE}
-	for y in 11:
-		for x in 11:
-			var ch: String = ART[id][y][x]
-			if ch == ".":
+	for y in side:
+		for x in side:
+			if art[y][x] == ".":
 				continue
 			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				var q := Vector2i(x, y) + d
-				if q.x < 0 or q.y < 0 or q.x > 10 or q.y > 10 or ART[id][q.y][q.x] == ".":
+				if q.x < 0 or q.y < 0 or q.x >= side or q.y >= side or art[q.y][q.x] == ".":
 					img.set_pixel(o + q.x, o + q.y, SkinLib.OUTLINE)
-	for y in 11:
-		for x in 11:
-			if tones.has(ART[id][y][x]):
-				img.set_pixel(o + x, o + y, tones[ART[id][y][x]])
+	for y in side:
+		for x in side:
+			if tones.has(art[y][x]):
+				img.set_pixel(o + x, o + y, tones[art[y][x]])
 	return img

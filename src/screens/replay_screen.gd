@@ -90,7 +90,7 @@ func on_press(_device: String, mask: int) -> void:
 	elif mask & Intent.DOWN:
 		speed_index = maxi(speed_index - 1, 0)
 	elif mask & Intent.SPELL:
-		# Deux secondes avant le prochain marqueur de bug.
+		# Deux secondes avant la prochaine capture.
 		for m in replay.marks:
 			if m > replay.sim.tick + 121:
 				seek(m - 120)
@@ -111,8 +111,8 @@ func _draw_overlay() -> void:
 		UI.text(_overlay, Vector2(4, 24 + i * 8), _history[i], 6, UI.INK)
 	var state := "tick %d / %d   ×%s%s" % [replay.sim.tick, replay.last_tick, SPEEDS[speed_index], "" if playing else "   PAUSE"]
 	if replay.marks:
-		state += "   bugs : %s" % ", ".join(replay.marks.map(func(m: int) -> String: return str(m)))
+		state += "   captures : %s" % ", ".join(replay.marks.map(func(m: int) -> String: return str(m)))
 	UI.text(_overlay, Vector2(4, 203), state, 7, UI.GOLD)
-	UI.text(_overlay, Vector2(4, 212), "Saut : lecture   Dash : image suivante   ‹ › : 2 s   Haut/bas : vitesse   Sort : aller au bug   Protection : retour", 5, UI.DIM)
+	UI.text(_overlay, Vector2(4, 212), "Saut : lecture   Dash : image suivante   ‹ › : 2 s   Haut/bas : vitesse   Sort : aller à la capture   Protection : retour", 5, UI.DIM)
 	if replay.diverged_at >= 0:
 		UI.text(_overlay, Vector2(192, 60), "Combat joué en version %s : rejeu inexact à partir du tick %d" % [replay.version, replay.diverged_at], 8, Color("ff7a7a"), 0)

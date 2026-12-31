@@ -27,7 +27,7 @@ static func open(path: String) -> Replay:
 				r._inputs[int(d.t)] = PackedInt32Array(d.c)
 			"h", "fin":
 				r._hashes[int(d.t)] = int(d.h)
-			"bug":
+			"capture", "bug":
 				r.marks.append(int(d.t))
 		if d.has("t"):
 			r.last_tick = maxi(r.last_tick, int(d.t))
