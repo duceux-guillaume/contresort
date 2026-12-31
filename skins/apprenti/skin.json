@@ -2,7 +2,6 @@
 	"nom": "L'Apprenti",
 	"pieces": {"cape": "longue", "corps": "costume", "tete": "court", "chapeau": "pointu", "baguette": "droite"},
 	"palette": {},
-	"effet": "joueur",
 	"teinte": {"cape": "joueur", "chapeau": "joueur"},
 	"animations": {
 		"repos": {"fps": 6, "boucle": true},

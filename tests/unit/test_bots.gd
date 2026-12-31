@@ -17,7 +17,7 @@ func test_every_cell_is_reachable() -> void:
 		slowest = maxi(slowest, nav.steps / MatchSim.NAV_STEPS)
 		for goal in nav.nodes.size():
 			var worst := 0
-			for d in nav.field(goal).d:
+			for d: int in nav.field(goal).d:
 				worst = maxi(worst, d)
 			check(worst < 1 << 20, "graine %d : case %s accessible de partout" % [s, nav.nodes[goal]])
 	check(slowest < 400, "carte la plus lente prête en %.1f s" % (slowest / 60.0))
@@ -106,6 +106,7 @@ func test_invisible_rival_is_not_seen() -> void:
 	var shots := 0
 	for i in 600:
 		var m := bot.decide(sim)
-		shots += int(m & Intent.SPELL != 0)
+		var far := Arena.delta(sim.wizards[0].center(), sim.wizards[1].center()).length() > Bot.SHIMMER + 30.0
+		shots += int(m & Intent.SPELL != 0 and far)
 		sim.step(PackedInt32Array([0, m]))
-	equal(shots, 0, "aucun tir sur un joueur invisible")
+	equal(shots, 0, "aucun tir sur un joueur invisible, sauf de tout près")

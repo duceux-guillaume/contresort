@@ -92,23 +92,27 @@ var chest_max := 2
 
 # --- Modificateurs de sort ---
 var ekrixi_radius := 40.0
+var ekrixi_jump := 5.0         ## élan donné au lanceur par son propre souffle
 var logchi_walls := 1
 var echo_bounces := 3
 var triaina_angle := 14.0
 var triaina_life := 22
 var kynigos_speed := 3.2
 var kynigos_turn := 5.0
-var kynigos_life := 260
+var kynigos_corner := 24.0     ## degrés par tick pour contourner un mur
+var kynigos_life := 400
 
 # --- Modificateurs de joueur ---
 var skia_ticks := 360
-var skia_reveal := 45
+var skia_reveal := 70          ## après un tir ; moitié moins après un dash
 var hermes_ticks := 480
 var hermes_speed := 1.45
 var aigis_grace := 40
 var ikaros_ticks := 300
 var ikaros_lift := 0.55
 var ikaros_speed := 2.3
+
+var durable_delay := 420       ## banc d'essai : retour de Metathesi ; trois fois plus pour Aigis
 
 # --- Modificateurs d'arène ---
 var arena_mod_chance := 0.4    ## à partir de la 2e manche
@@ -117,16 +121,23 @@ var aiolos_force := 0.14
 var aiolos_period := 300
 var portal_radius := 9.0
 var portal_cooldown := 20
-var chronos_period := 420
-var chronos_ticks := 90
+var chronos_period := 600
+var chronos_ticks := 240       ## soit 9 s à l'écran, au ralenti
 var chronos_rate := 0.45
+
+# --- Tuiles spéciales ---
+var ice_grip := 0.13           ## part de l'adhérence normale sur la glace
+var spring_speed := 5.3        ## rebond d'un auvent, soit ~70 px
+var fragile_ticks := 40        ## temps avant qu'une dalle fissurée cède
+var fragile_back := 420        ## puis avant qu'elle se reforme
 
 # --- Survie ---
 var survival_cooldown := 0.5   ## recharge du sort mortel, par rapport au duel
 var ward_recovery := 75        ## Gardien : sans bouclier après un blocage
 var boss_grace := 70           ## Archimage : invulnérable après une vie perdue
 var spawn_ticks := 50
-var wave_pause := 170
+var wave_pause := 480          ## répit entre deux vagues (8 s)
+var wave_card := 270           ## dont l'annonce de la suivante, à la fin
 var wave_patience := 1200     ## après 20 s, même les novices viennent chercher les joueurs
 
 # --- Collision de deux Keravnos ---
@@ -143,7 +154,7 @@ var round_end_ticks := 140
 
 func to_dict() -> Dictionary:
 	var out := {}
-	for p in get_script().get_script_property_list():
+	for p: Dictionary in get_script().get_script_property_list():
 		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			out[p.name] = get(p.name)
 	return out

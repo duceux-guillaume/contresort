@@ -2,7 +2,7 @@ extends SceneTree
 ## Lance la pyramide de tests : unit, scene, match.
 
 func _initialize() -> void:
-	_run()
+	await _run()
 
 
 func _run() -> void:

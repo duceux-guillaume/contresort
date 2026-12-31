@@ -122,6 +122,11 @@ func give(sim: MatchSim, bonus: String) -> void:
 		_: spell_mod = bonus   # un seul modificateur de sort à la fois
 
 
+## Bonus qui s'use avec le temps, et non d'un coup.
+func has_timed(bonus: String) -> bool:
+	return bonus in ["skia", "hermes", "ikaros"]
+
+
 ## Bonus actifs, pour l'affichage.
 func bonuses() -> Array[String]:
 	var out: Array[String] = []
@@ -173,7 +178,7 @@ func step(sim: MatchSim, mask: int) -> void:
 		stun_t -= 1
 		if stun_t == 0:
 			stun_immune = t.stun_immunity
-		vx = move_toward(vx, 0.0, t.stun_friction if on_ground else 0.08)
+		vx = move_toward(vx, 0.0, t.stun_friction * _grip(sim) if on_ground else 0.08)
 		vy = minf(vy + sim.gravity(), t.max_fall)
 		_move(sim)
 		return
@@ -270,6 +275,9 @@ func _timers(sim: MatchSim) -> void:
 func _hang(sim: MatchSim, pressed: int) -> void:
 	facing = ledge
 	can_dash = true
+	if not sim.arena.rect_hits(x + ledge, y, WIDTH, height):   # la dalle a cédé
+		ledge = 0
+		return
 	if jump_buf > 0:
 		ledge = 0
 		ledge_cd = sim.t.ledge_cooldown
@@ -318,6 +326,7 @@ func _start_dash(sim: MatchSim, d: Vector2i) -> void:
 	dash_cd = sim.t.dash_cooldown
 	can_dash = false
 	shield_age = -1
+	reveal_t = maxi(reveal_t, sim.t.skia_reveal / 2)
 	rx = 0.0
 	ry = 0.0
 	sim.emit("dash", {"joueur": index, "dir": dash_dir, "glissade": sliding})
@@ -375,6 +384,7 @@ func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 			rate = t.ground_accel if d.x != 0 else t.ground_friction
 			if low:
 				rate = t.crouch_friction
+			rate *= _grip(sim)
 		vx = move_toward(vx, target, rate * boost)
 	if jump_held and not (mask & Intent.JUMP):
 		jump_held = false
@@ -392,6 +402,10 @@ func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 		vy = minf(vy + g, t.fast_fall if d.y > 0 else t.max_fall)
 	if ikaros_t > 0 and mask & Intent.JUMP:
 		vy = maxf(vy - t.ikaros_lift, minf(vy, -t.ikaros_speed))
+
+
+func _grip(sim: MatchSim) -> float:
+	return sim.t.ice_grip if sim.arena.floor_kind(foot()) == Arena.ICE else 1.0
 
 
 func _try_jump(sim: MatchSim) -> void:
@@ -433,6 +447,14 @@ func _move(sim: MatchSim) -> void:
 
 	var was := on_ground
 	on_ground = vy >= 0.0 and a.rect_hits(x, y + 1, WIDTH, height)
+	if on_ground and alive and dash_t == 0 and a.floor_kind(foot()) == Arena.SPRING:
+		vy = -sim.t.spring_speed
+		on_ground = false
+		dive = false
+		can_dash = true
+		jump_held = false
+		stand(a)
+		sim.emit("ressort", {"joueur": index, "pos": foot()})
 	if on_ground:
 		if not was and alive:
 			sim.emit("plongeon" if diving() else "atterrit", {"joueur": index})
@@ -576,10 +598,11 @@ func shatter(sim: MatchSim, by: int) -> void:
 	strike(sim, by, "statue", Vector2.ZERO)
 
 
-## Coup mortel, sauf si Aigis l'absorbe.
+## Coup mortel. Aigis absorbe tout sauf un écrasement, et son porteur doit recharger.
 func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
-	if aigis:
+	if aigis and cause != "ecrasement":
 		aigis = false
+		lethal_cd = maxi(lethal_cd, sim.lethal_cooldown(index))
 		if frozen_t > 0:
 			frozen_t = 0
 			freeze_immune = sim.t.freeze_immunity

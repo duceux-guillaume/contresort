@@ -26,17 +26,17 @@ func test_crouch_and_stand() -> void:
 
 
 func test_crouch_dodges_level_shots() -> void:
-	for crouched in [false, true]:
+	for crouched: bool in [false, true]:
 		var sim := MatchSim.sandbox(box(), [Vector2i(4, 16), Vector2i(16, 16)])
 		var down := Intent.DOWN if crouched else 0
 		run(sim, 5, {1: down})
 		run(sim, 60, {0: Intent.SPELL | Intent.RIGHT, 1: down})
 		equal(sim.wizards[1].alive, crouched, "tir horizontal, cible baissée : %s" % crouched)
 	# Un tireur baissé touche une cible baissée.
-	var sim := MatchSim.sandbox(box(), [Vector2i(4, 16), Vector2i(16, 16)])
-	run(sim, 5, {0: Intent.DOWN | Intent.RIGHT, 1: Intent.DOWN})
-	run(sim, 60, {0: Intent.DOWN | Intent.SPELL, 1: Intent.DOWN})
-	check(not sim.wizards[1].alive, "tir bas contre cible baissée")
+	var other := MatchSim.sandbox(box(), [Vector2i(4, 16), Vector2i(16, 16)])
+	run(other, 5, {0: Intent.DOWN | Intent.RIGHT, 1: Intent.DOWN})
+	run(other, 60, {0: Intent.DOWN | Intent.SPELL, 1: Intent.DOWN})
+	check(not other.wizards[1].alive, "tir bas contre cible baissée")
 
 
 func test_slide() -> void:
@@ -122,7 +122,7 @@ func test_ledge() -> void:
 	for p in 4:
 		for side: int in [1, -1]:
 			var a := box()
-			for x in (range(12, 22) if side == 1 else range(1, 8)):
+			for x: int in (range(12, 22) if side == 1 else range(1, 8)):
 				a.set_cell(x, 10, true)
 			var sim := _solo(p, Vector2i(11 if side == 1 else 8, 6), a)
 			var w := sim.wizards[p]
@@ -145,7 +145,7 @@ func test_ledge_drop_and_knock() -> void:
 	var a := box()
 	for x in range(12, 16):
 		a.set_cell(x, 10, true)
-	for how in ["bas", "sort"]:
+	for how: String in ["bas", "sort"]:
 		var sim := _solo(0, Vector2i(11, 8), a)
 		var w := sim.wizards[0]
 		w.x = 12 * 12 - 8
@@ -162,7 +162,7 @@ func test_ledge_drop_and_knock() -> void:
 
 
 func test_nuisance_success_recharges_lethal() -> void:
-	for airborne in [false, true]:
+	for airborne: bool in [false, true]:
 		var sim := MatchSim.sandbox(box(), [Vector2i(5, 16 if not airborne else 9), Vector2i(9, 16 if not airborne else 9)])
 		sim.wizards[0].lethal_cd = 140
 		var ev := run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
@@ -174,9 +174,9 @@ func test_nuisance_success_recharges_lethal() -> void:
 		ev = run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
 		equal(first(ev, "tir").get("mortel"), true, "tir mortel juste après")
 	# Bloqué ou manqué : pas de récompense.
-	var sim := MatchSim.sandbox(box(), [Vector2i(5, 16), Vector2i(9, 16)])
-	sim.wizards[0].lethal_cd = 140
-	run(sim, 1, {1: Intent.PROTECT})
-	run(sim, 4)
-	run(sim, 20, {0: Intent.SPELL | Intent.RIGHT})
-	check(sim.wizards[0].lethal_cd > 100, "sort paré : pas de recharge")
+	var other := MatchSim.sandbox(box(), [Vector2i(5, 16), Vector2i(9, 16)])
+	other.wizards[0].lethal_cd = 140
+	run(other, 1, {1: Intent.PROTECT})
+	run(other, 4)
+	run(other, 20, {0: Intent.SPELL | Intent.RIGHT})
+	check(other.wizards[0].lethal_cd > 100, "sort paré : pas de recharge")

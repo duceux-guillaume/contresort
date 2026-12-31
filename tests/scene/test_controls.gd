@@ -171,6 +171,11 @@ func test_full_path_from_title_to_match() -> void:
 	await _tap(KEY_DOWN)
 	await _tap(KEY_DOWN)
 	await _tap(KEY_SPACE)
+	check(game._help != null, "aide depuis la pause")
+	await _tap(KEY_ESCAPE)
+	check(game._help == null and game.paused, "retour à la pause")
+	await _tap(KEY_DOWN)
+	await _tap(KEY_SPACE)
 	check(main.screen is LobbyScreen, "retour au salon")
 	await tree.process_frame
 	check(CombatLog.has_mark(path), "log écrit avec son marqueur")
@@ -181,8 +186,8 @@ func test_full_path_from_title_to_match() -> void:
 
 func test_animation_screens() -> void:
 	var main := await _boot()
-	await _tap(KEY_S)
-	await _tap(KEY_S)
+	for i in 3:
+		await _tap(KEY_S)
 	await _tap(KEY_SPACE)
 	check(main.screen is TestScreen, "menu Test")
 	await _tap(KEY_SPACE)
@@ -191,14 +196,14 @@ func test_animation_screens() -> void:
 	var seen := {}
 	equal(s.looks().size(), SkinLib.ids().size() + Rivals.ALL.size() * SkinLib.VARIANTS, "adversaires visibles aussi")
 	for skin in SkinLib.ids().size():
-		for p in 4:
+		for p in SkinLib.COLORS.size():
 			for m in SkinLib.ANIMS.size():
-				seen["%d/%d/%d" % [s.skin, s.player, s.move]] = true
+				seen["%d/%d/%d" % [s.skin, s.tint, s.move]] = true
 				check(s.anim().frames >= 1, "animation affichable")
 				await _tap(KEY_D)
-			s._change("Joueur", 1)
+			s._change("Couleur", 1)
 		s._change("Skin", 1)
-	equal(seen.size(), SkinLib.ids().size() * 4 * SkinLib.ANIMS.size(), "tous les écrans joueur × skin × mouvement")
+	equal(seen.size(), SkinLib.ids().size() * SkinLib.COLORS.size() * SkinLib.ANIMS.size(), "tous les écrans couleur × skin × mouvement")
 	await _tap(KEY_J)
 	check(not s.playing, "pause")
 	var f := s.frame()
@@ -258,8 +263,9 @@ func test_every_modifier_screen() -> void:
 			t.tick()
 		if t.mod != "" and Mods.ALL[t.mod].type != "arene":
 			check(t.mod in t.sim.wizards[0].bonuses(), t.mod + " donné au joueur")
+		check(t.sim.wizards[1].windup > 0, "un novice en face")
 		await _tap(KEY_F9)
-		check(t.rival_active, "rival activable")
+		check(t.rival == 1 and t.sim.wizards[1].windup == 0, "puis un bot complet")
 		for k in 200:
 			t.tick()
 			t.view.advance(1.0 / 60.0)
@@ -362,3 +368,68 @@ func test_replay_screen() -> void:
 	main.queue_free()
 	await tree.process_frame
 	DirAccess.remove_absolute(log_file.path)
+
+
+func test_colors_are_never_shared() -> void:
+	var main := await _boot()
+	await _tap(KEY_SPACE)
+	await _tap(KEY_SPACE)
+	await _tap(KEY_KP_0)
+	await _tap(KEY_J)   # un bot
+	var p: Array = main.lobby_players
+	for i in 20:
+		await _tap(KEY_S if i < 12 else KEY_W)
+		await _tap(KEY_DOWN)
+		var used := {}
+		for q: Dictionary in p:
+			used[q.couleur] = true
+		equal(used.size(), 3, "trois joueurs, trois couleurs")
+	var before: int = p[0].couleur
+	for i in SkinLib.COLORS.size() - 2:
+		await _tap(KEY_S)
+	equal(p[0].couleur, before, "le tour des couleurs libres ramène à la sienne")
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_help_pages() -> void:
+	var main := await _boot()
+	await _tap(KEY_S)
+	await _tap(KEY_S)
+	await _tap(KEY_SPACE)
+	var h := main.screen as HelpScreen
+	check(h != null, "écran d'aide")
+	for i in HelpScreen.PAGES.size():
+		equal(h.page, i, "page %d" % i)
+		await _tap(KEY_D)
+	equal(h.page, 0, "retour à la première page")
+	await _tap(KEY_K)
+	check(main.screen is TitleScreen, "retour au titre")
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_bench_screen() -> void:
+	var main := await _boot()
+	main.go(BenchScreen.new())
+	await tree.process_frame
+	var b := main.screen as BenchScreen
+	for i in 30:   # jamais un bonus contre lui-même
+		await _tap([KEY_S, KEY_D, KEY_D, KEY_W, KEY_A][i % 5])
+		check(b.row != b.col, "deux bonus différents")
+	b.set_physics_process(false)
+	await _tap(KEY_L)
+	check(b.watching and b.tour, "tournée lancée")
+	b.speed = BenchScreen.SPEEDS.size() - 1
+	var pair := [b.row, b.col]
+	for i in 3000:
+		b._physics_process(1.0 / 60.0)
+		if [b.row, b.col] != pair:
+			break
+	check([b.row, b.col] != pair, "passe à l'opposition suivante")
+	await _tap(KEY_K)
+	check(not b.watching, "retour au tableau")
+	await _tap(KEY_K)
+	check(main.screen is TestScreen, "retour au menu")
+	main.queue_free()
+	await tree.process_frame

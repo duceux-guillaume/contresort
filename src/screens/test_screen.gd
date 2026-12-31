@@ -8,6 +8,7 @@ func _ready() -> void:
 		["Animations", func() -> void: main.go(AnimScreen.new())],
 		["Modificateurs", func() -> void: main.go(ModsScreen.new())],
 		["Adversaires", func() -> void: main.go(RivalsScreen.new())],
+		["Banc d'essai des bonus", func() -> void: main.go(BenchScreen.new())],
 		["Revoir un combat", func() -> void: main.go(LogsScreen.new())],
 		["Retour", back],
 	]

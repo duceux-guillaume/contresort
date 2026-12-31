@@ -1,6 +1,10 @@
 class_name ArenaGen
-## Arènes symétriques générées depuis une graine. Une arène n'est acceptée que si
-## chaque plateforme peut être atteinte, et quittée, sans saut mural.
+## Arènes symétriques générées depuis une graine, par sélection :
+##   1. on tire des plateformes, puis on nettoie (ni trou d'une case, ni couloir où l'on ne peut pas sauter) ;
+##   2. on essaie de vrais sauts simples, sans dash ni saut mural, avec et sans élan ;
+##   3. on rejette toute arène avec un passage difficile ou un cul-de-sac, et on garde la meilleure de plusieurs ;
+##   4. on ajoute des tuiles spéciales, et on revérifie.
+## Le travail est découpé (ArenaJob) : la prochaine arène se prépare pendant que la manche se joue.
 
 const C := Arena.COLS
 const R := Arena.ROWS
@@ -8,15 +12,32 @@ const HALF := C / 2
 const RISE := 3        # cases gagnées par un saut (3,6 en réalité)
 const MODES := 5       # 1..3 : montée restante, 0 : chute, 4 : chute après un pas de côté
 
+static var _jobs := {}         # [graine, tuiles] -> ArenaJob
 
-static func generate(seed_value: int) -> Arena:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	for i in 300:
-		var a := _attempt(rng)
-		if validate(a) and _place_spawns(a, rng):
-			return a
-	return fallback()
+
+static func _job(seed_value: int, special: bool) -> ArenaJob:
+	var key := [seed_value, special]
+	if not _jobs.has(key):
+		while _jobs.size() >= 48:
+			_jobs.erase(_jobs.keys()[0])
+		_jobs[key] = ArenaJob.new(seed_value, special)
+	return _jobs[key]
+
+
+## Même graine, même arène, qu'elle ait été préparée d'avance ou non.
+static func generate(seed_value: int, special := false) -> Arena:
+	var job := _job(seed_value, special)
+	while not job.done:
+		job.step()
+	return job.arena.copy()
+
+
+## Avance la préparation d'une arène future, sans dépasser ce temps.
+static func prepare(seed_value: int, special: bool, budget_us: int) -> void:
+	var job := _job(seed_value, special)
+	var until := Time.get_ticks_usec() + budget_us
+	while not job.done and Time.get_ticks_usec() < until:
+		job.step()
 
 
 static func fallback() -> Arena:
@@ -60,10 +81,10 @@ static func _attempt(rng: RandomNumberGenerator) -> Arena:
 		for s in rng.randi_range(1, 2):
 			var y := base + (rng.randi_range(-1, 1) if rng.randf() < 0.25 else 0)
 			var x0 := rng.randi_range(1, 14)
-			var len := rng.randi_range(3, 6)
-			_fill(a, x0, x0 + len - 1, y)
+			var length := rng.randi_range(3, 6)
+			_fill(a, x0, x0 + length - 1, y)
 			if rng.randf() < 0.3:
-				_fill(a, x0 + 1, x0 + len - 2, y + 1)
+				_fill(a, x0 + 1, x0 + length - 2, y + 1)
 
 	# Passages gauche <-> droite, avec un rebord pour s'y tenir.
 	var floors: Array[int] = [rng.randi_range(6, 8), rng.randi_range(12, 15)]
@@ -84,13 +105,46 @@ static func _attempt(rng: RandomNumberGenerator) -> Arena:
 		_fill(a, 14, 15, 0, false)
 		_fill(a, 14, 15, R - 1, false)
 
-	# Un vide d'une seule case de haut serait une zone inaccessible : on le bouche.
-	for pass_no in 2:
+	_clean(a)
+	return a
+
+
+## Bouche les trous et puits d'une case, et rouvre les couloirs trop bas pour sauter.
+static func _clean(a: Arena) -> void:
+	for pass_no in 5:
+		var changed := false
 		for y in range(1, R - 1):
 			for x in HALF:
-				if not a.solid(x, y) and a.solid(x, y - 1) and a.solid(x, y + 1):
+				if not a.solid(x, y) and ((a.solid(x, y - 1) and a.solid(x, y + 1)) or (a.solid(x - 1, y) and a.solid(x + 1, y))):
 					_fill(a, x, x, y)
-	return a
+					changed = true
+		for y in range(1, R - 1):
+			for x in range(1, HALF):   # pas de pilier isolé : on s'y accroche sans pouvoir s'y poser
+				if a.solid(x, y) and not a.solid(x - 1, y) and not a.solid(x + 1, y):
+					_fill(a, x, x, y, false)
+					changed = true
+		for y in range(3, R):
+			for x in range(1, HALF):
+				if standable(a, x, y - 1) and a.solid(x, y - 3) and y - 3 > 0:
+					_fill(a, x, x, y - 3, false)
+					changed = true
+		if not changed:
+			return
+
+
+## Reste-t-il un endroit pénible ? Vrai si tout est propre.
+static func tidy(a: Arena) -> bool:
+	for y in range(1, R - 1):
+		for x in HALF:
+			if a.solid(x, y):
+				if not a.solid(x - 1, y) and not a.solid(x + 1, y):
+					return false
+				continue
+			if (a.solid(x, y - 1) and a.solid(x, y + 1)) or (a.solid(x - 1, y) and a.solid(x + 1, y)):
+				return false
+			if standable(a, x, y) and a.solid(x, y - 2):
+				return false
+	return true
 
 
 static func fits(a: Arena, x: int, y: int) -> bool:
@@ -98,7 +152,7 @@ static func fits(a: Arena, x: int, y: int) -> bool:
 
 
 static func standable(a: Arena, x: int, y: int) -> bool:
-	return fits(a, x, y) and a.solid(x, y + 1)
+	return fits(a, x, y) and a.solid(x, y + 1) and a.kind(x, y + 1) != Arena.SPRING
 
 
 static func standables(a: Arena) -> Array[Vector2i]:
@@ -208,26 +262,27 @@ static func _next(a: Arena, s: int) -> Array[int]:
 const SPAWN_GAP := 96.0
 
 
-## Quatre places cachées les unes des autres et éloignées, deux par moitié d'écran.
+## Un essai : quatre places cachées les unes des autres et éloignées, deux par moitié d'écran.
 static func _place_spawns(a: Arena, rng: RandomNumberGenerator) -> bool:
 	var left: Array[Vector2i] = []
 	var right: Array[Vector2i] = []
 	for s in standables(a):
-		if s.y >= 2 and s.y <= R - 2:
+		if s.y >= 2 and s.y <= R - 2 and a.kind(s.x, s.y + 1) == Arena.NORMAL:
 			(left if s.x < HALF else right).append(s)
-	for attempt in 8:
-		var picked: Array[Vector2i] = []
-		for side: Array[Vector2i] in [left, right, left, right]:
-			for tries in 14:
-				var c := side[rng.randi() % side.size()]
-				if picked.all(func(o: Vector2i) -> bool: return hidden(a, c, o)):
-					picked.append(c)
-					break
-		if picked.size() == 4:
-			# À 2 joueurs on prend les places 0 et 2, ou 1 et 3 : toujours gauche contre droite.
-			a.spawns = [picked[0], picked[2], picked[1], picked[3]]
-			return true
-	return false
+	if left.is_empty() or right.is_empty():
+		return false
+	var picked: Array[Vector2i] = []
+	for side: Array[Vector2i] in [left, right, left, right]:
+		for tries in 14:
+			var c := side[rng.randi() % side.size()]
+			if picked.all(func(o: Vector2i) -> bool: return hidden(a, c, o)):
+				picked.append(c)
+				break
+	if picked.size() < 4:
+		return false
+	# À 2 joueurs on prend les places 0 et 2, ou 1 et 3 : toujours gauche contre droite.
+	a.spawns = [picked[0], picked[2], picked[1], picked[3]]
+	return true
 
 
 ## Vrai si deux mages debout sur ces cases sont éloignés et ne se voient pas, même par les bords.

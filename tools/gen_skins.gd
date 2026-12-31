@@ -467,10 +467,10 @@ func _chapeau(piece: String, p: Dictionary) -> void:
 			_line(h + Vector2(-1, -6), h + Vector2(1, -6), 1, G1)
 		"crete":
 			for k in 4:
-				var root: Vector2 = h + Vector2(-3 + k * 2, -2)
-				var end: Vector2 = root + Vector2(-2, -5 - k % 2) + (p.tip + Vector2(3, 8)) * 0.35
-				_line(root, end, 1, G1)
-				_line(root + Vector2(1, 0), end + Vector2(1, 1), 1, G2)
+				var base: Vector2 = h + Vector2(-3 + k * 2, -2)
+				var end: Vector2 = base + Vector2(-2, -5 - k % 2) + (p.tip + Vector2(3, 8)) * 0.35
+				_line(base, end, 1, G1)
+				_line(base + Vector2(1, 0), end + Vector2(1, 1), 1, G2)
 		"couronne":
 			_line(h + Vector2(-3, -3), h + Vector2(3, -3), 1, G2)
 			_line(h + Vector2(-3, -4), h + Vector2(3, -4), 1, G3)
@@ -498,7 +498,7 @@ func _baguette(piece: String, p: Dictionary) -> void:
 	var hand: Vector2 = p.hand
 	var way: Vector2 = p.wand
 	if p.smear.size() > 1:   # traînée du geste
-		for k in p.smear.size() - 1:
+		for k: int in p.smear.size() - 1:
 			_line(p.neck + p.smear[k], p.neck + p.smear[k + 1], 1, TIP)
 	match piece:
 		"droite":

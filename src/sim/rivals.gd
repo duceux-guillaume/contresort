@@ -4,9 +4,9 @@ class_name Rivals
 ##   cout : prix dans le budget d'une vague     des : première vague où il apparaît
 
 const ALL := {
-	"novice": {"nom": "Novice", "texte": "patrouille, lève sa baguette, tire tout droit", "cout": 1, "des": 1,
-		"windup": 44, "assisted": false,
-		"bot": {"delay": 30, "think": 45, "noise": 0.1, "lead": 0.0, "line": 14, "fire": 0.2, "level": true, "harass": 0.0, "chain": 0.0,
+	"novice": {"nom": "Novice", "texte": "garde son étage et tire vite, mais tout droit", "cout": 1, "des": 1,
+		"windup": 30, "assisted": false,
+		"bot": {"delay": 18, "think": 24, "noise": 0.1, "lead": 0.3, "line": 4, "fire": 0.45, "level": true, "harass": 0.0, "chain": 0.0,
 			"parry": 0.0, "dodge": 0.0, "duck": 0.0, "hop": 0.0, "hurry": 0.0, "nerve": 0.0,
 			"press": 0.0, "range": 0.0, "flee": 0.0, "stomp": 0.0, "finish": 0.0, "patrol": 1.0, "floor": true}},
 	"bagarreur": {"nom": "Bagarreur", "texte": "fonce et cherche à t'écraser", "cout": 2, "des": 2,

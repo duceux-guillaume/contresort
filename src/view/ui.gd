@@ -54,18 +54,6 @@ static func glow(ci: CanvasItem, pos: Vector2, radius: float, color: Color) -> v
 	ci.draw_texture_rect(glow_texture(), Rect2(pos - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, color)
 
 
-## Petite icône 7×7 d'un modificateur, centrée sur pos.
-static func icon(ci: CanvasItem, pos: Vector2, id: String, px := 1.0, alpha := 1.0) -> void:
-	var c := Color(Mods.color(id), alpha)
-	var o := pos - Vector2.ONE * 3.5 * px
-	ci.draw_rect(Rect2(o - Vector2.ONE * px, Vector2.ONE * 9 * px), Color(0.04, 0.03, 0.1, 0.75 * alpha))
-	for y in 7:
-		var row: String = Mods.ALL[id].icone[y]
-		for x in 7:
-			if row[x] == "#":
-				ci.draw_rect(Rect2(o + Vector2(x, y) * px, Vector2.ONE * px), c)
-
-
 static func sprite(ci: CanvasItem, a: Dictionary, frame: int, foot: Vector2, facing := 1, scale := Vector2.ONE, tint := Color.WHITE) -> void:
 	ci.draw_set_transform(foot, 0.0, Vector2(facing * scale.x, scale.y))
 	ci.draw_texture_rect_region(a.texture, Rect2(-16, -30, 32, 32), Rect2(frame * 32, 0, 32, 32), tint)

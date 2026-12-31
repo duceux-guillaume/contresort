@@ -63,13 +63,13 @@ func test_aiming_gesture_is_visible_and_can_be_interrupted() -> void:
 			if not first(sim.events, "tir").is_empty():
 				break
 		equal(sim.tick - shown, Rivals.ALL[kind].windup, kind + " : geste avant le tir")
-	var sim := _arena("novice", 1, Vector2i(12, 16))
-	var f := sim.wizards[1]
+	var other := _arena("novice", 1, Vector2i(12, 16))
+	var f := other.wizards[1]
 	f.cast_t = 30
 	f.cast_dir = Vector2i.LEFT
-	f.harass(sim, 0, Vector2.RIGHT)
-	var ev := run(sim, 60)
-	check(first(ev, "tir").is_empty(), "sonné, il perd son sort")
+	f.harass(other, 0, Vector2.RIGHT)
+	var after := run(other, 60)
+	check(first(after, "tir").is_empty(), "sonné, il perd son sort")
 
 
 func test_novice_stays_on_its_platform() -> void:
@@ -238,3 +238,26 @@ func test_wave_clear_revives_and_changes_arena() -> void:
 	check(sim.survival.wave >= 7, "les vagues s'enchaînent (%d)" % sim.survival.wave)
 	equal(arenas.size(), 3, "nouvelle arène toutes les 3 vagues")
 	check(back >= 3, "les morts reviennent à la vague suivante (%d)" % back)
+
+
+func test_break_between_waves() -> void:
+	var sim := MatchSim.new(8, 1, 1, null, {"mode": "survie"})
+	var rest := 0
+	var card := 0
+	var first_arena := sim.arena
+	while sim.survival.wave < 4 and sim.tick < 30000:
+		sim.wizards[0].invuln_t = 5
+		for f in Survival.foes(sim):
+			f.lives = 1
+			f.kill(sim, 0, "test", Vector2.ZERO)
+		var coming := sim.survival.queue.duplicate()
+		var was := sim.survival.wave
+		run(sim, 1)
+		if sim.survival.wave == 1 and sim.survival.pause_t > 0:
+			rest += 1
+			card += int(sim.survival.announced(sim))
+		if sim.survival.wave > was:
+			equal(sim.survival.queue, coming, "la vague annoncée est celle qui arrive")
+	check(rest >= 470, "8 s de répit : %d ticks" % rest)
+	check(card >= 260, "dont plus de 4 s d'annonce : %d ticks" % card)
+	check(sim.arena != first_arena and sim.wizards[0].aigis, "nouvelle arène après 3 vagues, et un Aigis en solo")

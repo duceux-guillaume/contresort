@@ -4,11 +4,13 @@ var hub := InputHub.new()
 var screen: Screen
 var lobby_players: Array = []   ## composition du dernier salon
 var lobby_options := {"points": 5, "coffres": true, "arenes": true}
+var next_seed := randi()      ## le prochain match : son arène se prépare dès le salon
 var sound := Sound.new()
 
 
 func _ready() -> void:
 	randomize()
+	next_seed = randi()
 	hub.name = "Commandes"
 	add_child(hub)
 	add_child(sound)
@@ -20,15 +22,19 @@ func _ready() -> void:
 			go(ReplayScreen.new(arg.trim_prefix("--voir=")))
 			return
 		if arg == "--demo":
-			_demo()
+			await _demo()
 			return
 	go(TitleScreen.new())
 
 
 ## Mesure de fluidité : deux bots contre une grosse vague, images par seconde dans la console.
 func _demo() -> void:
+	var start := Time.get_ticks_msec()
+	for i in 6:
+		ArenaGen.generate(i, true)
+	print("demo arène : %d ms en moyenne" % ((Time.get_ticks_msec() - start) / 6))
 	var ids := SkinLib.ids()
-	var g := GameScreen.new([0, 1].map(func(i: int) -> Dictionary: return {"device": "robot", "skin": ids[i], "ready": true, "niveau": "difficile"}), 1, 5, {"mode": "survie", "arenes": false})
+	var g := GameScreen.new([0, 1].map(func(i: int) -> Dictionary: return {"device": "robot", "skin": ids[i], "couleur": i, "ready": true, "niveau": "difficile"}), 1, 5, {"mode": "survie", "arenes": false})
 	g.sim.survival.wave = 11
 	go(g)
 	var worst := 0.0
@@ -55,6 +61,13 @@ func _demo() -> void:
 		if g.sim.phase == MatchSim.Phase.OVER:
 			print("demo finie")
 			return
+
+
+## Graine du match à lancer, et tirage de la suivante.
+func take_seed() -> int:
+	var s := next_seed
+	next_seed = randi()
+	return s
 
 
 func go(next: Screen) -> void:

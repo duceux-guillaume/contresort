@@ -15,7 +15,6 @@
 `skin.json` :
 - `palette` : remplace une couleur par une autre dans toutes les images.
 - `teinte` : couche dessinée en gris et colorée, par `"joueur"` ou une couleur fixe comme `"#cc3344"`.
-- `effet` : couleur des sorts, `"joueur"` ou une couleur fixe.
 - `animations` : `fps` et `boucle` pour chaque mouvement.
 
 Pour itérer : Menu Test > Animations. Les images se rechargent dès que tu enregistres le fichier.

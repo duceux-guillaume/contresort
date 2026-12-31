@@ -14,7 +14,9 @@ const ANIM_LABELS := {"repos": "Repos", "course": "Course", "saut": "Saut", "chu
 	"rebord": "Accroché au rebord", "baisse": "Baissé", "glissade": "Dash baissé", "vise": "Prépare son tir (adversaires)", "mortel": "Keravnos (mortel)", "nuisance": "Nuisance",
 	"protection": "Aspida (protection)", "renvoi": "Nemesis (renvoi)", "fige": "Figé (Pagos)",
 	"repousse": "Repoussé (Othisi)", "mort": "Mort", "victoire": "Victoire"}
-const PLAYER_COLORS: Array[Color] = [Color("35d0e8"), Color("ff8a3c"), Color("b06cff"), Color("8be04e")]
+## Couleurs au choix. Pas de rouge : c'est celui des adversaires.
+const COLORS: Array[Color] = [Color("35d0e8"), Color("ff8a3c"), Color("b06cff"), Color("8be04e"), Color("ffe14a"), Color("ff8ad8"), Color("5b86ff"), Color("f0f0ff")]
+const COLOR_NAMES := ["Turquoise", "Orange", "Violet", "Vert", "Jaune", "Rose", "Bleu", "Blanc"]
 const OUTLINE := Color("0b0a18")
 const RIVAL_OUTLINE := Color("4a0f1e")   ## un liseré sang : on repère un adversaire d'un coup d'œil
 
@@ -62,11 +64,11 @@ static func _rival_def(id: String) -> Dictionary:
 	for layer: String in LAYERS:
 		pieces[layer] = pick.call(RIVAL_PIECES[kind][layer])
 	var pal := {}
-	for set: Array in [[["3a3f5c", "565d80", "272b42"], pick.call(RIVAL_SUITS)], [["f2c9a0", "d39a72"], pick.call(RIVAL_SKINS)], [["5a3a28", "7d5638"], pick.call(RIVAL_HAIRS)]]:
-		for i in set[0].size():
-			pal["#" + set[0][i]] = "#" + set[1][i]
+	for swap: Array in [[["3a3f5c", "565d80", "272b42"], pick.call(RIVAL_SUITS)], [["f2c9a0", "d39a72"], pick.call(RIVAL_SKINS)], [["5a3a28", "7d5638"], pick.call(RIVAL_HAIRS)]]:
+		for i: int in swap[0].size():
+			pal["#" + swap[0][i]] = "#" + swap[1][i]
 	var tint: String = "#e0b040" if kind == "archimage" else "#" + RIVAL_TINTS[(id.hash() + rng.randi() % 3) % RIVAL_TINTS.size()]
-	return {"nom": Rivals.ALL[kind].nom, "base": DEFAULT, "pieces": pieces, "palette": pal, "effet": "#" + RIVAL_COLOR.to_html(false),
+	return {"nom": Rivals.ALL[kind].nom, "base": DEFAULT, "pieces": pieces, "palette": pal,
 		"teinte": {"cape": "#7a2030" if kind == "archimage" else tint, "chapeau": tint}}
 
 
@@ -84,11 +86,6 @@ static func def(id: String) -> Dictionary:
 
 static func label(id: String) -> String:
 	return def(id).get("nom", id)
-
-
-static func effect_color(id: String, player: int) -> Color:
-	var c: String = def(id).get("effet", "joueur")
-	return PLAYER_COLORS[player % PLAYER_COLORS.size()] if c == "joueur" else Color(c)
 
 
 static func reload() -> void:
@@ -113,17 +110,17 @@ static func signature() -> int:
 	return hash(parts)
 
 
-## {texture, frames, fps, loop} pour ce skin, ce mouvement et cette couleur de joueur.
-static func anim(id: String, move: String, player: int) -> Dictionary:
-	var key := "%s/%s/%d" % [id, move, player]
+## {texture, frames, fps, loop} pour ce skin, ce mouvement et ce numéro de couleur.
+static func anim(id: String, move: String, tint: int) -> Dictionary:
+	var key := "%s/%s/%d" % [id, move, tint]
 	if not _anims.has(key):
-		_anims[key] = _build(id, move, player)
+		_anims[key] = _build(id, move, tint)
 	return _anims[key]
 
 
 ## Reste-t-il cette animation à préparer ? Sert à les construire d'avance, sans à-coup en plein combat.
-static func has_anim(id: String, move: String, player: int) -> bool:
-	return _anims.has("%s/%s/%d" % [id, move, player])
+static func has_anim(id: String, move: String, tint: int) -> bool:
+	return _anims.has("%s/%s/%d" % [id, move, tint])
 
 
 static func frame_at(a: Dictionary, seconds: float) -> int:
@@ -169,13 +166,13 @@ static func _load(path: String) -> Image:
 	return img
 
 
-static func _build(id: String, move: String, player: int) -> Dictionary:
+static func _build(id: String, move: String, tint: int) -> Dictionary:
 	var out: Image = null
 	for layer: String in LAYERS:
 		var img := _load(find_image(id, layer, move))
 		if img == null:
 			continue
-		_recolor(img, def(id).get("palette", {}), str(_setting(id, "teinte", layer, "")), player)
+		_recolor(img, def(id).get("palette", {}), str(_setting(id, "teinte", layer, "")), tint)
 		if out == null:
 			out = Image.create(img.get_width(), FRAME, false, Image.FORMAT_RGBA8)
 		out.blend_rect(img, Rect2i(0, 0, img.get_width(), FRAME), Vector2i.ZERO)
@@ -188,12 +185,12 @@ static func _build(id: String, move: String, player: int) -> Dictionary:
 		"fps": float(info.get("fps", 8)), "loop": bool(info.get("boucle", true))}
 
 
-static func _recolor(img: Image, palette: Dictionary, tint: String, player: int) -> void:
+static func _recolor(img: Image, palette: Dictionary, layer_tint: String, tint: int) -> void:
 	var t := Color.WHITE
-	if tint == "joueur":
-		t = PLAYER_COLORS[player]
-	elif tint != "":
-		t = Color(tint)
+	if layer_tint == "joueur":
+		t = COLORS[tint]
+	elif layer_tint != "":
+		t = Color(layer_tint)
 	var swaps := {}
 	for k: String in palette:
 		swaps[Color(k).to_abgr32()] = Color(str(palette[k]))

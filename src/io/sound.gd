@@ -18,6 +18,7 @@ const EVENTS := {
 	"bris": ["bris", 0.0, 0.05], "ennemi": ["ennemi", -4.0, 0.1],
 	"vise": ["ennemi_vise", -3.0, 0.04], "touche": ["chef_touche", 0.0, 0.06],
 	"chef": ["chef", 0.0, 0.0], "vague": ["vague", -1.0, 0.0], "vague_finie": ["vague_finie", 0.0, 0.0],
+	"ressort": ["ressort", -2.0, 0.06], "fissure": ["fissure", -5.0, 0.1], "casse": ["casse", -3.0, 0.08],
 	"retour": ["releve", 0.0, 0.0], "defaite": ["defaite", 0.0, 0.0],
 }
 
@@ -99,16 +100,16 @@ func _stream(path: String) -> AudioStream:
 	return _streams[path]
 
 
-static func play(name: String, db := 0.0, spread := 0.0, pitch := 1.0) -> void:
+static func play(sound: String, db := 0.0, spread := 0.0, pitch := 1.0) -> void:
 	if me:
-		me._play(name, db, spread, pitch)
+		me._play(sound, db, spread, pitch)
 
 
-func _play(name: String, db: float, spread: float, pitch: float) -> void:
-	var s := _stream("res://assets/sons/%s.wav" % name)
+func _play(sound: String, db: float, spread: float, pitch: float) -> void:
+	var s := _stream("res://assets/sons/%s.wav" % sound)
 	if s == null:
 		return
-	played[name] = played.get(name, 0) + 1
+	played[sound] = played.get(sound, 0) + 1
 	var p := _voices[_next]
 	_next = (_next + 1) % VOICES
 	p.stream = s
@@ -147,6 +148,9 @@ static func event(e: Dictionary) -> void:
 			kind = "mortel" if e.mortel else "nuisance"
 		"impact":
 			play("impact" if e.mortel else "impact_leger", -2.0, 0.1)
+			return
+		"extinction":
+			play("extinction", -3.0 if e.mortel else -10.0, 0.08)
 			return
 		"contre":
 			play("contre_parfait" if e.parfait else "contre", 0.0, 0.04)

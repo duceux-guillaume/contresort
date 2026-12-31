@@ -16,6 +16,7 @@ var _freeze := 0        # images figées à l'impact
 var _slow := 0          # images au ralenti
 var _bug_notice := 0.0
 var _choice := 0
+var _help: HelpScreen
 var _overlay := Node2D.new()
 var _record := false
 
@@ -33,8 +34,8 @@ func _ready() -> void:
 	add_child(view)
 	add_child(_overlay)
 	_overlay.draw.connect(_draw_overlay)
-	view.setup(sim, players.map(func(p: Dictionary) -> String: return p.skin))
-	log_file = CombatLog.new(sim, players.map(func(p: Dictionary) -> Dictionary: return {"skin": p.skin, "appareil": p.device, "niveau": p.get("niveau", "")}))
+	view.setup(sim, players)
+	log_file = CombatLog.new(sim, players.map(func(p: Dictionary) -> Dictionary: return {"skin": p.skin, "couleur": p.couleur, "appareil": p.device, "niveau": p.get("niveau", "")}))
 	for p: Dictionary in players:   # l'appui qui a lancé le match ne doit pas compter
 		main.hub.sample(p.device)
 	Input.joy_connection_changed.connect(_joy_changed)
@@ -73,6 +74,10 @@ func _physics_process(delta: float) -> void:
 		if _debt >= 1.0:
 			_debt -= 1.0
 			tick()
+	if sim.phase == MatchSim.Phase.OVER:   # une revanche ?
+		ArenaGen.prepare(hash([main.next_seed, 1]), sim.special_tiles(), 3000)
+	else:   # surtout quand rien ne se passe à l'écran
+		sim.prepare_next(2000 if sim.phase == MatchSim.Phase.PLAY else 8000)
 	view.advance(delta * maxf(time_scale_now, 0.15))
 
 
@@ -123,41 +128,60 @@ func on_bug() -> void:
 
 
 func on_pause() -> void:
-	if sim.phase != MatchSim.Phase.OVER:
+	if _help:
+		_help.on_pause()
+	elif sim.phase != MatchSim.Phase.OVER:
 		paused = not paused
 		_choice = 0
 
 
-func on_press(_device: String, mask: int) -> void:
-	if sim.phase == MatchSim.Phase.OVER:
+func on_press(device: String, mask: int) -> void:
+	if _help:
+		_help.on_press(device, mask)
+	elif sim.phase == MatchSim.Phase.OVER:
 		if mask & Intent.JUMP:
-			main.go(GameScreen.new(players, sim.points_to_win, randi(), sim.options))
+			main.go(GameScreen.new(players, sim.points_to_win, main.take_seed(), sim.options))
 		elif mask & Intent.PROTECT:
-			main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
+			_to_lobby()
 	elif paused:
-		if mask & (Intent.UP | Intent.DOWN):
-			_choice = posmod(_choice + (1 if mask & Intent.DOWN else -1), pause_lines().size())
+		var lines := pause_lines()
+		if mask & Intent.PROTECT:
+			_resume()
+		elif mask & (Intent.UP | Intent.DOWN):
+			_choice = posmod(_choice + (1 if mask & Intent.DOWN else -1), lines.size())
 			Sound.play("menu")
-		elif mask & (Intent.LEFT | Intent.RIGHT):
-			if _choice == 1 or _choice == 2:
-				main.sound.change_volume(["Musique", "Effets"][_choice - 1], 1 if mask & Intent.RIGHT else -1)
-		elif mask & Intent.JUMP:
-			if _choice == 0:
-				paused = false
-				for p: Dictionary in players:
-					main.hub.sample(p.device)
-			elif _choice == 4:
-				log_file.download()
-			elif _choice == 3:
-				main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
-		elif mask & Intent.PROTECT:
-			paused = false
+		elif mask & Intent.JUMP and lines[_choice][1]:
+			lines[_choice][1].call()
+		elif mask & (Intent.LEFT | Intent.RIGHT) and lines[_choice].size() > 2:
+			main.sound.change_volume(lines[_choice][2], 1 if mask & Intent.RIGHT else -1)
 
 
+func _to_lobby() -> void:
+	main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
+
+
+func _resume() -> void:
+	paused = false
+	for p: Dictionary in players:   # l'appui du menu ne doit pas compter
+		main.hub.sample(p.device)
+
+
+func _open_help() -> void:
+	_help = HelpScreen.new(func() -> void:
+		_help.queue_free()
+		_help = null)
+	add_child(_help)
+
+
+## [texte, action, volume réglable]
 func pause_lines() -> Array:
-	var out := ["Reprendre", "Musique   ‹ %d ›" % main.sound.volumes.Musique, "Effets   ‹ %d ›" % main.sound.volumes.Effets, "Retour au salon"]
+	var out := [["Reprendre", _resume]]
+	for bus: String in main.sound.volumes:
+		out.append(["%s   ‹ %d ›" % [bus, main.sound.volumes[bus]], null, bus])
+	out.append(["Aide", _open_help])
+	out.append(["Retour au salon", _to_lobby])
 	if OS.has_feature("web"):   # dans un navigateur, le dossier des logs n'est pas accessible
-		out.append("Télécharger le log du combat")
+		out.append(["Télécharger le log du combat", log_file.download])
 	return out
 
 
@@ -169,12 +193,12 @@ func _draw_overlay() -> void:
 		UI.text(_overlay, Vector2(192, 76), "TOMBÉS À LA VAGUE %d" % sim.survival.wave, 14, UI.GOLD, 0)
 		UI.text(_overlay, Vector2(192, 92), "Nouveau record !" if _record else "Record à %d : vague %d" % [players.size(), Records.best(players.size())], 9, UI.INK, 0)
 		for i in players.size():
-			UI.text(_overlay, Vector2(192 + (i - (players.size() - 1) * 0.5) * 50, 112), "J%d : %d" % [i + 1, sim.kills[i]], 10, SkinLib.PLAYER_COLORS[i], 0)
+			UI.text(_overlay, Vector2(192 + (i - (players.size() - 1) * 0.5) * 50, 112), "J%d : %d" % [i + 1, sim.kills[i]], 10, view.color(i), 0)
 		UI.text(_overlay, Vector2(192, 136), "Saut : recommencer", 10, UI.INK, 0)
 		UI.text(_overlay, Vector2(192, 152), "Protection : retour au salon", 10, UI.DIM, 0)
 	elif sim.phase == MatchSim.Phase.OVER:
-		UI.panel(_overlay, Rect2(92, 60, 200, 96), SkinLib.PLAYER_COLORS[sim.winner])
-		UI.text(_overlay, Vector2(192, 90), "J%d GAGNE LE DUEL" % (sim.winner + 1), 16, SkinLib.PLAYER_COLORS[sim.winner], 0)
+		UI.panel(_overlay, Rect2(92, 60, 200, 96), view.color(sim.winner))
+		UI.text(_overlay, Vector2(192, 90), "J%d GAGNE LE DUEL" % (sim.winner + 1), 16, view.color(sim.winner), 0)
 		UI.text(_overlay, Vector2(192, 118), "Saut : revanche", 10, UI.INK, 0)
 		UI.text(_overlay, Vector2(192, 134), "Protection : retour au salon", 10, UI.DIM, 0)
 	elif paused:
@@ -182,5 +206,5 @@ func _draw_overlay() -> void:
 		UI.text(_overlay, Vector2(192, 80), "PAUSE", 24, UI.GOLD, 0)
 		var lines := pause_lines()
 		for i in lines.size():
-			UI.text(_overlay, Vector2(192, 104 + i * 15), lines[i], 11, UI.INK if i == _choice else UI.DIM, 0)
+			UI.text(_overlay, Vector2(192, 102 + i * 14), lines[i][0], 11, UI.INK if i == _choice else UI.DIM, 0)
 		UI.text(_overlay, Vector2(192, 190), "F9 ou Select : signaler un bug à cet instant", 8, UI.DIM, 0)

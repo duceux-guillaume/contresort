@@ -1,12 +1,12 @@
 class_name AnimScreen extends Screen
-## Un écran par mouvement, par joueur et par skin, pour itérer sur les animations.
+## Un écran par mouvement, par couleur et par skin, pour itérer sur les animations.
 ## Les images se rechargent dès qu'un fichier du dossier skins/ change.
 
 const SPEEDS := [0.1, 0.25, 0.5, 1.0, 2.0]
-const ROWS := ["Mouvement", "Joueur", "Skin", "Lecture", "Image", "Vitesse", "Hitbox", "Sens", "Boucle", "Recharger", "Retour"]
+const ROWS := ["Mouvement", "Couleur", "Skin", "Lecture", "Image", "Vitesse", "Hitbox", "Sens", "Boucle", "Recharger", "Retour"]
 
 var row := 0
-var player := 0
+var tint := 0
 var skin := 0
 var move := 0
 var playing := true
@@ -35,7 +35,7 @@ func looks() -> PackedStringArray:
 
 
 func anim() -> Dictionary:
-	return SkinLib.anim(looks()[skin], SkinLib.ANIMS[move], player)
+	return SkinLib.anim(looks()[skin], SkinLib.ANIMS[move], tint)
 
 
 func frame() -> int:
@@ -88,8 +88,8 @@ func _change(what: String, d: int) -> void:
 		"Mouvement":
 			move = posmod(move + d, SkinLib.ANIMS.size())
 			time = 0.0
-		"Joueur":
-			player = posmod(player + d, 4)
+		"Couleur":
+			tint = posmod(tint + d, SkinLib.COLORS.size())
 		"Skin":
 			skin = posmod(skin + d, looks().size())
 		"Lecture":
@@ -120,7 +120,7 @@ func on_pause() -> void:
 func _value(what: String) -> String:
 	match what:
 		"Mouvement": return SkinLib.ANIM_LABELS[SkinLib.ANIMS[move]]
-		"Joueur": return "J%d" % (player + 1)
+		"Couleur": return SkinLib.COLOR_NAMES[tint]
 		"Skin": return SkinLib.label(looks()[skin]) + (" %d" % (int(looks()[skin].get_slice("/", 1)) + 1) if looks()[skin].begins_with("@") else "")
 		"Lecture": return "en cours" if playing else "pause"
 		"Image": return "%d / %d" % [frame() + 1, anim().frames]

@@ -20,13 +20,14 @@ var bounces := 0
 var low := false              ## tiré accroupi : suit aussi les cibles accroupies
 var homing := true             ## les adversaires les plus simples tirent tout droit
 var portal_cd := 0
+var way := Vector2.INF         ## Kynigos : point à rejoindre pour contourner un mur
 
 
 func step(sim: MatchSim) -> void:
 	life -= 1
 	if life <= 0:
 		dead = true
-		sim.emit("extinction", {"sort": id, "pos": pos})
+		sim.emit("extinction", {"joueur": owner, "sort": id, "pos": pos, "dir": dir, "mortel": lethal})
 		return
 	portal_cd = maxi(portal_cd - 1, 0)
 	_home(sim)
@@ -47,6 +48,8 @@ func step(sim: MatchSim) -> void:
 				_bounce(sim)
 				continue
 			dead = true
+			if lethal:
+				sim.crack(Vector2i(next / Arena.TILE), 1)
 			sim.emit("impact", {"sort": id, "pos": next, "mortel": lethal})
 			if mod == "ekrixi":
 				sim.explode(pos, owner)
@@ -95,6 +98,12 @@ func _home(sim: MatchSim) -> void:
 				best = d.length()
 				turn = a
 	var limit := deg_to_rad(t.kynigos_turn if guided else t.homing_turn)
+	if guided and best == INF:   # personne en vue : il fait le tour
+		if life % 4 == 0 or way == Vector2.INF:
+			way = sim.arena.way(pos, sim.targets(owner, low))
+		if way != Vector2.INF:
+			turn = dir.angle_to(Arena.delta(pos, way))
+			limit = deg_to_rad(t.kynigos_corner)
 	dir = dir.rotated(clampf(turn, -limit, limit)).normalized()
 
 

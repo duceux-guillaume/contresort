@@ -30,8 +30,10 @@ func _attach() -> void:
 	_view.show_hitboxes = true
 	add_child(_view)
 	move_child(_view, 0)
-	_view.setup(replay.sim, replay.players.map(func(p: Dictionary) -> String:
-		return p.skin if p.skin in SkinLib.ids() else SkinLib.DEFAULT))
+	for p: Dictionary in replay.players:
+		if not p.skin in SkinLib.ids():
+			p.skin = SkinLib.DEFAULT
+	_view.setup(replay.sim, replay.players)
 
 
 func _step() -> void:

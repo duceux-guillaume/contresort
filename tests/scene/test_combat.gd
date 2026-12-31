@@ -57,7 +57,6 @@ func test_push_stuns_but_not_forever() -> void:
 	var w := sim.wizards[1]
 	while w.stun_t == 0:
 		run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
-	var x := w.x
 	var stunned := 0
 	for i in 60:
 		run(sim, 1, {1: Intent.LEFT | Intent.JUMP | Intent.PROTECT})
@@ -88,14 +87,14 @@ func test_statue_breaks_on_any_contact() -> void:
 		var sim := _frozen_target()
 		var ev := run(sim, 60, {0: how[1]})
 		equal(first(ev, "mort").get("cause"), "statue", "brisé par contact : " + how[0])
-	var sim := _frozen_target()
-	sim.wizards[0].lethal_cd = 200
-	var ev := run(sim, 40, {0: Intent.SPELL | Intent.RIGHT})
-	equal(first(ev, "mort").get("cause"), "statue", "brisé par un sort faible")
-	sim = _frozen_target()
-	sim.wizards[1].aigis = true
-	run(sim, 60, {0: Intent.RIGHT})
-	check(sim.wizards[1].alive and sim.wizards[1].frozen_t == 0, "Aigis sauve la statue et la libère")
+	var other := _frozen_target()
+	other.wizards[0].lethal_cd = 200
+	var after := run(other, 40, {0: Intent.SPELL | Intent.RIGHT})
+	equal(first(after, "mort").get("cause"), "statue", "brisé par un sort faible")
+	other = _frozen_target()
+	other.wizards[1].aigis = true
+	run(other, 60, {0: Intent.RIGHT})
+	check(other.wizards[1].alive and other.wizards[1].frozen_t == 0, "Aigis sauve la statue et la libère")
 
 
 func test_dash_goes_through_spell() -> void:

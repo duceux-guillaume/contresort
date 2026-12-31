@@ -21,7 +21,7 @@ var wizards: Array[Wizard] = []
 var spells: Array[Spell] = []
 var arena: Arena
 var events: Array[Dictionary] = []   ## événements du dernier tick
-var options := {}              ## {"coffres": bool, "arenes": bool}
+var options := {}              ## {"coffres": bool, "arenes": bool, "durables": [bonus permanent par joueur], ...}
 var chests: Array[Chest] = []
 var arena_mod := ""            ## modificateur de cette manche (voir Mods)
 var portals: Array[Vector2] = []
@@ -32,6 +32,7 @@ var history: Array[Dictionary] = []   ## derniers ticks : un bot voit le jeu ave
 var kills := PackedInt32Array()
 var foe_rng := RandomNumberGenerator.new()
 var _next_spell := 1
+var _spare := {}               ## joueur -> attente avant de retrouver son bonus permanent
 var _rng := RandomNumberGenerator.new()
 
 
@@ -48,7 +49,7 @@ func _init(p_seed: int, count: int, points := 5, tuning: Tuning = null, p_option
 		return
 	if options.get("mode", "") == "survie":
 		survival = Survival.new()
-		survival.pause_t = 60
+		survival.open(self)
 	_start_round()
 
 
@@ -68,7 +69,7 @@ static func sandbox(p_arena: Arena, cells: Array) -> MatchSim:
 ## Copie vide de la même arène, où Nav essaie ses sauts.
 static func ghost(of: MatchSim) -> MatchSim:
 	var s := MatchSim.new(0, 0, 1, of.t, {"mode": "fantome"})
-	s.arena = of.arena
+	s.arena = of.arena.copy()
 	s.arena_mod = of.arena_mod
 	s.portals = of.portals
 	return s
@@ -84,6 +85,23 @@ func add_spell(s: Spell) -> void:
 	s.id = _next_spell
 	_next_spell += 1
 	spells.append(s)
+
+
+func arena_seed(n: int) -> int:
+	var pool: int = options.get("reserve", 0)
+	if pool > 0:   # tests et banc d'essai : quelques arènes réutilisées
+		return hash(["reserve", posmod(seed_value + n, pool)])
+	return hash([seed_value, n])
+
+
+## Prépare la prochaine arène pendant que celle-ci se joue. Sans effet sur le résultat.
+func prepare_next(budget_us: int) -> void:
+	if points_to_win > 0:
+		ArenaGen.prepare(arena_seed(round_no + 1), special_tiles(), budget_us)
+
+
+func special_tiles() -> bool:
+	return options.get("arenes", false)
 
 
 func alive_count() -> int:
@@ -104,7 +122,8 @@ func _start_round() -> void:
 	chests.clear()
 	nav = null
 	history.clear()
-	arena = ArenaGen.generate(hash([seed_value, round_no]))
+	_spare.clear()
+	arena = ArenaGen.generate(arena_seed(round_no), special_tiles())
 	_rng.seed = hash([seed_value, round_no, "bonus"])
 	var mod := ""
 	if options.get("arenes", false) and round_no > 1 and _rng.randf() < t.arena_mod_chance:
@@ -188,15 +207,71 @@ func _settle() -> void:
 
 
 func _world(intents: PackedInt32Array) -> void:
+	_durables()
 	for w in wizards:
 		w.step(self, intents[w.index] if w.index < players else survival.mask(self, w))
 	for s in spells:
 		if not s.dead:
 			s.step(self)
+	_tiles()
 	_clashes()
 	_contacts()
 	_chests()
 	spells = spells.filter(func(s: Spell) -> bool: return not s.dead)
+
+
+## Essais et banc d'essai : un bonus qui ne s'épuise pas. Aigis et Metathesi reviennent après un délai.
+func _durables() -> void:
+	var given: Array = options.get("durables", [])
+	for i in given.size():
+		var w := wizards[i]
+		if given[i] == "" or not w.alive or given[i] in w.bonuses() and not w.has_timed(given[i]):
+			_spare[i] = 0
+			continue
+		var wait := t.durable_delay * (3 if given[i] == "aigis" else 1)
+		_spare[i] = _spare.get(i, wait) + 1
+		if w.has_timed(given[i]) or Mods.ALL[given[i]].type == "sort" or _spare[i] > wait:
+			w.give(self, given[i])
+
+
+## Dalles fragiles : on les fissure en marchant dessus, elles cèdent, puis se reforment.
+func _tiles() -> void:
+	for w in wizards:
+		if w.alive and w.on_ground and w.spawn_t == 0:
+			for dx: int in [0, w.width - 1]:
+				crack(Vector2i(posmod(w.x + dx, Arena.W) / Arena.TILE, posmod(w.y + w.height, Arena.H) / Arena.TILE), t.fragile_ticks)
+	for c: Vector2i in arena.cracks.keys():
+		arena.cracks[c] -= 1
+		if arena.cracks[c] <= 0:
+			arena.cracks.erase(c)
+			arena.set_cell(c.x, c.y, false)
+			arena.broken[c] = t.fragile_back
+			arena.version += 1
+			emit("casse", {"case": [c.x, c.y], "pos": Vector2(c) * Arena.TILE + Vector2(6, 6)})
+	for c: Vector2i in arena.broken.keys():
+		arena.broken[c] -= 1
+		if arena.broken[c] <= 0 and _cell_free(c):
+			arena.broken.erase(c)
+			arena.set_cell(c.x, c.y, true)
+			arena.version += 1
+			emit("reforme", {"case": [c.x, c.y], "pos": Vector2(c) * Arena.TILE + Vector2(6, 6)})
+
+
+func crack(c: Vector2i, ticks: int) -> void:
+	if arena.kind(c.x, c.y) != Arena.FRAGILE or arena.broken.has(c):
+		return
+	if not arena.cracks.has(c):
+		arena.cracks[c] = ticks
+		emit("fissure", {"case": [c.x, c.y], "pos": Vector2(c) * Arena.TILE + Vector2(6, 6)})
+	arena.cracks[c] = mini(arena.cracks[c], ticks)
+
+
+func _cell_free(c: Vector2i) -> bool:
+	for w in wizards:
+		var d := Arena.delta(Vector2(c) * Arena.TILE + Vector2(6, 6), w.center())
+		if absf(d.x) < 11.0 and absf(d.y) < 6.0 + w.height * 0.5:
+			return false
+	return true
 
 
 func _clashes() -> void:
@@ -320,6 +395,15 @@ func explode(pos: Vector2, by: int) -> void:
 	for w in wizards:
 		var d := Arena.delta(pos, w.center())
 		if allies(by, w.index):
+			continue
+		if w.index == by and w.alive and d.length() <= t.ekrixi_radius + 5.0:
+			# Son propre souffle propulse le lanceur : de quoi s'envoler, pas mourir.
+			var lift := d.normalized() if d.length() > 1.0 else Vector2.UP
+			w.vx = lift.x * t.ekrixi_jump
+			w.vy = minf(lift.y * t.ekrixi_jump, -t.ekrixi_jump * 0.6)
+			w.on_ground = false
+			w.can_dash = true
+			w.move_lock = 8
 			continue
 		if not w.alive or w.dash_t > 0 or w.invuln_t > 0 or d.length() > t.ekrixi_radius + 5.0 \
 				or not arena.ray_clear(pos, d):
@@ -470,7 +554,7 @@ func _chests() -> void:
 	if survival == null and options.get("coffres", false) and phase == Phase.PLAY and phase_t >= t.chest_first \
 			and (phase_t - t.chest_first) % t.chest_every == 0 and chests.size() < t.chest_max:
 		spawn_chest()
-	for c in chests.duplicate():
+	for c: Chest in chests.duplicate():
 		for w in wizards:
 			if w.alive and w.index < players and c.touches(w):
 				chests.erase(c)
@@ -483,7 +567,7 @@ func spawn_chest() -> void:
 	var spots: Array[Vector2i] = []
 	for cell in ArenaGen.standables(arena):
 		var p := Vector2((cell.x + 0.5) * Arena.TILE, (cell.y + 0.5) * Arena.TILE)
-		var ok := cell.y > 1 and cell.y < Arena.ROWS - 1
+		var ok := cell.y > 1 and cell.y < Arena.ROWS - 1 and arena.kind(cell.x, cell.y + 1) != Arena.FRAGILE
 		for w in wizards:
 			ok = ok and (not w.alive or Arena.delta(p, w.center()).length() > 60.0)
 		for c in chests:
@@ -508,6 +592,7 @@ func checksum() -> int:
 	for c in chests:
 		all.append([c.pos.x, c.pos.y, c.bonus])
 	all.append(arena_mod)
+	all.append([arena.cracks, arena.broken])
 	if survival:
 		all.append([survival.wave, survival.pause_t, survival.queue.size(), Array(kills)])
 	return hash(all)

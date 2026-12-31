@@ -14,15 +14,18 @@ func _fire(sim: MatchSim, mod: String, ticks := 60, dir := Intent.RIGHT) -> Arra
 
 
 func test_catalogue() -> void:
-	for kind in ["sort", "joueur", "arene"]:
+	for kind: String in ["sort", "joueur", "arene"]:
 		equal(Mods.of_type(kind).size(), 5, "5 modificateurs de type " + kind)
 	for id: String in Mods.ALL:
-		equal(Mods.ALL[id].icone.size(), 7, "icône de " + id)
-		for row: String in Mods.ALL[id].icone:
-			equal(row.length(), 7, "largeur de l'icône de " + id)
+		check(Icons.ART.has(id), "icône de " + id)
+	for id: String in Icons.ART:
+		equal(Icons.ART[id].size(), 11, "icône de " + id)
+		for row: String in Icons.ART[id]:
+			equal(row.length(), 11, "largeur de l'icône de " + id)
+		check(Icons.color(id).a > 0.0, "couleur de " + id)
 
 
-func test_ekrixi_kills_around_impact_and_self() -> void:
+func test_ekrixi_kills_around_impact_and_lifts_caster() -> void:
 	var sim := _two(Vector2i(20, 16), Vector2i(29, 16))
 	sim.wizards[1].y -= 24   # hors de la ligne de tir, mais dans le souffle
 	sim.wizards[1].frozen_t = 100
@@ -33,13 +36,14 @@ func test_ekrixi_kills_around_impact_and_self() -> void:
 	equal(first(ev, "mort").get("cause"), "ekrixi", "tué par le souffle")
 	sim = _two(Vector2i(28, 16), Vector2i(3, 16))
 	ev = _fire(sim, "ekrixi", 20)
-	equal(first(ev, "mort").get("joueur"), 0, "le lanceur aussi")
+	check(first(ev, "mort").is_empty() and sim.wizards[0].alive, "le lanceur survit à son souffle")
+	check(sim.wizards[0].vy < -1.0 or sim.wizards[0].y < 170, "et s'envole")
 
 
 func test_logchi_crosses_one_wall() -> void:
-	for walls in [1, 2]:
+	for walls: int in [1, 2]:
 		var a := box()
-		for k in walls:
+		for k: int in walls:
 			for y in range(1, 17):
 				a.set_cell(9 + k * 4, y, true)
 		var sim := _two(Vector2i(5, 16), Vector2i(20, 16), a)
@@ -83,6 +87,37 @@ func test_kynigos_hunts() -> void:
 	check(not sim.wizards[1].alive, "retrouve sa cible hors de l'axe")
 
 
+func test_kynigos_goes_around_walls() -> void:
+	var a := box()
+	for y in range(4, 17):   # un long mur, ouvert seulement tout en haut
+		a.set_cell(14, y, true)
+		a.set_cell(15, y, true)
+	var sim := _two(Vector2i(6, 16), Vector2i(22, 16), a)
+	sim.wizards[1].frozen_t = 1000
+	var ev := _fire(sim, "kynigos", sim.t.kynigos_life)
+	equal(first(ev, "mort").get("cause"), "kynigos", "contourne le mur et touche")
+
+
+func test_spells_fade_out() -> void:
+	var sim := _two(Vector2i(4, 16), Vector2i(29, 16))
+	sim.wizards[1].alive = false
+	var e := first(_fire(sim, "triaina"), "extinction")
+	check(e.has("dir") and e.mortel and e.joueur == 0, "dissipation décrite pour l'affichage")
+
+
+func test_permanent_bonuses() -> void:
+	for mod in Bench.ids():
+		if mod == "":
+			continue
+		var sim := _two(Vector2i(5, 16), Vector2i(25, 16))
+		sim.options = {"durables": [mod, ""]}
+		run(sim, 2)
+		check(mod in sim.wizards[0].bonuses(), mod + " donné")
+		run(sim, 900)
+		check(mod in sim.wizards[0].bonuses(), mod + " toujours là après 15 s")
+		check(sim.wizards[1].bonuses().is_empty(), "rien pour l'autre")
+
+
 func test_skia_hides_until_cast() -> void:
 	var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
 	var w := sim.wizards[0]
@@ -109,6 +144,13 @@ func _distance(mod: String) -> int:
 
 func test_hermes_is_faster() -> void:
 	check(_distance("hermes") > _distance("") * 1.35, "plus rapide")
+
+
+func test_aigis_does_not_stop_a_stomp() -> void:
+	var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
+	sim.wizards[1].give(sim, "aigis")
+	sim.wizards[1].strike(sim, 0, "ecrasement", Vector2.ZERO)
+	check(not sim.wizards[1].alive, "un écrasement passe")
 
 
 func test_aigis_absorbs_exactly_one_hit() -> void:
@@ -143,7 +185,7 @@ func test_metathesi_swaps() -> void:
 
 func test_selene_jumps_higher() -> void:
 	var tops := []
-	for mod in ["", "selene"]:
+	for mod: String in ["", "selene"]:
 		var sim := _two(Vector2i(5, 16), Vector2i(29, 16))
 		sim.set_arena_mod(mod)
 		var top := 999

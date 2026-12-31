@@ -8,12 +8,19 @@ const W := COLS * TILE
 const H := ROWS * TILE
 const SIZE := Vector2(W, H)
 
+enum { NORMAL, ICE, FRAGILE, SPRING }
+
 var cells := PackedByteArray()
+var kinds := PackedByteArray()    ## matière de chaque case pleine
+var broken := {}                  ## case fragile cassée -> ticks avant son retour
+var cracks := {}                  ## case fragile entamée -> ticks avant qu'elle cède
+var version := 0                  ## change quand une case casse ou revient
 var spawns: Array[Vector2i] = []  ## cases où se tiennent les pieds, dans l'ordre d'attribution
 
 
 func _init() -> void:
 	cells.resize(COLS * ROWS)
+	kinds.resize(COLS * ROWS)
 
 
 ## Construit une arène depuis un dessin : '#' = mur. Sert aux tests.
@@ -24,6 +31,35 @@ static func from_text(rows: Array) -> Arena:
 		for x in line.length():
 			a.set_cell(x, y, line[x] == "#")
 	return a
+
+
+func copy() -> Arena:
+	var a := Arena.new()
+	a.cells = cells.duplicate()
+	a.kinds = kinds.duplicate()
+	a.spawns = spawns.duplicate()
+	return a
+
+
+func kind(cx: int, cy: int) -> int:
+	return kinds[posmod(cy, ROWS) * COLS + posmod(cx, COLS)]
+
+
+func set_kind(cx: int, cy: int, k: int) -> void:
+	kinds[posmod(cy, ROWS) * COLS + posmod(cx, COLS)] = k
+
+
+func special() -> bool:
+	return kinds.count(NORMAL) < kinds.size()
+
+
+## Matière du sol sous un corps : la case sous son milieu, sinon celle sous un pied.
+func floor_kind(foot: Vector2, half := 3.0) -> int:
+	for dx: float in [0.0, -half, half]:
+		var c := Vector2i(floori((foot.x + dx) / TILE), floori((foot.y + 1.0) / TILE))
+		if solid(c.x, c.y):
+			return kind(c.x, c.y)
+	return NORMAL
 
 
 func set_cell(cx: int, cy: int, is_solid: bool) -> void:
@@ -74,3 +110,35 @@ func ray_clear(from: Vector2, d: Vector2) -> bool:
 		if solid_at(from + d * (float(i) / n)):
 			return false
 	return true
+
+
+## Contourner les murs : prochain point à viser, en ligne dégagée, sur le plus court chemin vers un des buts.
+## Vector2.INF s'il n'y en a pas.
+func way(from: Vector2, goals: Array[Vector2]) -> Vector2:
+	var start := Vector2i(Arena.wrap(from) / TILE)
+	var ends := {}
+	for g in goals:
+		ends[Vector2i(Arena.wrap(g) / TILE)] = true
+	var before := {start: start}
+	var open: Array[Vector2i] = [start]
+	var at := 0
+	while at < open.size():
+		var c := open[at]
+		at += 1
+		if ends.has(c):
+			var steps: Array[Vector2i] = [c]
+			while c != start:
+				c = before[c]
+				steps.append(c)
+			for s in steps:   # du plus loin au plus près
+				var d := delta(from, Vector2(s) * TILE + Vector2(6, 6))
+				var side := d.normalized().orthogonal() * 3.0
+				if d.length() < 150.0 and ray_clear(from + side, d) and ray_clear(from - side, d):
+					return from + d
+			return from + delta(from, Vector2(steps[maxi(0, steps.size() - 2)]) * TILE + Vector2(6, 6))
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := Vector2i(posmod(c.x + d.x, COLS), posmod(c.y + d.y, ROWS))
+			if not before.has(n) and not solid(n.x, n.y):
+				before[n] = c
+				open.append(n)
+	return Vector2.INF

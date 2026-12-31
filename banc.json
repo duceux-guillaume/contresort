@@ -1,0 +1,280 @@
+{
+	"table": {
+		"aigis|ikaros": [
+			98,
+			22,
+			0
+		],
+		"aigis|metathesi": [
+			89,
+			31,
+			0
+		],
+		"echo|aigis": [
+			33,
+			84,
+			3
+		],
+		"echo|hermes": [
+			59,
+			55,
+			6
+		],
+		"echo|ikaros": [
+			63,
+			48,
+			9
+		],
+		"echo|kynigos": [
+			44,
+			65,
+			11
+		],
+		"echo|metathesi": [
+			54,
+			63,
+			3
+		],
+		"echo|skia": [
+			43,
+			70,
+			7
+		],
+		"echo|triaina": [
+			59,
+			58,
+			3
+		],
+		"ekrixi|aigis": [
+			38,
+			82,
+			0
+		],
+		"ekrixi|echo": [
+			63,
+			51,
+			6
+		],
+		"ekrixi|hermes": [
+			55,
+			60,
+			5
+		],
+		"ekrixi|ikaros": [
+			66,
+			51,
+			3
+		],
+		"ekrixi|kynigos": [
+			58,
+			57,
+			5
+		],
+		"ekrixi|logchi": [
+			50,
+			67,
+			3
+		],
+		"ekrixi|metathesi": [
+			63,
+			56,
+			1
+		],
+		"ekrixi|skia": [
+			48,
+			69,
+			3
+		],
+		"ekrixi|triaina": [
+			59,
+			60,
+			1
+		],
+		"hermes|aigis": [
+			32,
+			87,
+			1
+		],
+		"hermes|ikaros": [
+			64,
+			54,
+			2
+		],
+		"hermes|metathesi": [
+			54,
+			65,
+			1
+		],
+		"ikaros|metathesi": [
+			50,
+			69,
+			1
+		],
+		"kynigos|aigis": [
+			31,
+			88,
+			1
+		],
+		"kynigos|hermes": [
+			54,
+			60,
+			6
+		],
+		"kynigos|ikaros": [
+			54,
+			65,
+			1
+		],
+		"kynigos|metathesi": [
+			68,
+			48,
+			4
+		],
+		"kynigos|skia": [
+			39,
+			80,
+			1
+		],
+		"logchi|aigis": [
+			31,
+			88,
+			1
+		],
+		"logchi|echo": [
+			73,
+			42,
+			5
+		],
+		"logchi|hermes": [
+			75,
+			43,
+			2
+		],
+		"logchi|ikaros": [
+			77,
+			42,
+			1
+		],
+		"logchi|kynigos": [
+			56,
+			59,
+			5
+		],
+		"logchi|metathesi": [
+			69,
+			49,
+			2
+		],
+		"logchi|skia": [
+			56,
+			61,
+			3
+		],
+		"logchi|triaina": [
+			67,
+			53,
+			0
+		],
+		"skia|aigis": [
+			32,
+			88,
+			0
+		],
+		"skia|hermes": [
+			65,
+			52,
+			3
+		],
+		"skia|ikaros": [
+			74,
+			44,
+			2
+		],
+		"skia|metathesi": [
+			75,
+			45,
+			0
+		],
+		"triaina|aigis": [
+			30,
+			90,
+			0
+		],
+		"triaina|hermes": [
+			62,
+			58,
+			0
+		],
+		"triaina|ikaros": [
+			64,
+			55,
+			1
+		],
+		"triaina|kynigos": [
+			51,
+			65,
+			4
+		],
+		"triaina|metathesi": [
+			53,
+			65,
+			2
+		],
+		"triaina|skia": [
+			49,
+			71,
+			0
+		],
+		"|aigis": [
+			29,
+			91,
+			0
+		],
+		"|echo": [
+			59,
+			57,
+			4
+		],
+		"|ekrixi": [
+			53,
+			64,
+			3
+		],
+		"|hermes": [
+			52,
+			62,
+			6
+		],
+		"|ikaros": [
+			61,
+			57,
+			2
+		],
+		"|kynigos": [
+			53,
+			62,
+			5
+		],
+		"|logchi": [
+			51,
+			66,
+			3
+		],
+		"|metathesi": [
+			58,
+			60,
+			2
+		],
+		"|skia": [
+			43,
+			75,
+			2
+		],
+		"|triaina": [
+			59,
+			60,
+			1
+		]
+	},
+	"version": "0.6.0"
+}

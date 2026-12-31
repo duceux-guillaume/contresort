@@ -20,6 +20,7 @@ func _init() -> void:
 		quit()
 		return
 	_effects()
+	_arena_effects()
 	_survival_effects()
 	_move_effects()
 	if _wanted("res://assets/musique/combat.ogg"):
@@ -175,6 +176,13 @@ func _move_effects() -> void:
 	_sfx("rebord", [{"dur": 0.07, "f0": 300, "f1": 190, "vol": 0.5}, {"dur": 0.05, "noise": 1.0, "cut": 0.3, "vol": 0.7}], 0.35)
 	_sfx("plongeon", [{"dur": 0.25, "f0": 120, "f1": 45, "vol": 1.0}, {"dur": 0.15, "noise": 1.0, "cut": 0.15, "vol": 1.0}], 0.6)
 	_sfx("glissade", [{"dur": 0.32, "noise": 1.0, "cut": 0.45, "vol": 0.8, "att": 0.03, "pow": 1.3}, {"dur": 0.25, "f0": 420, "f1": 200, "vol": 0.2}], 0.42)
+
+
+func _arena_effects() -> void:
+	_sfx("extinction", [{"dur": 0.45, "f0": 900, "f1": 180, "vib": 0.06, "vol": 0.35, "att": 0.02}, {"dur": 0.4, "noise": 1.0, "cut": 0.5, "vol": 0.5, "att": 0.05, "pow": 1.5}], 0.4)
+	_sfx("ressort", [{"dur": 0.35, "f0": 170, "f1": 620, "vib": 0.18, "vol": 0.6}, {"dur": 0.1, "noise": 1.0, "cut": 0.2, "vol": 0.5}], 0.5)
+	_sfx("fissure", [{"dur": 0.06, "noise": 1.0, "cut": 0.5, "vol": 0.8, "pow": 4.0}, {"dur": 0.05, "noise": 1.0, "cut": 0.6, "vol": 0.6, "at": 0.08}], 0.35)
+	_sfx("casse", [{"dur": 0.3, "noise": 1.0, "cut": 0.2, "vol": 1.2, "pow": 2.5}, {"dur": 0.2, "f0": 150, "f1": 60, "vol": 0.6}], 0.5)
 
 
 func _survival_effects() -> void:

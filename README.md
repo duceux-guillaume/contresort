@@ -4,6 +4,8 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 
     ./contresort.sh                  jouer
     ./contresort.sh test             pyramide de tests (ou : test unit | scene | match)
+    ./contresort.sh verifier         analyse statique, aucun avertissement toléré (lancée aussi par test)
+    ./contresort.sh banc [duels]     bots contre bots, tous les bonus deux à deux (écrit banc.json)
     ./contresort.sh voir <log>       regarder un combat enregistré
     ./contresort.sh rejouer <log>    refaire un combat sans affichage et vérifier qu'il est identique
 
@@ -28,7 +30,11 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
   Chacun annonce son tir en levant sa baguette. Peu d'entre eux attaquent en même temps.
 - **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
-- **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs.
+- **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
+  `src/view/icons.gd`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage.
+- **Arènes** : `src/sim/arena_gen.gd` tire et nettoie, `src/sim/arena_job.gd` essaie de vrais sauts et rejette toute arène
+  où une plateforme a moins de deux sorties faciles. Tuiles spéciales : glace, dalles fragiles, auvents.
+  La suivante se prépare pendant la manche en cours. Décor de premier plan, sans effet sur le jeu : `src/view/decor.gd`.
 - **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.
   Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.
 - **Réglages de gameplay** : `src/sim/tuning.gd`, tout est là.

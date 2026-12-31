@@ -24,12 +24,16 @@ func step(sim: MatchSim) -> void:
 		_gone[i] = 0 if sim.wizards[i].alive else _gone.get(i, 0) + 1
 	if pause_t > 0:
 		pause_t -= 1
-		if pause_t == 0:
-			if wave > 0 and wave % WAVES_PER_ARENA == 0:
-				sim.change_arena()
-				_brains.clear()
-				_turns.clear()
-				_gone.clear()
+		if pause_t == sim.t.wave_card and _moves_on():
+			# On découvre l'arène avant l'annonce, pas au milieu des tirs.
+			sim.change_arena()
+			_brains.clear()
+			_turns.clear()
+			_gone.clear()
+			_reward(sim)
+			if sim.players == 1:   # seul, personne ne te relève
+				sim.wizards[0].give(sim, "aigis")
+		elif pause_t == 0:
 			_start(sim)
 		return
 	age += 1
@@ -45,15 +49,36 @@ func step(sim: MatchSim) -> void:
 		return
 	if queue.is_empty() and n == 0:
 		pause_t = sim.t.wave_pause
+		queue = compose(wave + 1, sim.players, sim.foe_rng)
 		sim.emit("vague_finie", {"numero": wave})
 		for i in sim.players:
 			if not sim.wizards[i].alive:
 				sim.respawn(i)
 				sim.wizards[i].invuln_t = 90
 				sim.emit("retour", {"joueur": i, "pos": sim.wizards[i].center()})
-		for i in 1 + int(sim.players > 2):
-			if sim.chests.size() < 3:
-				sim.spawn_chest()
+		if not _moves_on():
+			_reward(sim)
+
+
+## Première annonce, avant la vague 1.
+func open(sim: MatchSim) -> void:
+	pause_t = sim.t.wave_card
+	queue = compose(1, sim.players, sim.foe_rng)
+
+
+## L'annonce de la prochaine vague est-elle à l'écran ? Sa composition est déjà dans queue.
+func announced(sim: MatchSim) -> bool:
+	return pause_t > 0 and pause_t <= sim.t.wave_card
+
+
+func _moves_on() -> bool:
+	return wave > 0 and wave % WAVES_PER_ARENA == 0
+
+
+func _reward(sim: MatchSim) -> void:
+	for i in 1 + int(sim.players > 2):
+		if sim.chests.size() < 3:
+			sim.spawn_chest()
 
 
 static func foes(sim: MatchSim) -> Array[Wizard]:
@@ -66,7 +91,6 @@ static func foes(sim: MatchSim) -> Array[Wizard]:
 
 func _start(sim: MatchSim) -> void:
 	wave += 1
-	queue = compose(wave, sim.players, sim.foe_rng)
 	next_t = 20
 	age = 0
 	sim.emit("vague", {"numero": wave, "ennemis": queue.size(), "chef": wave % BOSS_EVERY == 0})

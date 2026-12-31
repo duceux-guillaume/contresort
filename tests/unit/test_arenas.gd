@@ -21,6 +21,29 @@ func test_generated_arenas() -> void:
 	check(different.size() > 55, "arènes variées (%d sur 60)" % different.size())
 
 
+func test_every_floor_has_two_easy_exits() -> void:
+	var special := 0
+	for s in 40:
+		var job := ArenaJob.new(1000 + s, s % 2 == 0)
+		while not job.done:
+			job.step()
+		check(job.exits_min >= 2, "graine %d : pas de cul-de-sac (%d sortie)" % [s, job.exits_min])
+		check(ArenaGen.tidy(job.arena), "graine %d : ni trou ni couloir trop bas" % s)
+		special += int(job.arena.special())
+		if s % 2:
+			check(not job.arena.special(), "tuiles spéciales seulement si demandées")
+	check(special > 8, "tuiles spéciales fréquentes (%d sur 20)" % special)
+
+
+func test_prepared_arena_is_the_same() -> void:
+	var direct := ArenaGen.generate(4242, true)
+	ArenaGen._jobs.clear()
+	for i in 2000:
+		ArenaGen.prepare(4242, true, 500)
+	var ready := ArenaGen.generate(4242, true)
+	equal([ready.cells, ready.kinds, ready.spawns], [direct.cells, direct.kinds, direct.spawns], "préparée d'avance ou non")
+
+
 func test_fallback_is_valid() -> void:
 	check(ArenaGen.validate(ArenaGen.fallback()), "arène de secours valide")
 

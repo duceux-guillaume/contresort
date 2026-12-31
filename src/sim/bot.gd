@@ -39,6 +39,8 @@ const MOODS := {
 	"opportuniste": {"chest": 1.7, "finish": 1.6, "press": 0.8},
 }
 
+const SHIMMER := 55.0
+
 var index := 0
 var p := {}
 var mood := ""
@@ -137,8 +139,10 @@ func _reset(me: Wizard) -> void:
 
 # --- Percevoir ---
 
+## Un rival invisible reste perceptible de tout près : l'air frémit.
 func _hostile(sim: MatchSim, o: Dictionary) -> bool:
-	return o.i != index and o.alive and o.visible and o.i < sim.wizards.size() and sim.wizards[o.i].team != sim.wizards[index].team
+	return o.i != index and o.alive and o.i < sim.wizards.size() and sim.wizards[o.i].team != sim.wizards[index].team \
+			and (o.visible or Arena.delta(o.pos, sim.wizards[index].center()).length() < SHIMMER)
 
 
 ## Où la cible doit être maintenant, vu où elle était.
@@ -196,7 +200,7 @@ func _think(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> void:
 	match goal:
 		"coffre": _cell = chest
 		"presse", "acheve", "saute": _cell = nav.node_below(o.pos)
-		"place": 
+		"place":
 			if changed or _cell < 0 or rng.randf() < 0.25:
 				_cell = _spot(sim, me, nav, _guess(sim, o), true)
 		"fuite":
@@ -349,6 +353,10 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	if me.nuisance_cd > 0 or me.cast_t > 0 or (sim.tick + index) % 4 != 0:
 		return 0
 	var lethal := me.lethal_ready()
+	var mod := me.spell_mod if lethal else ""
+	var reach := 110.0 if sim.arena_mod == "nyx" else 225.0
+	if mod == "triaina":
+		reach = minf(reach, sim.t.triaina_life * sim.t.lethal_speed * 0.95)
 	var best := INF
 	var aim := Vector2.ZERO
 	var eager := false
@@ -358,8 +366,8 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 			continue
 		var d := Arena.delta(me.chest(), _guess(sim, o))
 		var l := d.length()
-		var clear: bool = l < (110.0 if sim.arena_mod == "nyx" else 225.0) and l > 4.0 and (not p.level or absf(d.y) < 13.0) \
-				and sim.arena.ray_clear(me.chest(), d)
+		var clear: bool = l < reach and l > 4.0 and (not p.level or absf(d.y) < 13.0) \
+				and (sim.arena.ray_clear(me.chest(), d) or mod == "logchi" and _one_wall(sim.arena, me.chest(), d))
 		_sight[o.i] = _sight.get(o.i, 0) + 4 if clear else 0
 		if not clear or o.dash or (o.shield and rng.randf() < p.aim):
 			continue
@@ -371,6 +379,8 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 			best = l - (90.0 if open else 0.0)
 			aim = d
 			eager = open
+	if aim == Vector2.ZERO and mod == "echo" and not p.level and rng.randf() < p.fire:
+		aim = _bank_shot(sim, me, now)
 	if aim == Vector2.ZERO:
 		return 0
 	var want: float = maxf(p.fire, p.chain) if eager else p.fire
@@ -386,11 +396,53 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	return Intent.SPELL | Intent.from_dir(Vector2i(Vector2.from_angle(o * PI / 4.0).round()))
 
 
+## Logchi : un seul mur entre le lanceur et sa cible ?
+func _one_wall(a: Arena, from: Vector2, d: Vector2) -> bool:
+	var walls := 0
+	var inside := false
+	var n := ceili(d.length() / 4.0)
+	for i in range(1, n):
+		var solid := a.solid_at(from + d * (float(i) / n))
+		walls += int(solid and not inside)
+		inside = solid
+	return walls <= 1
+
+
+## Echo : une des 8 directions touche-t-elle un rival caché après rebond ?
+func _bank_shot(sim: MatchSim, me: Wizard, now: Dictionary) -> Vector2:
+	var foes: Array = now.w.filter(func(o: Dictionary) -> bool: return _hostile(sim, o) and not o.dash)
+	for o in 8:
+		var dir := Vector2.from_angle(o * PI / 4.0)
+		var at := me.chest()
+		var left: int = sim.t.echo_bounces
+		for k in 80:
+			var next := Arena.wrap(at + dir * 4.0)
+			if sim.arena.solid_at(next):
+				left -= 1
+				if left < 0:
+					break
+				var hx := sim.arena.solid_at(at + Vector2(dir.x * 5.0, 0))
+				var hy := sim.arena.solid_at(at + Vector2(0, dir.y * 5.0))
+				if hx or not hy:
+					dir.x = -dir.x
+				if hy or not hx:
+					dir.y = -dir.y
+				continue
+			at = next
+			if left < sim.t.echo_bounces and foes.any(func(f: Dictionary) -> bool: return Arena.delta(at, f.at).length() < 14.0):
+				return Vector2.from_angle(o * PI / 4.0)
+	return Vector2.ZERO
+
+
 # --- Se déplacer ---
 
 func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	if _pounce > 0:
 		return _pouncing(sim, me, now)
+	if me.ikaros_t > 0 and _cell >= 0:
+		var wing := _fly(sim, me, nav)
+		if wing >= 0:
+			return wing
 	if not _move.is_empty():
 		return _continue(me, nav)
 	var here := nav.node_of(me)
@@ -402,7 +454,7 @@ func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	if goal == "saute" and _start_pounce(sim, me, now):
 		return Intent.JUMP
 	if _cell < 0 or _cell == here:
-		return _fidget(sim, me, nav, now, here)
+		return _fidget(me, nav, now, here)
 	var next: int = nav.field(_cell).n[here]
 	if next < 0:
 		_cell = _stroll(nav, here)
@@ -424,6 +476,20 @@ func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	return Nav.control(l[2], l[3], me, 0)
 
 
+## Ikaros : tout droit vers le but s'il est en vue, un peu au-dessus. -1 : suivre la carte des sauts.
+func _fly(sim: MatchSim, me: Wizard, nav: Nav) -> int:
+	var d := Arena.delta(me.foot(), nav.foot_of(_cell))
+	if d.length() < 26.0 or not sim.arena.ray_clear(me.center(), d + Vector2(0, -4)):
+		return -1
+	_move = []
+	var out := 0
+	if absf(d.x) > 4.0:
+		out = Intent.RIGHT if d.x > 0.0 else Intent.LEFT
+	if d.y < 14.0:
+		out |= Intent.JUMP
+	return out
+
+
 func _continue(me: Wizard, nav: Nav) -> int:
 	_k += 1
 	_left = _left or not me.on_ground
@@ -436,7 +502,10 @@ func _continue(me: Wizard, nav: Nav) -> int:
 				_blame(nav, _move[0], _move[1])
 		_move = []
 		return 0
-	return Nav.control(_move[3], _move[4], me, _k)
+	var out := Nav.control(_move[3], _move[4], me, _k)
+	if me.ikaros_t > 0 and _left and Arena.delta(me.foot(), nav.foot_of(_move[2])).y > 12.0:
+		out &= ~Intent.JUMP   # avec des ailes, le même saut monterait sans fin
+	return out
 
 
 ## En l'air sans plan (après un choc, un dash) : viser la case du but, sinon le sol le plus proche.
@@ -461,7 +530,7 @@ func _runway(nav: Nav, here: int, side: int) -> int:
 
 
 ## Arrivé : il ne reste pas planté. Petits pas, et de temps en temps un saut.
-func _fidget(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary, here: int) -> int:
+func _fidget(me: Wizard, nav: Nav, now: Dictionary, here: int) -> int:
 	_drift -= 1
 	if _drift < -20:
 		_drift = rng.randi_range(8, 40)

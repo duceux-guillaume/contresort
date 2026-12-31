@@ -13,7 +13,7 @@ func _play(seed_value: int, count: int, log_dir := "") -> MatchSim:
 		bots.append(Bot.new(i, seed_value, Bot.LEVELS.keys()[(i + seed_value) % 3]))
 	var log_file: CombatLog = null
 	if log_dir != "":
-		log_file = CombatLog.new(sim, range(count).map(func(i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), log_dir)
+		log_file = CombatLog.new(sim, range(count).map(func(_i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), log_dir)
 	var masks := PackedInt32Array()
 	masks.resize(count)
 	while sim.phase != MatchSim.Phase.OVER and sim.tick < 200000:
@@ -63,7 +63,7 @@ func test_full_matches() -> void:
 	print("        événements : ", seen)
 	for id: String in Mods.ALL:
 		check(seen.has(id), "les robots ont rencontré " + id)
-	for kind in ["rebord", "plongeon", "dash"]:
+	for kind: String in ["rebord", "plongeon", "dash"]:
 		check(seen.has(kind), "les robots ont utilisé : " + kind)
 	check(draws < rounds * 0.35, "pas trop d'égalités (%d sur %d)" % [draws, rounds])
 
