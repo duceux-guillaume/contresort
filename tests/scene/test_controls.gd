@@ -302,6 +302,7 @@ func test_teams_are_chosen_after_the_rules() -> void:
 	await _tap(KEY_SPACE)
 	var game := main.screen as GameScreen
 	equal(game.sim.options.get("equipes"), [0, 1, 1], "équipes transmises")
+	equal(game.view.tints, [SkinLib.TEAM_TINTS[0], SkinLib.TEAM_TINTS[1], SkinLib.TEAM_TINTS[1]], "chacun porte la couleur de son équipe")
 	var path := game.log_file.path
 	main.queue_free()
 	await tree.process_frame
@@ -546,6 +547,25 @@ func test_colors_are_never_shared() -> void:
 	for i in SkinLib.COLORS.size() - 2:
 		await _tap(KEY_S)
 	equal(p[0].couleur, before, "le tour des couleurs libres ramène à la sienne")
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_skins_are_never_shared() -> void:
+	var main := await _boot()
+	await _tap(KEY_SPACE)
+	await _tap(KEY_SPACE)
+	await _tap(KEY_KP_0)
+	await _tap(KEY_J)   # un bot
+	var p: Array = main.lobby_players
+	for i in 30:
+		await _tap(KEY_D if i < 18 else KEY_A)
+		if i % 3 == 0:
+			await _tap(KEY_RIGHT)
+		var used := {}
+		for q: Dictionary in p:
+			used[q.skin] = true
+		equal(used.size(), 3, "trois joueurs, trois skins")
 	main.queue_free()
 	await tree.process_frame
 

@@ -37,8 +37,7 @@ func _find(device: String) -> int:
 
 func _add(device: String) -> void:
 	if players.size() < 4:
-		var ids := SkinLib.ids()
-		players.append({"device": device, "skin": ids[players.size() % ids.size()], "couleur": _free_color(-1, 1), "equipe": _small_team(), "ready": device == "robot", "niveau": "moyen" if device == "robot" else ""})
+		players.append({"device": device, "skin": _free_skin("", 1), "couleur": _free_color(-1, 1), "equipe": _small_team(), "ready": device == "robot", "niveau": "moyen" if device == "robot" else ""})
 
 
 ## Équipe la moins fournie.
@@ -55,6 +54,15 @@ func _free_color(from: int, step: int) -> int:
 	while players.any(func(p: Dictionary) -> bool: return p.couleur == c):
 		c = posmod(c + step, SkinLib.COLORS.size())
 	return c
+
+
+## Prochain skin que personne ne porte : en équipes, c'est lui qui distingue deux alliés.
+func _free_skin(from: String, step: int) -> String:
+	var ids := SkinLib.ids()
+	var k := posmod(ids.find(from) + step, ids.size())
+	while players.any(func(p: Dictionary) -> bool: return p.skin == ids[k]):
+		k = posmod(k + step, ids.size())
+	return ids[k]
 
 
 ## Places tenues par des bots.
@@ -118,8 +126,7 @@ func on_press(device: String, mask: int) -> void:
 		var b: Dictionary = players[rows()[line]]
 		b.niveau = levels[clampi(levels.find(b.niveau) + step, 0, levels.size() - 1)]
 	elif mask & (Intent.LEFT | Intent.RIGHT):
-		var ids := SkinLib.ids()
-		p.skin = ids[posmod(ids.find(p.skin) + step, ids.size())]
+		p.skin = _free_skin(p.skin, step)
 	if mask & Intent.JUMP:
 		Sound.play("valider")
 		if not p.ready:

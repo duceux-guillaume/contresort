@@ -31,7 +31,7 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
   relèvent ainsi, sans aide. Les adversaires sont de vrais mages, avec les mêmes règles que les
   joueurs : profils dans `src/sim/rivals.gd`, vagues dans `src/sim/survival.gd`, essais dans Test > Adversaires.
   Chacun annonce son tir en levant sa baguette. Peu d'entre eux attaquent en même temps.
-- **Versus** : dernier debout, mêlée (retours sans fin, au nombre d'éliminations) ou équipes (Soleil contre Lune, avec
+- **Versus** : dernier debout, mêlée (retours sans fin, au nombre d'éliminations) ou équipes (Soleil en jaune contre Lune en bleu, avec
   réanimation). Test > Combats de bots montre chaque mode, logs dans `logs/bots`.
 - **Règles** : écran entre le salon et le combat (`src/screens/rules_screen.gd`). Coffres, arènes, force de l'aide à la visée,
   liste des modificateurs, et entre alliés : tir allié, vol de sort (bousculer un allié prend son sort de coffre), réanimation.

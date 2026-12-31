@@ -1,5 +1,5 @@
 class_name TeamScreen extends Screen
-## Choix des équipes : chacun glisse son mage vers le Soleil ou la Lune. Haut et bas prennent en main un bot.
+## Choix des équipes : chacun glisse son mage vers le Soleil ou la Lune, et en prend la couleur. Haut et bas prennent en main un bot.
 
 var _held := {}                ## appareil -> ligne qu'il déplace
 var _slide: Array[float] = []  ## position affichée, -1 à gauche, 1 à droite
@@ -70,7 +70,7 @@ func _draw() -> void:
 	UI.text(self, Vector2(192, 24), "ÉQUIPES", 16, UI.GOLD, 0)
 	for side in 2:
 		var x := 40.0 + side * 164.0
-		var c := SkinLib.TEAM_COLORS[side]
+		var c := SkinLib.team_color(side)
 		draw_rect(Rect2(x, 36, 140, 152), Color(UI.PANEL, 0.75))
 		draw_rect(Rect2(x, 36, 140, 152), c, false, 1.0)
 		UI.text(self, Vector2(x + 70, 50), SkinLib.TEAM_NAMES[side], 11, c, 0)
@@ -81,8 +81,8 @@ func _draw() -> void:
 	for i in main.lobby_players.size():
 		var p: Dictionary = main.lobby_players[i]
 		var foot := Vector2(192 + _slide[i] * 82.0, 84 + i * 31)
-		var c := SkinLib.COLORS[p.couleur]
-		var a := SkinLib.anim(p.skin, "repos" if absf(_slide[i]) == 1.0 else "course", p.couleur, p.equipe)
+		var c := SkinLib.team_color(p.equipe)
+		var a := SkinLib.anim(p.skin, "repos" if absf(_slide[i]) == 1.0 else "course", SkinLib.TEAM_TINTS[p.equipe])
 		UI.sprite(self, a, SkinLib.frame_at(a, _clock), foot, 1 if p.equipe == 1 else -1)
 		UI.text(self, foot + Vector2(18, -8), "J%d" % (i + 1) if p.device != "robot" else "bot", 8, c)
 		if hands.has(i):

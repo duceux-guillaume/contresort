@@ -96,7 +96,7 @@ func _scores(sim: MatchSim) -> void:
 	var sides := 2 if sim.team_play() else sim.players
 	for i in sides:
 		var x := _slot(i, sides)
-		var c := SkinLib.TEAM_COLORS[i] if sim.team_play() else view.color(i)
+		var c := SkinLib.team_color(i) if sim.team_play() else view.color(i)
 		var w := sim.points_to_win * 6
 		for k in sim.points_to_win:
 			var r := Rect2(x - w * 0.5 + k * 6, 4, 4, 4)

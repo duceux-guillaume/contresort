@@ -48,19 +48,20 @@ func _init() -> void:
 
 
 ## players : {"skin", "couleur"} par joueur. Un vieux log n'a pas de couleur : chacun prend celle de son numéro.
+## En équipes, chacun porte la couleur de la sienne : on se reconnaît à son skin.
 func setup(psim: MatchSim, players: Array) -> void:
 	sim = psim
 	for i in players.size():
 		skins.append(players[i].skin)
-		tints.append(int(players[i].get("couleur", i)))
+		tints.append(SkinLib.TEAM_TINTS[sim.wizards[i].team] if sim.team_play() else int(players[i].get("couleur", i)))
 	for i in skins.size():
 		for m: String in SkinLib.ANIMS:
-			_to_build.append([skins[i], m, tints[i], band(i)])
+			_to_build.append([skins[i], m, tints[i]])
 	if sim.survival:
 		for kind: String in Rivals.ALL:
 			for n in SkinLib.VARIANTS:
 				for m: String in SkinLib.ANIMS:
-					_to_build.append([SkinLib.rival(kind, n), m, 0, -1])
+					_to_build.append([SkinLib.rival(kind, n), m, 0])
 	_to_build.reverse()
 	_new_round()
 
@@ -69,14 +70,9 @@ func color(i: int) -> Color:
 	return SkinLib.COLORS[tints[i]] if i < tints.size() else SkinLib.RIVAL_COLOR
 
 
-## Équipe à montrer, ou -1 quand chacun joue pour soi.
-func band(i: int) -> int:
-	return sim.wizards[i].team if sim.team_play() else -1
-
-
 ## Le gagnant : un joueur, ou une équipe.
 func winner_color() -> Color:
-	return SkinLib.TEAM_COLORS[sim.winner] if sim.team_play() else color(sim.winner)
+	return SkinLib.team_color(sim.winner) if sim.team_play() else color(sim.winner)
 
 
 func winner_name() -> String:
@@ -86,15 +82,15 @@ func winner_name() -> String:
 ## Image d'un mage, joueur ou adversaire.
 func anim_of(i: int, move: String) -> Dictionary:
 	if i < skins.size():
-		return SkinLib.anim(skins[i], move, tints[i], band(i))
+		return SkinLib.anim(skins[i], move, tints[i])
 	return SkinLib.anim(SkinLib.rival(sim.wizards[i].kind, sim.wizards[i].look), move, 0)
 
 
 func _build_ahead() -> void:
 	while not _to_build.is_empty():
 		var a: Array = _to_build.pop_back()
-		if not SkinLib.has_anim(a[0], a[1], a[2], a[3]):
-			SkinLib.anim(a[0], a[1], a[2], a[3])
+		if not SkinLib.has_anim(a[0], a[1], a[2]):
+			SkinLib.anim(a[0], a[1], a[2])
 			return
 
 
