@@ -11,7 +11,7 @@ const ALL := {
 	"skia": {"type": "joueur", "nom": "Skia", "texte": "invisible, révélé par un tir ou un dash", "couleur": "9b8cff"},
 	"hermes": {"type": "joueur", "nom": "Hermes", "texte": "vitesse et ailes : sauter encore, en l'air", "couleur": "5cf2ff"},
 	"aigis": {"type": "joueur", "nom": "Aigis", "texte": "absorbe un sort à la place de ta protection", "couleur": "fff2b0"},
-	"seismos": {"type": "joueur", "nom": "Seismos", "texte": "dash contre un mur ou le sol : onde de choc", "couleur": "b6d94c"},
+	"seismos": {"type": "joueur", "nom": "Seismos", "texte": "dash contre une paroi : l'onde ôte les bonus", "couleur": "b6d94c"},
 	"phygi": {"type": "joueur", "nom": "Phygi", "texte": "un dash automatique te sauve d'un coup mortel", "couleur": "ff8cff"},
 	"nyx": {"type": "arene", "nom": "Nyx", "texte": "obscurité", "couleur": "8a7dff"},
 	"selene": {"type": "arene", "nom": "Selene", "texte": "faible gravité", "couleur": "e6e2f5"},

@@ -470,11 +470,11 @@ func _bank_shot(sim: MatchSim, me: Wizard, now: Dictionary) -> Vector2:
 	return Vector2.ZERO
 
 
-## Seismos : un dash vers un mur ou le sol, si l'onde doit atteindre un rival.
+## Seismos : un dash vers un mur, le sol ou le plafond, si l'onde doit atteindre un rival.
 func _slam(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	if me.dash_cd > 0 or not me.can_dash or (sim.tick + index) % 4 != 2 or rng.randf() > p.harass:
 		return 0
-	var ways := {Intent.LEFT: [Vector2.LEFT, 40], Intent.RIGHT: [Vector2.RIGHT, 40]}
+	var ways := {Intent.LEFT: [Vector2.LEFT, 40], Intent.RIGHT: [Vector2.RIGHT, 40], Intent.UP: [Vector2.UP, 40]}
 	if not me.on_ground:
 		ways[Intent.DOWN] = [Vector2.DOWN, 80]
 	for way: int in ways:

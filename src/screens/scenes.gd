@@ -181,6 +181,9 @@ static func _effects() -> Array[Dictionary]:
 		{"nom": "Seismos : plongeon", "places": [Vector2i(15, 6), Vector2i(18, 11)], "touches": [[0, 10, 40, D], [0, 10, 12, DASH]], "regle": func(s: MatchSim) -> void:
 			s.wizards[0].lethal_cd = 400
 			s.wizards[0].give(s, "seismos"), "voir": ["seisme", "souffle", "recharge"]},
+		{"nom": "Seismos : au plafond, contre un rival chargé de bonus", "places": [Vector2i(15, 11), Vector2i(17, 11)], "murs": [Rect2i(13, 7, 7, 1)], "touches": [[0, 40, 42, DASH | U], [0, 30, 38, JUMP]], "regle": func(s: MatchSim) -> void:
+			s.wizards[0].give(s, "seismos")
+			s.wizards[1].give(s, "hermes"), "voir": ["seisme", "bonus_perdu", "souffle"]},
 		{"nom": "Protection sous Aigis", "places": duel, "touches": [[1, 50, 52, SPELL], [0, 56, 58, GUARD]], "regle": func(s: MatchSim) -> void: s.wizards[0].give(s, "aigis"), "voir": ["protection_vaine", "aigis_brise"]},
 		{"nom": "Trois modificateurs, puis un de plus", "touches": [[0, 40, 75, R]], "regle": func(s: MatchSim) -> void:
 			for id: String in ["hermes", "ekrixi", "aigis"]:

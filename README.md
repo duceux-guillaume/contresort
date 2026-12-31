@@ -27,7 +27,7 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
   et la sonne ; un mur ou une chute l'assomme plus longtemps que le gel. Il chasse aussi les bonus de sorcier, qui
   durent sinon jusqu'à la mort. S'il touche, le sort mortel est rechargé aussitôt.
 - **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Rester à côté
-  d'un allié tombé le relève en 3 s : son corps lévite, puis reprend vie sur place. À la fin de la vague, tous les morts se
+  d'un allié tombé le relève en 1,5 s : son corps lévite, puis reprend vie sur place. À la fin de la vague, tous les morts se
   relèvent ainsi, sans aide. Les adversaires sont de vrais mages, avec les mêmes règles que les
   joueurs : profils dans `src/sim/rivals.gd`, vagues dans `src/sim/survival.gd`, essais dans Test > Adversaires.
   Chacun annonce son tir en levant sa baguette. Peu d'entre eux attaquent en même temps.
@@ -42,7 +42,7 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Modificateurs** : trois au plus par joueur, le plus ancien laisse sa place au nouveau. Un seul de sort à la fois, pour trois
   Keravnos (tirets sous les pieds). Hermes : vitesse, et un coup d'ailes à chaque appui sur saut en l'air. Seismos : un dash contre un
-  mur ou le sol sonne les voisins et recharge le sort mortel. Aigis remplace la protection : seul un dash évite de le perdre.
+  mur, le sol ou le plafond sonne les voisins, chasse leurs bonus comme un sort faible, et recharge le sort mortel. Aigis remplace la protection : seul un dash évite de le perdre.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
   `icones/`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage. Ses trois tableaux montrent
   un bonus contre un autre, les synergies de chaque paire, et le classement des trios.

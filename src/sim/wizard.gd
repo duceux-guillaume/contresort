@@ -375,16 +375,24 @@ func _start_dash(sim: MatchSim, d: Vector2i) -> void:
 	sim.emit("dash", {"joueur": index, "dir": dash_dir, "glissade": sliding})
 
 
-## Seismos : ce dash vient-il de heurter un mur ou le sol ?
+## Seismos : ce dash vient-il de heurter un mur, le sol ou le plafond ?
 func _crashed(sim: MatchSim) -> bool:
 	if not has("seismos"):
 		return false
-	return dash_dir.y > 0.3 and on_ground or absf(dash_dir.x) > 0.3 and sim.arena.rect_hits(x + int(signf(dash_dir.x)), y, WIDTH, height)
+	return dash_dir.y > 0.3 and on_ground or _bumps_ceiling(sim) or absf(dash_dir.x) > 0.3 and sim.arena.rect_hits(x + int(signf(dash_dir.x)), y, WIDTH, height)
+
+
+func _bumps_ceiling(sim: MatchSim) -> bool:
+	return dash_dir.y < -0.3 and sim.arena.rect_hits(x, y - 1, WIDTH, height)
 
 
 ## L'onde part du point d'impact, et le mage rebondit un peu.
 func _quake(sim: MatchSim) -> void:
-	var at := foot() if on_ground and dash_dir.y > 0.3 else center() + Vector2(signf(dash_dir.x) * WIDTH * 0.5, 0)
+	var at := center() + Vector2(signf(dash_dir.x) * WIDTH * 0.5, 0)
+	if on_ground and dash_dir.y > 0.3:
+		at = foot()
+	elif _bumps_ceiling(sim):
+		at = center() - Vector2(0, height * 0.5)
 	dash_t = 0
 	dive = false
 	sliding = false
@@ -687,18 +695,21 @@ func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 		sim.emit("pagos", {"joueur": index, "par": by, "pos": center()})
 
 
+## Protection levée, ou qui vient de servir.
+func covered() -> bool:
+	return shield_age >= 0 or guard_t > 0
+
+
 ## Onde de choc : projette et sonne comme Othisi, mais loin de l'impact, et sans toucher aux bonus.
-## Faux si une protection l'a amortie.
-func blast(sim: MatchSim, by: int, away: Vector2, push: float) -> bool:
+func blast(sim: MatchSim, by: int, away: Vector2, push: float) -> void:
 	if frozen_t > 0:
 		shatter(sim, by)
-		return true
-	var covered := shield_age >= 0 or guard_t > 0
+		return
 	_let_go()
 	vx = away.x * push
 	vy = minf(away.y * push, -sim.t.push_lift)
 	on_ground = false
-	if covered:   # protégé : repoussé, mais pas sonné
+	if covered():   # protégé : repoussé, mais pas sonné
 		move_lock = 8
 	elif by != index or sim.t.ekrixi_self_stun:
 		_daze(sim)
@@ -706,7 +717,18 @@ func blast(sim: MatchSim, by: int, away: Vector2, push: float) -> bool:
 		can_dash = true
 		move_lock = 14
 	sim.emit("souffle", {"joueur": index, "par": by, "pos": center()})
-	return not covered
+
+
+## Seismos : le même souffle, qui emporte aussi les bonus comme un sort faible. Aigis encaisse à leur place.
+func tremor(sim: MatchSim, by: int, away: Vector2, push: float) -> void:
+	if not covered():
+		sim.reward(by, index)
+		if has("aigis"):
+			_let_go()
+			_break_aigis(sim, by, "seisme", away)
+			return
+		_lose_bonuses(sim, by)
+	blast(sim, by, away, push)
 
 
 ## Figé, le moindre contact ou sort brise le mage comme une statue de glace.
@@ -714,7 +736,7 @@ func shatter(sim: MatchSim, by: int) -> void:
 	strike(sim, by, "statue", Vector2.ZERO)
 
 
-## Un sort faible reçu chasse les bonus durables. C'est la seule façon de les perdre en vie.
+## Un sort faible ou l'onde de Seismos chasse les bonus durables. C'est la seule façon de les perdre en vie.
 func _lose_bonuses(sim: MatchSim, by: int) -> void:
 	var lost := mods.filter(func(id: String) -> bool: return not Mods.is_spell(id) and id != "aigis")
 	for id: String in lost:

@@ -151,20 +151,19 @@ static func explode(sim: MatchSim, pos: Vector2, by: int) -> void:
 	for w in _in_wave(sim, pos, by, sim.t.ekrixi_wave):
 		var d := Arena.delta(pos, w.center())
 		var away := d.normalized() if d.length() > 1.0 else Vector2.UP
-		var covered := w.shield_age >= 0 or w.guard_t > 0
-		if w.index != by and not covered and d.length() <= sim.t.ekrixi_radius + 5.0 and sim.arena.ray_clear(pos, d):
+		if w.index != by and not w.covered() and d.length() <= sim.t.ekrixi_radius + 5.0 and sim.arena.ray_clear(pos, d):
 			w.strike(sim, by, "ekrixi", away)
 		else:
 			w.blast(sim, by, away, sim.t.ekrixi_push)
 
 
-## Seismos : l'onde sonne sans tuer, et traverse les murs. Si elle touche un rival, le sort mortel est rechargé.
+## Seismos : l'onde sonne sans tuer, emporte les bonus et traverse les murs. Si elle touche un rival, le sort mortel est rechargé.
 static func quake(sim: MatchSim, pos: Vector2, by: int) -> void:
 	sim.emit("seisme", {"joueur": by, "pos": pos})
 	for w in _in_wave(sim, pos, by, sim.t.seismos_wave):
 		var d := Arena.delta(pos, w.center())
-		if w.index != by and w.blast(sim, by, d.normalized() if d.length() > 1.0 else Vector2.UP, sim.t.seismos_push):
-			sim.reward(by, w.index)
+		if w.index != by:
+			w.tremor(sim, by, d.normalized() if d.length() > 1.0 else Vector2.UP, sim.t.seismos_push)
 
 
 ## Mages qu'une onde de choc peut atteindre, son auteur compris.

@@ -141,7 +141,7 @@ var fragile_ticks := 40        ## temps avant qu'une dalle fissurée cède
 var fragile_back := 420        ## puis avant qu'elle se reforme
 
 # --- Réanimation (survie, équipes) ---
-var revive_ticks := 180        ## 3 s : debout à côté d'un allié tombé, ou seul en fin de vague
+var revive_ticks := 90         ## 1,5 s : debout à côté d'un allié tombé, ou seul en fin de vague
 var revive_lift := 16.0        ## hauteur de lévitation du corps
 var revive_reach := 18.0
 var revive_grace := 75

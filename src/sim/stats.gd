@@ -101,7 +101,7 @@ func _read_event(sim: MatchSim, e: Dictionary) -> void:
 
 ## Un sort qui a trouvé un adversaire.
 func _hit(sim: MatchSim, who: int, by: int, cause: String) -> void:
-	if by != who and cause != "ecrasement" and not sim.allies(by, who):
+	if by != who and cause not in ["ecrasement", "seisme"] and not sim.allies(by, who):
 		_add(by, "au_but")
 
 

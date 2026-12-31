@@ -338,6 +338,36 @@ func test_seismos_on_walls_and_ground() -> void:
 	check(hit[0].wizards[1].stun_t == 0 and hit[0].wizards[0].lethal_cd > 0, "un allié n'est ni sonné ni compté")
 
 
+func test_seismos_on_the_ceiling() -> void:
+	var a := box()
+	for x in range(3, 12):
+		a.set_cell(x, 12, true)
+	var hit := _quake(Intent.UP, Vector2i(5, 16), Vector2i(7, 16), a)
+	equal(hit[1].filter(func(e: Dictionary) -> bool: return e.e == "seisme").size(), 1, "une onde au plafond")
+	check(first(hit[1], "seisme").pos.y < hit[0].wizards[1].y, "elle part d'en haut")
+	check(first(hit[1], "souffle").get("joueur") == 1, "le voisin est soufflé")
+
+
+func test_seismos_takes_bonuses_like_a_weak_spell() -> void:
+	var a := box()
+	for y in range(10, 17):
+		a.set_cell(12, y, true)
+	var hit := _quake(Intent.RIGHT, Vector2i(9, 16), Vector2i(14, 16), a, func(sim: MatchSim) -> void:
+		for id: String in ["skia", "hermes", "echo"]:
+			sim.wizards[1].give(sim, id))
+	equal(hit[0].wizards[1].mods, ["echo"] as Array[String], "bonus de sorcier perdus, sort de coffre gardé")
+	hit = _quake(Intent.RIGHT, Vector2i(9, 16), Vector2i(14, 16), a, func(sim: MatchSim) -> void:
+		for id: String in ["hermes", "aigis"]:
+			sim.wizards[1].give(sim, id))
+	var foe: Wizard = hit[0].wizards[1]
+	equal(foe.mods, ["hermes"] as Array[String], "Aigis encaisse à la place des autres")
+	check(foe.stun_t == 0 and hit[0].wizards[0].lethal_cd == 0, "il n'est pas sonné, mais le lanceur recharge")
+	hit = _quake(Intent.RIGHT, Vector2i(9, 16), Vector2i(14, 16), a, func(sim: MatchSim) -> void:
+		sim.wizards[1].give(sim, "hermes")
+		sim.wizards[1].shield_age = 0)
+	check(hit[0].wizards[1].has("hermes") and hit[0].wizards[0].lethal_cd > 0, "une protection levée préserve tout")
+
+
 func test_arena_change_keeps_mods_and_charges() -> void:
 	var sim := MatchSim.new(3, 1, 1, null, {"mode": "survie"})
 	for id: String in ["skia", "echo", "hermes"]:

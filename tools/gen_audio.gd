@@ -206,7 +206,7 @@ func _survival_effects() -> void:
 		ok.append({"dur": 0.6, "f0": f, "wave": "violon", "vol": 0.3, "at": ok.size() * 0.09})
 	_sfx("vague_finie", ok, 0.55)
 	_sfx("releve", [{"dur": 0.6, "f0": 440, "f1": 880, "fm": 0.8, "ratio": 2.0, "vol": 0.4, "att": 0.1}, {"dur": 0.6, "f0": 660, "f1": 1320, "fm": 0.8, "ratio": 2.0, "vol": 0.3, "att": 0.15}], 0.45)
-	_sfx("levitation", [{"dur": 2.8, "f0": 110, "f1": 220, "fm": 1.2, "ratio": 2.0, "vol": 0.35, "att": 0.8}, {"dur": 2.8, "f0": 330, "f1": 660, "fm": 0.6, "ratio": 3.0, "vol": 0.2, "att": 1.2}, {"dur": 2.8, "f0": 220, "f1": 440, "wave": "violon", "vol": 0.18, "att": 1.0}], 0.4)
+	_sfx("levitation", [{"dur": 1.4, "f0": 110, "f1": 220, "fm": 1.2, "ratio": 2.0, "vol": 0.35, "att": 0.4}, {"dur": 1.4, "f0": 330, "f1": 660, "fm": 0.6, "ratio": 3.0, "vol": 0.2, "att": 0.6}, {"dur": 1.4, "f0": 220, "f1": 440, "wave": "violon", "vol": 0.18, "att": 0.5}], 0.4)
 	_sfx("defaite", [{"dur": 0.7, "f0": 293.7, "wave": "violon", "vol": 0.4}, {"dur": 0.7, "f0": 277.2, "wave": "violon", "vol": 0.4, "at": 0.35}, {"dur": 1.8, "f0": 220, "wave": "violon", "vol": 0.4, "at": 0.7}, {"dur": 1.8, "f0": 146.8, "fm": 3.0, "ratio": 1.4, "vol": 0.6, "at": 0.7}], 0.75)
 
 
