@@ -189,7 +189,6 @@ func _react(e: Dictionary) -> void:
 	match e.e:
 		"bris":
 			fx.shatter(e.pos)
-			fx.word(e.pos, "Brisé !", Color("bdf3ff"), 9)
 		"ennemi":
 			_moves.erase(e.joueur)
 			_squash.erase(e.joueur)
@@ -201,10 +200,7 @@ func _react(e: Dictionary) -> void:
 		"touche":
 			fx.burst(e.pos, 40, UI.GOLD, 3.2, 0.6)
 			fx.ring(e.pos, 34, Color.WHITE)
-			fx.word(e.pos, "Encore %d !" % e.vies, UI.GOLD, 9)
 			fx.jolt(5.0)
-		"vague_finie":
-			_hud.announce("Vague repoussée", UI.GOLD)
 		"vague":
 			if e.chef:
 				fx.jolt(5.0)
@@ -229,7 +225,6 @@ func _react(e: Dictionary) -> void:
 			fx.jolt(5.0 if e.parfait else 2.0)
 			if e.parfait:
 				fx.ring(e.pos, 20, Color.WHITE)
-				fx.word(e.pos, "ANTEPITHESI !", c, 9)
 		"explosion":
 			fx.burst(e.pos, 60, Color("ff9a4a"), 4.0, 0.6)
 			fx.burst(e.pos, 20, Color.WHITE, 2.5, 0.35)
@@ -240,7 +235,6 @@ func _react(e: Dictionary) -> void:
 		"aigis_brise":
 			fx.burst(e.pos, 40, Mods.color("aigis"), 3.0, 0.6)
 			fx.ring(e.pos, 24, Mods.color("aigis"))
-			fx.word(e.pos, "Aigis brisé", Mods.color("aigis"), 8)
 			fx.jolt(4.0)
 		"evasion":
 			fx.burst(e.pos, 30, Mods.color("phygi"), 2.6, 0.5, -e.dir)
@@ -304,7 +298,6 @@ func _react(e: Dictionary) -> void:
 			fx.burst(e.pos, 20, c, 2.2, 0.6)
 			fx.ring(e.pos, 34, Color.WHITE)
 			fx.ring(e.pos, 22, c)
-			fx.word(e.pos, "NEMESIS !" if e.echange < 2 else "NEMESIS x%d !" % e.echange, c, 9 + mini(e.echange, 5))
 			fx.jolt(4.0)
 			fx.blink(0.18)
 		"blocage":
@@ -327,10 +320,8 @@ func _react(e: Dictionary) -> void:
 			fx.blink(0.25 if mine else 0.08)
 		"pagos":
 			fx.burst(e.pos, 14, Color("bdf3ff"), 1.4, 0.5)
-			fx.word(e.pos, "Pagos", Color("bdf3ff"), 7)
 		"othisi":
 			fx.burst(e.pos, 10, Color("f3e6ff"), 1.8, 0.35)
-			fx.word(e.pos, "Othisi", Color("f3e6ff"), 7)
 		"degel":
 			fx.burst(sim.wizards[e.joueur].center(), 12, Color("bdf3ff"), 1.8, 0.4)
 		"recharge":
@@ -366,7 +357,7 @@ func advance(delta: float) -> void:
 	_update_night()
 	_arena.advance(delta)
 	_decor.advance(delta, sim, fx.shake)
-	_hud.advance(delta)
+	_hud.advance()
 	_actors.queue_redraw()
 	_lights.queue_redraw()
 

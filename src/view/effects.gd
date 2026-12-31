@@ -1,17 +1,16 @@
 class_name Effects extends RefCounted
-## Effets passagers : particules, ondes, mots, icônes qui s'envolent, secousse et éclair.
+## Effets passagers : particules, ondes, icônes qui s'envolent, secousse et éclair.
 
 var shake := 0.0
 var flash := 0.0
 var _bits: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
-var _words: Array[Dictionary] = []
 var _pops: Array[Dictionary] = []
 var _fades: Array[Dictionary] = []
 
 
 func clear() -> void:
-	for list: Array in [_bits, _rings, _words, _pops, _fades]:
+	for list: Array in [_bits, _rings, _pops, _fades]:
 		list.clear()
 
 
@@ -33,10 +32,6 @@ func burst(pos: Vector2, n: int, c: Color, speed: float, life: float, dir := Vec
 
 func ring(pos: Vector2, r: float, c: Color) -> void:
 	_rings.append({"p": pos, "r": r, "c": c, "l": 1.0})
-
-
-func word(pos: Vector2, s: String, c: Color, size: int) -> void:
-	_words.append({"p": Vector2(clampf(pos.x, 30, Arena.W - 30), maxf(pos.y - 14, 24)), "s": s, "c": c, "z": size, "l": 1.0})
 
 
 ## Grande icône d'un bonus, qui jaillit puis monte.
@@ -74,9 +69,6 @@ func advance(delta: float) -> void:
 		b.v *= pow(0.02, delta)
 	for r in _rings:
 		r.l -= delta * 3.5
-	for w in _words:
-		w.l -= delta * 1.3
-		w.p.y -= delta * 14.0
 	for p in _pops:
 		p.l -= delta * 0.8
 	for f in _fades:
@@ -85,7 +77,6 @@ func advance(delta: float) -> void:
 	var alive := func(e: Dictionary) -> bool: return e.l > 0.0
 	_bits = _bits.filter(alive)
 	_rings = _rings.filter(alive)
-	_words = _words.filter(alive)
 	_pops = _pops.filter(alive)
 	_fades = _fades.filter(alive)
 
@@ -119,9 +110,7 @@ func draw_lights(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(-10, -10, Arena.W + 20, Arena.H + 20), Color(1, 1, 1, flash))
 
 
-func draw_words(ci: CanvasItem) -> void:
-	for w in _words:
-		UI.text(ci, w.p, w.s, w.z, Color(w.c, minf(1.0, w.l * 2.0)), 0)
+func draw_icons(ci: CanvasItem) -> void:
 	for p in _pops:
 		if p.has("lost"):
 			Icons.small(ci, p.p + Vector2(0, 40.0 * pow(0.8 - p.l, 2.0) * 2.0), p.id, 1.0, p.l if int(p.l * 24.0) % 2 else p.l * 0.4)

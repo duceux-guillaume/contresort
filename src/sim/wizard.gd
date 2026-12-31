@@ -593,7 +593,6 @@ func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 
 ## Figé, le moindre contact ou sort brise le mage comme une statue de glace.
 func shatter(sim: MatchSim, by: int) -> void:
-	sim.emit("bris", {"joueur": index, "par": by, "pos": center()})
 	strike(sim, by, "statue", Vector2.ZERO)
 
 
@@ -639,6 +638,8 @@ func _escape(sim: MatchSim, by: int, dir: Vector2) -> void:
 
 ## Coup mortel. Phygi l'esquive si le mage est libre de ses mouvements ; Aigis arrête tout sauf un écrasement.
 func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
+	if frozen_t > 0:   # la glace éclate, quel que soit le coup
+		sim.emit("bris", {"joueur": index, "par": by, "pos": center()})
 	if phygi and frozen_t == 0 and stun_t == 0:
 		_escape(sim, by, dir)
 	elif aigis and cause != "ecrasement":

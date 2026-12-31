@@ -172,3 +172,11 @@ func test_spell_wraps_and_can_hit_caster() -> void:
 	sim.wizards[1].alive = false
 	var ev := run(sim, 120, {0: Intent.SPELL | Intent.RIGHT})
 	equal(first(ev, "mort").get("joueur"), 0, "le sort fait le tour et tue son lanceur")
+
+
+func test_lethal_spell_shatters_a_statue_once() -> void:
+	var sim := MatchSim.sandbox(box(), [Vector2i(5, 16), Vector2i(9, 16)])
+	sim.wizards[1].frozen_t = 30
+	var ev := run(sim, 20, {0: Intent.SPELL})
+	equal(ev.filter(func(e: Dictionary) -> bool: return e.e == "bris").size(), 1, "la glace éclate une fois")
+	equal(first(ev, "mort").get("cause"), "keravnos", "tué par le sort")

@@ -160,6 +160,7 @@ static func _effects() -> Array[Dictionary]:
 		{"nom": "Assommé contre un mur", "places": duel, "murs": wall, "touches": shot, "regle": weak, "voir": ["othisi", "assomme"]},
 		{"nom": "Pagos : statue de glace", "places": duel, "touches": [[0, 46, 48, SPELL], [1, 30, 50, JUMP]], "regle": weak, "voir": ["pagos", "degel"]},
 		{"nom": "Statue brisée", "places": [Vector2i(14, 11), Vector2i(17, 11)], "touches": [[0, 46, 48, SPELL | R | U], [0, 51, 84, R], [0, 51, 72, JUMP], [1, 30, 50, JUMP]], "regle": weak, "voir": ["pagos", "bris"]},
+		{"nom": "Statue brisée par Keravnos", "places": duel, "touches": [[0, 46, 48, SPELL], [0, 78, 80, SPELL | R | U], [1, 30, 50, JUMP]], "regle": weak, "voir": ["pagos", "bris", "mort"]},
 		{"nom": "Aspida dans le vide", "touches": [[0, 40, 42, GUARD]], "voir": ["protection", "protection_ratee"]},
 		{"nom": "Aspida : blocage", "places": duel, "touches": [[1, 50, 52, SPELL], [0, 53, 55, GUARD]], "voir": ["blocage"]},
 		{"nom": "Nemesis : renvoi parfait", "places": duel, "touches": [[1, 50, 52, SPELL], [0, 60, 62, GUARD]], "voir": ["renvoi"]},

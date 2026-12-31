@@ -1,10 +1,9 @@
 class_name Hud extends Node2D
-## Scores, vagues, annonces et mots. Lit la simulation à travers la vue.
+## Scores, vagues et annonces. Lit la simulation à travers la vue.
 
 const CENTER := Arena.W * 0.5
 
 var view: GameView
-var banner := ["", Color.WHITE, 0.0]   # texte, couleur, vie
 
 
 const ROMAN := [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
@@ -55,12 +54,7 @@ func _init(p_view: GameView) -> void:
 	view = p_view
 
 
-func announce(s: String, c: Color) -> void:
-	banner = [s, c, 1.0]
-
-
-func advance(delta: float) -> void:
-	banner[2] = maxf(0.0, banner[2] - delta * 0.55)
+func advance() -> void:
 	queue_redraw()
 
 
@@ -78,8 +72,7 @@ func _draw() -> void:
 		MatchSim.Phase.ROUND_END: _round_end(sim)
 	if sim.time_rate() < 1.0:
 		draw_rect(Rect2(0, 0, Arena.W, Arena.H), Color(1.0, 0.75, 0.35, 0.10))
-		UI.text(self, Vector2(CENTER, 52), "CHRONOS", 14, Mods.color("chronos"), 0)
-	view.fx.draw_words(self)
+	view.fx.draw_icons(self)
 
 
 ## Le milieu reste toujours libre, pour la vague et le médaillon d'arène.
@@ -150,8 +143,6 @@ func _survival(sim: MatchSim) -> void:
 				draw_rect(r, SkinLib.RIVAL_COLOR if k < w.lives else Color(1, 1, 1, 0.15))
 	if sim.phase == MatchSim.Phase.PLAY and sim.survival.announced(sim):
 		_card(sim)
-	elif banner[2] > 0.0:
-		UI.text(self, Vector2(CENTER, 92), banner[0], 11, Color(banner[1], minf(1.0, banner[2] * 3.0)), 0)
 
 
 ## Annonce de la prochaine vague : qui arrive, combien, et le temps qui reste pour souffler.
@@ -200,8 +191,6 @@ func _intro(sim: MatchSim) -> void:
 func _play(sim: MatchSim) -> void:
 	if sim.training or sim.survival:
 		return
-	if sim.phase_t < 30:
-		UI.text(self, Vector2(CENTER, 104), "DUEL !", 28, UI.GOLD, 0)
 	if sim.melee():
 		return
 	var left := (sim.t.round_limit - sim.phase_t) / 60 + 1
