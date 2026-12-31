@@ -16,7 +16,7 @@ const ALL := {
 			"press": 0.8, "range": 0.0, "flee": 0.0, "stomp": 1.6, "finish": 1.0, "patrol": 0.0, "distance": 10.0}},
 	"tireur": {"nom": "Tireur", "texte": "garde ses distances et cherche l'angle", "cout": 2, "des": 3,
 		"windup": 30,
-		"bot": {"delay": 22, "think": 26, "noise": 0.2, "lead": 0.6, "aim": 0.85, "line": 10, "fire": 0.35, "harass": 0.0, "chain": 0.0,
+		"bot": {"delay": 22, "think": 26, "noise": 0.2, "lead": 0.6, "aim": 0.85, "line": 10, "fire": 0.35, "harass": 0.25, "chain": 0.0,
 			"parry": 0.0, "dodge": 0.15, "duck": 0.1, "hop": 0.15, "hurry": 0.1, "nerve": 0.0,
 			"press": 0.1, "range": 1.4, "flee": 0.7, "stomp": 0.0, "finish": 0.0, "patrol": 0.1, "distance": 135.0}},
 	"gardien": {"nom": "Gardien", "texte": "bloque de face : un premier sort ouvre sa garde", "cout": 3, "des": 4,

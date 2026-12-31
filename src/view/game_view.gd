@@ -54,12 +54,12 @@ func setup(psim: MatchSim, players: Array) -> void:
 		tints.append(int(players[i].get("couleur", i)))
 	for i in skins.size():
 		for m: String in SkinLib.ANIMS:
-			_to_build.append([skins[i], m, tints[i]])
+			_to_build.append([skins[i], m, tints[i], band(i)])
 	if sim.survival:
 		for kind: String in Rivals.ALL:
 			for n in SkinLib.VARIANTS:
 				for m: String in SkinLib.ANIMS:
-					_to_build.append([SkinLib.rival(kind, n), m, 0])
+					_to_build.append([SkinLib.rival(kind, n), m, 0, -1])
 	_to_build.reverse()
 	_new_round()
 
@@ -68,18 +68,32 @@ func color(i: int) -> Color:
 	return SkinLib.COLORS[tints[i]] if i < tints.size() else SkinLib.RIVAL_COLOR
 
 
+## Équipe à montrer, ou -1 quand chacun joue pour soi.
+func band(i: int) -> int:
+	return sim.wizards[i].team if sim.team_play() else -1
+
+
+## Le gagnant : un joueur, ou une équipe.
+func winner_color() -> Color:
+	return SkinLib.TEAM_COLORS[sim.winner] if sim.team_play() else color(sim.winner)
+
+
+func winner_name() -> String:
+	return "Équipe " + SkinLib.TEAM_NAMES[sim.winner] if sim.team_play() else "J%d" % (sim.winner + 1)
+
+
 ## Image d'un mage, joueur ou adversaire.
 func anim_of(i: int, move: String) -> Dictionary:
 	if i < skins.size():
-		return SkinLib.anim(skins[i], move, tints[i])
+		return SkinLib.anim(skins[i], move, tints[i], band(i))
 	return SkinLib.anim(SkinLib.rival(sim.wizards[i].kind, sim.wizards[i].look), move, 0)
 
 
 func _build_ahead() -> void:
 	while not _to_build.is_empty():
 		var a: Array = _to_build.pop_back()
-		if not SkinLib.has_anim(a[0], a[1], a[2]):
-			SkinLib.anim(a[0], a[1], a[2])
+		if not SkinLib.has_anim(a[0], a[1], a[2], a[3]):
+			SkinLib.anim(a[0], a[1], a[2], a[3])
 			return
 
 
@@ -95,7 +109,7 @@ func reset() -> void:
 func _new_round() -> void:
 	_round = sim.round_no
 	var look := absi(hash([sim.seed_value, _round]))
-	_arena.setup(sim.arena)
+	_arena.setup(sim.arena, look / 7)
 	_backdrop.setup(look)
 	_decor.setup(sim.arena, look)
 	_trails.clear()
@@ -142,7 +156,7 @@ func move_of(w: Wizard) -> String:
 	if w.low: return "baisse"
 	if w.wall != 0 and w.vy > 0.0: return "mur"
 	if not w.on_ground: return "saut" if w.vy < 0.0 else "chute"
-	if sim.locked and sim.winner == w.index: return "victoire"
+	if sim.locked and sim.winner == w.team: return "victoire"
 	if absf(w.vx) > 0.4: return "course"
 	return "repos"
 
@@ -168,7 +182,7 @@ func _react(e: Dictionary) -> void:
 			fx.word(e.pos, "Encore %d !" % e.vies, UI.GOLD, 9)
 			fx.jolt(5.0)
 		"vague_finie":
-			_hud.announce("Vague %d repoussée" % e.numero, UI.GOLD)
+			_hud.announce("Vague repoussée", UI.GOLD)
 		"vague":
 			if e.chef:
 				fx.jolt(5.0)
@@ -200,10 +214,22 @@ func _react(e: Dictionary) -> void:
 			fx.ring(e.pos, 24, Mods.color("aigis"))
 			fx.word(e.pos, "Aigis brisé", Mods.color("aigis"), 8)
 			fx.jolt(4.0)
-		"echange":
-			for p: Vector2 in [e.pos, e.vers]:
-				fx.burst(p, 24, Mods.color("metathesi"), 2.2, 0.5)
-				fx.ring(p, 22, Mods.color("metathesi"))
+		"evasion":
+			fx.burst(e.pos, 30, Mods.color("phygi"), 2.6, 0.5, -e.dir)
+			fx.ring(e.pos, 26, Mods.color("phygi"))
+			fx.ring(e.pos, 14, Color.WHITE)
+			fx.jolt(3.0)
+		"bonus_perdu":
+			for b: String in e.bonus:
+				fx.lose(e.pos - Vector2(0, 20), b)
+		"assomme":
+			var up := Vector2.UP if e.contre == "sol" else Vector2.ZERO
+			fx.burst(e.pos, 26, Color("e8e2f5"), 2.4, 0.5, up)
+			fx.burst(e.pos, 12, UI.GOLD, 1.8, 0.6)
+			fx.ring(e.pos, 26, Color.WHITE)
+			fx.ring(e.pos, 15, UI.GOLD)
+			fx.jolt(5.0)
+			_squash[e.joueur] = Vector2(0.55, 1.3) if e.contre == "mur" else Vector2(1.6, 0.5)
 		"portail":
 			fx.burst(e.pos, 14, Mods.color("hekate"), 1.8, 0.4)
 			fx.ring(e.pos, 16, Mods.color("hekate"))
@@ -346,6 +372,10 @@ func _update_night() -> void:
 			l.append(Vector3(w.center().x, w.center().y, 46.0 if w.lethal_ready() else 32.0))
 	for s in sim.spells:
 		l.append(Vector3(s.pos.x, s.pos.y, 78.0 if s.lethal else 40.0))
+	if sim.can_revive():
+		for w: Wizard in sim.wizards.slice(0, sim.players):
+			if not w.alive:   # un allié à terre se voit même la nuit
+				l.append(Vector3(w.center().x, w.center().y - 6.0, 34.0))
 	for r in fx.lights():
 		l.append(r)
 	for c in sim.chests:
@@ -374,6 +404,18 @@ func _draw_daze(p: Vector2) -> void:
 		var q := p + Vector2(cos(a) * 8.0, sin(a) * 2.5)
 		_actors.draw_rect(Rect2(q - Vector2(1, 0), Vector2(3, 1)), UI.GOLD)
 		_actors.draw_rect(Rect2(q - Vector2(0, 1), Vector2(1, 3)), UI.GOLD)
+
+
+## Allié à terre : une croix à sa couleur, et un anneau qui se remplit tant qu'on reste à côté.
+func _draw_fallen(w: Wizard) -> void:
+	var at := w.foot() + Vector2(0, -22 + sin(clock * 4.0) * 1.5)
+	var k := float(w.revive_t) / sim.t.revive_ticks
+	_actors.draw_circle(at, 7.0, Color(0.04, 0.03, 0.1, 0.8))
+	for arm: Rect2 in [Rect2(-1, -3, 2, 6), Rect2(-3, -1, 6, 2)]:
+		_actors.draw_rect(Rect2(at + arm.position, arm.size), color(w.index))
+	_actors.draw_arc(at, 7.0, 0, TAU, 24, Color(1, 1, 1, 0.25), 1.0)
+	if k > 0.0:
+		_actors.draw_arc(at, 7.0, -PI / 2, -PI / 2 + TAU * k, 24, Color("8dffb0"), 2.0)
 
 
 func _draw_actors() -> void:
@@ -407,7 +449,7 @@ func _draw_actors() -> void:
 				_draw_ice(p, 11, 17, w.frozen_t)
 			elif w.stun_t > 0 and w.is_visible():
 				_draw_daze(p - Vector2(0, 27))
-			if w.alive and w.ikaros_t > 0 and w.is_visible() and (w.ikaros_t > 60 or w.ikaros_t % 10 < 5):
+			if w.alive and w.ikaros and w.is_visible():
 				var flap := sin(clock * 22.0) * 4.0
 				for side: int in [-1, 1]:
 					_actors.draw_colored_polygon(PackedVector2Array([p + Vector2(side * 2, -10), p + Vector2(side * 14, -17 - flap),
@@ -420,6 +462,8 @@ func _draw_actors() -> void:
 				var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6))
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), color(w.index))
+		if not w.alive and not rival and sim.can_revive() and not sim.locked:
+			_draw_fallen(w)
 		if show_hitboxes:
 			_actors.draw_rect(Rect2(w.x, w.y, w.width, w.height), Color.LIME, false, 1.0)
 	if show_hitboxes:
@@ -446,7 +490,7 @@ func _draw_lights() -> void:
 			_lights.draw_arc(w.center(), 13.0, mid - 1.1, mid + 1.1, 14, Color(Color("9fd0ff"), 0.4 if w.cast_t > 0 else 0.95), 2.0)
 		if w.aigis and w.is_visible():
 			_lights.draw_arc(w.center(), 11.0, clock * 3.0, clock * 3.0 + 4.5, 20, Color(Mods.color("aigis"), 0.7), 1.0)
-		if w.hermes_t > 0 and w.is_visible() and absf(w.vx) > 1.0:
+		if w.hermes and w.is_visible() and absf(w.vx) > 1.0:
 			for k in 3:
 				var y := w.y + 3 + k * 4
 				_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6), 1.0)

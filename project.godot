@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Contresort"
-config/version="0.6.0"
+config/version="0.7.0"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.04, 0.04, 0.09, 1)
@@ -35,15 +35,12 @@ gdscript/warnings/standalone_expression=2
 gdscript/warnings/standalone_ternary=2
 gdscript/warnings/incompatible_ternary=2
 gdscript/warnings/untyped_declaration=2
-gdscript/warnings/unsafe_property_access=0
-gdscript/warnings/unsafe_method_access=0
-gdscript/warnings/unsafe_cast=0
-gdscript/warnings/unsafe_call_argument=0
 gdscript/warnings/unsafe_void_return=2
 gdscript/warnings/static_called_on_instance=2
 gdscript/warnings/missing_tool=2
 gdscript/warnings/redundant_static_unload=2
 gdscript/warnings/redundant_await=2
+gdscript/warnings/missing_await=2
 gdscript/warnings/assert_always_true=2
 gdscript/warnings/assert_always_false=2
 gdscript/warnings/integer_division=0
@@ -57,12 +54,6 @@ gdscript/warnings/confusable_identifier=2
 gdscript/warnings/confusable_local_declaration=2
 gdscript/warnings/confusable_local_usage=2
 gdscript/warnings/confusable_capture_reassignment=2
-gdscript/warnings/inference_on_variant=2
-gdscript/warnings/native_method_override=2
-gdscript/warnings/get_node_default_without_onready=2
-gdscript/warnings/onready_with_export=2
-gdscript/warnings/return_value_discarded=0
-gdscript/warnings/missing_await=2
 
 [display]
 

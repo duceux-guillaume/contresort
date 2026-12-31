@@ -32,7 +32,7 @@ func step(sim: MatchSim) -> void:
 			_gone.clear()
 			_reward(sim)
 			if sim.players == 1:   # seul, personne ne te relève
-				sim.wizards[0].give(sim, "aigis")
+				sim.wizards[0].give("aigis")
 		elif pause_t == 0:
 			_start(sim)
 		return
@@ -160,28 +160,7 @@ func spawn(sim: MatchSim, kind: String) -> Wizard:
 	w.lethal_cd = 30
 	w.spawn_t = sim.t.spawn_ticks
 	w.invuln_t = sim.t.spawn_ticks
-	# Loin des joueurs, et si possible hors de leur vue.
-	var spots: Array[Vector2i] = []
-	var hidden: Array[Vector2i] = []
-	for cell in ArenaGen.standables(sim.arena):
-		var far := true
-		var seen := false
-		for p in sim.players:
-			var o := sim.wizards[p]
-			if not o.alive:
-				continue
-			var d := Arena.delta(Vector2((cell.x + 0.5) * Arena.TILE, cell.y * Arena.TILE), o.center())
-			far = far and d.length() > 80.0
-			seen = seen or sim.arena.ray_clear(o.center(), -d)
-		if far:
-			spots.append(cell)
-			if not seen:
-				hidden.append(cell)
-	if not hidden.is_empty():
-		spots = hidden
-	if spots.is_empty():
-		spots = ArenaGen.standables(sim.arena)
-	w.place(spots[sim.foe_rng.randi() % spots.size()])
+	w.place(sim.quiet_cell(TEAM, sim.foe_rng))
 	w.on_ground = true
 	# Reprend la place d'un adversaire tombé, une fois son corps disparu.
 	w.index = sim.wizards.size()

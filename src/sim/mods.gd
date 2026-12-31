@@ -1,5 +1,6 @@
 class_name Mods
-## Catalogue des modificateurs. type : "sort" (prochain Keravnos), "joueur" ou "arene" (une manche).
+## Catalogue des modificateurs. type : "sort" (prochain Keravnos), "joueur" (gardé jusqu'à un sort faible reçu)
+## ou "arene" (une manche).
 
 const ALL := {
 	"ekrixi": {"type": "sort", "nom": "Ekrixi", "texte": "explose ; ton propre souffle te propulse", "couleur": "ff7a3c"},
@@ -9,9 +10,9 @@ const ALL := {
 	"kynigos": {"type": "sort", "nom": "Kynigos", "texte": "lent, mais contourne les murs", "couleur": "ff6fa8"},
 	"skia": {"type": "joueur", "nom": "Skia", "texte": "invisible, révélé par un tir ou un dash", "couleur": "9b8cff"},
 	"hermes": {"type": "joueur", "nom": "Hermes", "texte": "vitesse", "couleur": "5cf2ff"},
-	"aigis": {"type": "joueur", "nom": "Aigis", "texte": "absorbe un sort mortel, pas un écrasement", "couleur": "fff2b0"},
+	"aigis": {"type": "joueur", "nom": "Aigis", "texte": "absorbe un sort, faible ou mortel", "couleur": "fff2b0"},
 	"ikaros": {"type": "joueur", "nom": "Ikaros", "texte": "vol en tenant le saut", "couleur": "ffffff"},
-	"metathesi": {"type": "joueur", "nom": "Metathesi", "texte": "ton prochain dash t'échange avec un rival", "couleur": "ff8cff"},
+	"phygi": {"type": "joueur", "nom": "Phygi", "texte": "un dash automatique te sauve d'un coup mortel", "couleur": "ff8cff"},
 	"nyx": {"type": "arene", "nom": "Nyx", "texte": "obscurité", "couleur": "8a7dff"},
 	"selene": {"type": "arene", "nom": "Selene", "texte": "faible gravité", "couleur": "e6e2f5"},
 	"aiolos": {"type": "arene", "nom": "Aiolos", "texte": "le vent dévie les sorts", "couleur": "9fe8ff"},

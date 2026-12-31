@@ -44,6 +44,12 @@ func pop(pos: Vector2, id: String) -> void:
 	_pops.append({"p": Vector2(clampf(pos.x, 20, Arena.W - 20), maxf(pos.y, 40)), "id": id, "l": 1.0})
 
 
+## Bonus arraché : l'icône tombe et s'éteint.
+func lose(pos: Vector2, id: String) -> void:
+	burst(pos, 14, Icons.color(id), 1.6, 0.5)
+	_pops.append({"p": pos, "id": id, "l": 0.8, "lost": true})
+
+
 ## Gerbe de glace d'une statue brisée.
 func shatter(pos: Vector2) -> void:
 	burst(pos, 26, Color("e8fbff"), 3.0, 0.6)
@@ -106,6 +112,8 @@ func draw_lights(ci: CanvasItem) -> void:
 			var a: float = f.a + k * TAU / 4.0 + open * 2.5
 			ci.draw_arc(f.p, f.r * (0.3 + open * 1.3), a, a + 0.9 * f.l, 6, Color((f.c as Color).lightened(0.4), f.l), 1.0)
 	for p in _pops:
+		if p.has("lost"):
+			continue
 		UI.glow(ci, _pop_at(p), 26.0, Color(Mods.color(p.id), minf(1.0, p.l * 2.0) * 0.8))
 	if flash > 0.0:
 		ci.draw_rect(Rect2(-10, -10, Arena.W + 20, Arena.H + 20), Color(1, 1, 1, flash))
@@ -115,6 +123,9 @@ func draw_words(ci: CanvasItem) -> void:
 	for w in _words:
 		UI.text(ci, w.p, w.s, w.z, Color(w.c, minf(1.0, w.l * 2.0)), 0)
 	for p in _pops:
+		if p.has("lost"):
+			Icons.small(ci, p.p + Vector2(0, 40.0 * pow(0.8 - p.l, 2.0) * 2.0), p.id, 1.0, p.l if int(p.l * 24.0) % 2 else p.l * 0.4)
+			continue
 		# Jaillit un peu trop grand, puis se pose.
 		var age: float = 1.0 - p.l
 		var grow := minf(age * 9.0, 1.0) + 0.35 * maxf(0.0, sin(clampf(age * 7.0, 0.0, PI)))

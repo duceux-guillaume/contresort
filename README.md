@@ -23,17 +23,21 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 - **Contacts** : les mages rebondissent l'un sur l'autre. Un dash traverse, un écrasement tue, sauf si la cible a levé
   sa protection : l'attaquant est repoussé, et bien plus loin si le timing est parfait.
 - **Sort faible** : en l'air il change la cible en statue de glace, que tout contact ou sort brise ; au sol il la repousse
-  et la sonne. S'il touche, le sort mortel est rechargé aussitôt.
-- **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Les morts reviennent
-  à la vague suivante. Les alliés ne se blessent pas. Les adversaires sont de vrais mages, avec les mêmes règles que les
+  et la sonne ; un mur ou une chute l'assomme plus longtemps que le gel. Il chasse aussi Skia, Hermes et Ikaros, qui
+  durent sinon jusqu'à la mort. S'il touche, le sort mortel est rechargé aussitôt.
+- **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Rester à côté
+  d'un allié tombé le relève, et tout le monde revient à la fin de la vague. Les alliés ne se blessent pas. Les adversaires sont de vrais mages, avec les mêmes règles que les
   joueurs : profils dans `src/sim/rivals.gd`, vagues dans `src/sim/survival.gd`, essais dans Test > Adversaires.
   Chacun annonce son tir en levant sa baguette. Peu d'entre eux attaquent en même temps.
+- **Versus** : dernier debout, mêlée (retours sans fin, au nombre d'éliminations) ou équipes (Soleil contre Lune, avec
+  réanimation et tir allié au choix). Test > Combats de bots montre chaque mode, logs dans `logs/bots`.
 - **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
   `src/view/icons.gd`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage.
 - **Arènes** : `src/sim/arena_gen.gd` tire et nettoie, `src/sim/arena_job.gd` essaie de vrais sauts et rejette toute arène
   où une plateforme a moins de deux sorties faciles. Tuiles spéciales : glace, dalles fragiles, auvents.
+  Cinq matériaux, dans `src/view/arena_view.gd` : bords détaillés, cœur des blocs presque uni.
   La suivante se prépare pendant la manche en cours. Décor de premier plan, sans effet sur le jeu : `src/view/decor.gd`.
 - **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.
   Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.

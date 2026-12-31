@@ -1,5 +1,5 @@
 class_name Bench extends RefCounted
-## Banc d'essai : deux bots de même niveau, chacun avec un bonus permanent (ou aucun).
+## Banc d'essai : deux bots de même niveau, chacun avec son bonus (ou aucun).
 ## Sert à l'écran de test comme au calcul complet (./contresort.sh banc).
 
 const FILE := "res://banc.json"

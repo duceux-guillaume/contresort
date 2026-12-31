@@ -17,6 +17,8 @@ const ANIM_LABELS := {"repos": "Repos", "course": "Course", "saut": "Saut", "chu
 ## Couleurs au choix. Pas de rouge : c'est celui des adversaires.
 const COLORS: Array[Color] = [Color("35d0e8"), Color("ff8a3c"), Color("b06cff"), Color("8be04e"), Color("ffe14a"), Color("ff8ad8"), Color("5b86ff"), Color("f0f0ff")]
 const COLOR_NAMES := ["Turquoise", "Orange", "Violet", "Vert", "Jaune", "Rose", "Bleu", "Blanc"]
+const TEAM_COLORS: Array[Color] = [Color("ffcf4a"), Color("6fb4ff")]
+const TEAM_NAMES := ["Soleil", "Lune"]
 const OUTLINE := Color("0b0a18")
 const RIVAL_OUTLINE := Color("4a0f1e")   ## un liseré sang : on repère un adversaire d'un coup d'œil
 
@@ -110,17 +112,17 @@ static func signature() -> int:
 	return hash(parts)
 
 
-## {texture, frames, fps, loop} pour ce skin, ce mouvement et ce numéro de couleur.
-static func anim(id: String, move: String, tint: int) -> Dictionary:
-	var key := "%s/%s/%d" % [id, move, tint]
+## {texture, frames, fps, loop} pour ce skin, ce mouvement et ce numéro de couleur. En équipe, le contour prend sa couleur.
+static func anim(id: String, move: String, tint: int, team := -1) -> Dictionary:
+	var key := "%s/%s/%d/%d" % [id, move, tint, team]
 	if not _anims.has(key):
-		_anims[key] = _build(id, move, tint)
+		_anims[key] = _build(id, move, tint, team)
 	return _anims[key]
 
 
 ## Reste-t-il cette animation à préparer ? Sert à les construire d'avance, sans à-coup en plein combat.
-static func has_anim(id: String, move: String, tint: int) -> bool:
-	return _anims.has("%s/%s/%d" % [id, move, tint])
+static func has_anim(id: String, move: String, tint: int, team := -1) -> bool:
+	return _anims.has("%s/%s/%d/%d" % [id, move, tint, team])
 
 
 static func frame_at(a: Dictionary, seconds: float) -> int:
@@ -166,7 +168,7 @@ static func _load(path: String) -> Image:
 	return img
 
 
-static func _build(id: String, move: String, tint: int) -> Dictionary:
+static func _build(id: String, move: String, tint: int, team: int) -> Dictionary:
 	var out: Image = null
 	for layer: String in LAYERS:
 		var img := _load(find_image(id, layer, move))
@@ -180,7 +182,8 @@ static func _build(id: String, move: String, tint: int) -> Dictionary:
 		out = Image.create(FRAME, FRAME, false, Image.FORMAT_RGBA8)
 		out.fill_rect(Rect2i(12, 16, 8, 14), Color.MAGENTA)
 	var info: Dictionary = _setting(id, "animations", move, {})
-	return {"texture": ImageTexture.create_from_image(_outlined(out, RIVAL_OUTLINE if id.begins_with("@") else OUTLINE)),
+	var line := RIVAL_OUTLINE if id.begins_with("@") else (TEAM_COLORS[team] if team >= 0 else OUTLINE)
+	return {"texture": ImageTexture.create_from_image(_outlined(out, line)),
 		"frames": maxi(1, out.get_width() / FRAME),
 		"fps": float(info.get("fps", 8)), "loop": bool(info.get("boucle", true))}
 

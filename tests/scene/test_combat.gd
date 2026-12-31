@@ -33,7 +33,7 @@ func test_push_on_ground() -> void:
 		sim.wizards[a].lethal_cd = 100
 		var x := sim.wizards[b].x
 		var ev := run(sim, 40, {a: Intent.SPELL | Intent.RIGHT})
-		check(not first(ev, "othisi").is_empty() and sim.wizards[b].x > x + 70 and sim.wizards[b].alive,
+		check(not first(ev, "othisi").is_empty() and sim.wizards[b].x > x + 40 and sim.wizards[b].alive,
 			"J%d repousse J%d au sol" % [a + 1, b + 1]))
 
 
@@ -62,7 +62,7 @@ func test_push_stuns_but_not_forever() -> void:
 		run(sim, 1, {1: Intent.LEFT | Intent.JUMP | Intent.PROTECT})
 		stunned += int(w.stun_t > 0)
 	equal(stunned, sim.t.push_stun - 1, "sonné toute la durée prévue")
-	check(stunned >= sim.t.freeze_ticks, "au moins aussi longtemps que le gel")
+	check(sim.t.slam_stun >= sim.t.freeze_ticks, "assommé au moins aussi longtemps que gelé")
 	# Harcelé sans arrêt, il retrouve quand même la main.
 	var free := 0
 	for i in 300:

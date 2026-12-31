@@ -1,7 +1,7 @@
 class_name HelpScreen extends Screen
 ## Commandes, sorts, bonus et arènes. S'ouvre depuis le titre ou la pause : on revient d'où l'on vient.
 
-const PAGES := ["COMMANDES", "SORTS", "BONUS DES COFFRES", "ARÈNES"]
+const PAGES := ["COMMANDES", "SORTS", "BONUS DES COFFRES", "ARÈNES", "MODES DE JEU"]
 const CONTROLS := [
 	["", "Clavier 1", "Clavier 2", "Manette"],
 	["Bouger, viser", "ZQSD", "Flèches", "Stick / croix"],
@@ -19,13 +19,22 @@ const MOVES := [
 ]
 const SPELLS := [
 	["keravnos", "Keravnos", ["Le sort mortel, quand la baguette brille.", "Il se recharge avec le temps, ou d'un coup", "dès qu'un sort faible touche."]],
-	["othisi", "Othisi", ["Baguette éteinte, cible au sol :", "elle est projetée et sonnée."]],
+	["othisi", "Othisi", ["Baguette éteinte, cible au sol :", "projetée. Un mur ou une chute l'assomme."]],
 	["pagos", "Pagos", ["Baguette éteinte, cible en l'air : gelée.", "Le moindre contact brise la statue."]],
 	["aspida", "Aspida", ["La protection arrête un sort de près ou de loin,", "un dash ou un écrasement."]],
 	["nemesis", "Nemesis", ["Protection au dernier instant : le sort repart", "plus vite, et ta baguette est prête."]],
 ]
 const TILES := [
 	[Arena.ICE, "Glace", "on y glisse"], [Arena.FRAGILE, "Dalle", "cède sous les pas, puis revient"], [Arena.SPRING, "Auvent", "renvoie très haut"],
+]
+
+const MODES := [
+	["Dernier debout", "Le dernier sorcier en vie gagne la manche."],
+	["Mêlée", "On revient sans cesse. Le premier au nombre d'éliminations gagne. Se tuer soi-même en retire une."],
+	["Équipes", "Soleil contre Lune : la dernière équipe debout gagne la manche. Tir allié au choix."],
+	["Survie", "Des vagues sans fin, de 1 à 4 joueurs. Toutes les 5 vagues, un Archimage."],
+	["Relever un allié", "En survie et en équipes : reste à côté de lui, le temps que l'anneau se remplisse."],
+	["", "En survie, tout le monde se relève aussi à la fin d'une vague."],
 ]
 
 var page := 0
@@ -86,8 +95,9 @@ func _draw() -> void:
 		2:
 			UI.text(self, Vector2(100, 48), "Prochain Keravnos", 9, UI.GOLD, 0)
 			UI.text(self, Vector2(286, 48), "Ton sorcier", 9, UI.GOLD, 0)
-			_mods("sort", 14, 68, 27)
-			_mods("joueur", 200, 68, 27)
+			UI.text(self, Vector2(192, 201), "Ceux du sorcier durent jusqu'à ce qu'un sort faible te touche.", 7, UI.INK, 0)
+			_mods("sort", 14, 66, 26)
+			_mods("joueur", 200, 66, 26)
 		3:
 			for i in 5:
 				var id: String = Mods.of_type("arene")[i]
@@ -95,6 +105,10 @@ func _draw() -> void:
 			for i in TILES.size():
 				UI.text(self, Vector2(54 + i * 120, 182), TILES[i][1], 9, UI.INK, 0)
 				UI.text(self, Vector2(54 + i * 120, 192), TILES[i][2], 6, UI.DIM, 0)
+		4:
+			for i in MODES.size():
+				UI.text(self, Vector2(24, 60 + i * 24), MODES[i][0], 9, UI.GOLD)
+				UI.text(self, Vector2(24, 70 + i * 24), MODES[i][1], 7)
 	UI.text(self, Vector2(192, 212), "‹ › : page      Protection : retour", 6, UI.DIM, 0)
 
 

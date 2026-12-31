@@ -101,7 +101,7 @@ func test_survival_games_and_replay() -> void:
 			if sim.events.filter(func(e: Dictionary) -> bool: return e.e == "manche").is_empty():
 				worst = maxi(worst, Time.get_ticks_usec() - t0)
 			log_file.record(sim, masks)
-			if sim.wizards.size() > count + 9:
+			if sim.wizards.size() > count + 12:
 				check(false, "les places d'adversaires sont réutilisées")
 				return
 			for f in sim.wizards:
@@ -125,7 +125,7 @@ func test_bot_levels_are_ordered() -> void:
 		var wins := [0, 0]
 		var s := 0
 		while wins[0] + wins[1] < 200:
-			var sim := MatchSim.new(3000 + s, 2, 10, null, {"coffres": true, "arenes": true})
+			var sim := MatchSim.new(3000 + s, 2, 10, null, {"coffres": true, "arenes": true, "reserve": 24})
 			var swap := s % 2   # chacun commence d'un côté puis de l'autre
 			var bots := [Bot.new(0, s, pair[swap]), Bot.new(1, s, pair[1 - swap])]
 			while sim.phase != MatchSim.Phase.OVER and sim.tick < 100000:
@@ -161,3 +161,47 @@ func test_old_logs_are_purged_but_marked_ones_kept() -> void:
 	var left := CombatLog.list(dir)
 	equal(left.size(), CombatLog.KEEP + 1, "20 logs plus celui qui est marqué")
 	check(left[left.size() - 1].ends_with("_00.jsonl"), "le log marqué est gardé")
+
+
+## Chaque mode, joué par des bots de bout en bout, puis rejoué à l'identique.
+func test_every_mode_ends_and_replays() -> void:
+	var modes := {
+		"équipes": [4, 2, {"regle": "equipes", "equipes": [0, 0, 1, 1]}],
+		"équipes, tir allié": [4, 2, {"regle": "equipes", "equipes": [0, 1, 1, 0], "tir_allie": true}],
+		"mêlée": [4, 8, {"regle": "melee"}],
+		"survie à 1": [1, 1, {"mode": "survie"}],
+		"survie à 2": [2, 1, {"mode": "survie"}],
+	}
+	for title: String in modes:
+		var mode: Array = modes[title]
+		var count: int = mode[0]
+		var stats := {"relevés": 0, "alliés tués": 0, "assommés": 0}
+		var waves := []
+		var length := 0
+		for s in 6:
+			var sim := MatchSim.new(900 + s, count, mode[1], null, {"coffres": true, "arenes": true, "reserve": 24}.merged(mode[2]))
+			var log_file := CombatLog.new(sim, range(count).map(func(_i: int) -> Dictionary: return {"skin": "apprenti", "appareil": "robot"}), ProjectSettings.globalize_path(DIR))
+			var bots := range(count).map(func(i: int) -> Bot: return Bot.new(i, s, "difficile"))
+			var masks := PackedInt32Array()
+			masks.resize(count)
+			while sim.phase != MatchSim.Phase.OVER and sim.tick < 60000:
+				for i in count:
+					masks[i] = (bots[i] as Bot).decide(sim)
+				sim.step(masks)
+				log_file.record(sim, masks)
+				for e in sim.events:
+					stats["relevés"] += int(e.e == "retour" and e.has("par"))
+					stats["assommés"] += int(e.e == "assomme")
+					stats["alliés tués"] += int(e.e == "mort" and e.joueur < count and e.par != e.joueur and sim.allies(e.par, e.joueur))
+			log_file.close(sim)
+			length += sim.tick
+			if sim.survival:
+				waves.append(sim.survival.wave)
+			equal(sim.phase, MatchSim.Phase.OVER, "%s, graine %d : terminé" % [title, s])
+			var r := Replay.open(log_file.path)
+			r.seek(r.last_tick)
+			equal(r.diverged_at, -1, title + " rejoué à l'identique")
+			DirAccess.remove_absolute(log_file.path)
+		if count > 1 and title != "mêlée":
+			check(stats["relevés"] > 0, title + " : les bots se relèvent")
+		print("        %s : %d s en moyenne, %s %s" % [title, length / 360, stats, waves])

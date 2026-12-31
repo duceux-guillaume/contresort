@@ -114,7 +114,7 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 		if d.length() > 20.0:
 			owner_safe = false
 		return false
-	if sim.allies(owner, w.index):
+	if sim.spares(owner, w.index):
 		return false
 	if w.wards(-dir) and d.length() <= sim.t.shield_radius + radius:
 		dead = true

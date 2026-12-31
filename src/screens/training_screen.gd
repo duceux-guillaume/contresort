@@ -30,7 +30,7 @@ func _init(p_mod: String, p_device: String, p_foe := "") -> void:
 	if mod != "" and Mods.ALL[mod].type == "arene":
 		sim.set_arena_mod(mod)
 	elif mod != "":
-		sim.t.durable_delay = 45
+		sim.t.durable_delay = 90
 		sim.options = {"durables": [mod]}
 
 

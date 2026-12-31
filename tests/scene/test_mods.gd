@@ -7,7 +7,7 @@ func _two(ca: Vector2i, cb: Vector2i, a: Arena = null) -> MatchSim:
 
 
 func _fire(sim: MatchSim, mod: String, ticks := 60, dir := Intent.RIGHT) -> Array[Dictionary]:
-	sim.wizards[0].give(sim, mod)
+	sim.wizards[0].give(mod)
 	var ev := run(sim, ticks, {0: Intent.SPELL | dir})
 	equal(sim.wizards[0].spell_mod, "", mod + " consommé par le tir")
 	return ev
@@ -73,7 +73,7 @@ func test_triaina_three_short_shots() -> void:
 func test_one_parry_covers_grouped_shots() -> void:
 	var sim := _two(Vector2i(5, 16), Vector2i(8, 16))
 	sim.wizards[0].invuln_t = 200
-	sim.wizards[0].give(sim, "triaina")
+	sim.wizards[0].give("triaina")
 	run(sim, 1, {0: Intent.SPELL | Intent.RIGHT})
 	run(sim, 60, {1: Intent.PROTECT})
 	check(sim.wizards[1].alive, "un renvoi parfait couvre les tirs groupés")
@@ -121,22 +121,20 @@ func test_permanent_bonuses() -> void:
 func test_skia_hides_until_cast() -> void:
 	var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
 	var w := sim.wizards[0]
-	w.give(sim, "skia")
+	w.give("skia")
 	check(not w.is_visible(), "invisible")
 	equal(sim.wizards[1].aim(sim, Vector2(-0.95, -0.3).normalized()), Vector2(-0.95, -0.3).normalized(), "pas d'aide à la visée sur un invisible")
 	run(sim, 2, {0: Intent.SPELL | Intent.LEFT})
 	check(w.is_visible(), "révélé en tirant")
 	run(sim, sim.t.skia_reveal + 1)
 	check(not w.is_visible(), "de nouveau invisible")
-	run(sim, sim.t.skia_ticks)
-	check(w.is_visible(), "l'effet se termine")
 
 
 func _distance(mod: String) -> int:
 	var sim := _two(Vector2i(3, 16), Vector2i(29, 3))
 	sim.wizards[1].alive = false
 	if mod != "":
-		sim.wizards[0].give(sim, mod)
+		sim.wizards[0].give(mod)
 	var x := sim.wizards[0].x
 	run(sim, 60, {0: Intent.RIGHT})
 	return sim.wizards[0].x - x
@@ -148,14 +146,14 @@ func test_hermes_is_faster() -> void:
 
 func test_aigis_does_not_stop_a_stomp() -> void:
 	var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
-	sim.wizards[1].give(sim, "aigis")
+	sim.wizards[1].give("aigis")
 	sim.wizards[1].strike(sim, 0, "ecrasement", Vector2.ZERO)
 	check(not sim.wizards[1].alive, "un écrasement passe")
 
 
 func test_aigis_absorbs_exactly_one_hit() -> void:
 	var sim := _two(Vector2i(5, 16), Vector2i(12, 16))
-	sim.wizards[1].give(sim, "aigis")
+	sim.wizards[1].give("aigis")
 	var ev := run(sim, 100, {0: Intent.SPELL | Intent.RIGHT})
 	check(not first(ev, "aigis_brise").is_empty() and sim.wizards[1].alive, "premier coup absorbé")
 	sim.wizards[0].lethal_cd = 0
@@ -166,21 +164,53 @@ func test_aigis_absorbs_exactly_one_hit() -> void:
 
 func test_ikaros_flies() -> void:
 	var sim := _two(Vector2i(5, 16), Vector2i(29, 16))
-	sim.wizards[0].give(sim, "ikaros")
+	sim.wizards[0].give("ikaros")
 	run(sim, 100, {0: Intent.JUMP})
 	check(sim.wizards[0].y < 30, "vole jusqu'au plafond (y=%d)" % sim.wizards[0].y)
 
 
-func test_metathesi_swaps() -> void:
-	var sim := _two(Vector2i(5, 16), Vector2i(20, 16))
-	var a := sim.wizards[0]
-	var b := sim.wizards[1]
-	a.give(sim, "metathesi")
-	var ax := a.x
-	var bx := b.x
-	run(sim, 1, {0: Intent.DASH})
-	equal([a.x, b.x], [bx, ax], "places échangées")
-	check(not a.swap_ready, "une seule fois")
+func test_phygi_dashes_away_once() -> void:
+	var sim := _two(Vector2i(5, 16), Vector2i(14, 16))
+	var w := sim.wizards[1]
+	w.give("phygi")
+	var x := w.x
+	w.strike(sim, 0, "keravnos", Vector2.RIGHT)
+	check(w.alive and not w.phygi and w.dash_t > 0 and w.invuln_t > 0, "le coup déclenche un dash")
+	run(sim, 20)
+	check(absi(w.x - x) > 20, "il s'est écarté")
+	run(sim, 20)
+	w.strike(sim, 0, "keravnos", Vector2.RIGHT)
+	check(not w.alive, "une seule fois")
+
+
+func test_phygi_needs_free_hands() -> void:
+	var sim := _two(Vector2i(5, 16), Vector2i(14, 16))
+	var w := sim.wizards[1]
+	w.give("phygi")
+	w.frozen_t = 20
+	w.strike(sim, 0, "keravnos", Vector2.RIGHT)
+	check(not w.alive, "gelé, il ne peut pas esquiver")
+
+
+func test_weak_spell_takes_bonuses() -> void:
+	for mod: String in ["skia", "hermes", "ikaros"]:
+		var sim := _two(Vector2i(5, 16), Vector2i(14, 16))
+		var w := sim.wizards[1]
+		w.give(mod)
+		run(sim, 1500)
+		check(mod in w.bonuses(), mod + " ne s'use pas avec le temps")
+		w.harass(sim, 0, Vector2.RIGHT)
+		check(not mod in w.bonuses(), mod + " perdu sur un sort faible")
+		check(not first(sim.events, "bonus_perdu").is_empty(), "événement pour l'affichage")
+
+
+func test_weak_spell_breaks_aigis() -> void:
+	var sim := _two(Vector2i(5, 16), Vector2i(14, 16))
+	var w := sim.wizards[1]
+	w.give("aigis")
+	w.give("hermes")
+	w.harass(sim, 0, Vector2.RIGHT)
+	check(not w.aigis and w.hermes and w.stun_t == 0, "Aigis encaisse et protège le reste")
 
 
 func test_selene_jumps_higher() -> void:
@@ -239,8 +269,8 @@ func test_chest_gives_bonus_and_death_removes_it() -> void:
 	var ev := run(sim, 40, {0: Intent.RIGHT})
 	equal(first(ev, "coffre_ouvert").get("bonus"), "aigis", "coffre ouvert")
 	check(sim.wizards[0].aigis and sim.chests.is_empty(), "bonus reçu, coffre disparu")
-	sim.wizards[0].give(sim, "echo")
-	sim.wizards[0].give(sim, "logchi")
+	sim.wizards[0].give("echo")
+	sim.wizards[0].give("logchi")
 	equal(sim.wizards[0].spell_mod, "logchi", "un seul modificateur de sort")
 
 

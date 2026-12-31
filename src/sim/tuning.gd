@@ -48,9 +48,12 @@ var nuisance_speed := 6.5
 var nuisance_life := 130        ## file jusqu'au premier obstacle
 var nuisance_radius := 2.5
 var nuisance_chain := 6        ## sort faible réussi : le mortel est prêt, après ce court délai
-var push_speed := 6.0
+var push_speed := 3.6
 var push_lift := 1.6
-var push_stun := 42            ## glissade puis étourdissement
+var push_stun := 26            ## glissade puis étourdissement
+var slam_stun := 44            ## assommé contre un mur ou après une chute : plus long que le gel
+var slam_speed := 1.2          ## élan minimal pour s'assommer contre un mur
+var slam_drop := 30.0          ## hauteur de chute, en pixels
 var stun_friction := 0.2       ## au sol ; en l'air 0,08
 var stun_immunity := 60        ## après avoir été sonné : repoussé, mais à peine sonné
 var push_stun_short := 10
@@ -103,16 +106,14 @@ var kynigos_corner := 24.0     ## degrés par tick pour contourner un mur
 var kynigos_life := 400
 
 # --- Modificateurs de joueur ---
-var skia_ticks := 360
 var skia_reveal := 70          ## après un tir ; moitié moins après un dash
-var hermes_ticks := 480
 var hermes_speed := 1.45
 var aigis_grace := 40
-var ikaros_ticks := 300
 var ikaros_lift := 0.55
 var ikaros_speed := 2.3
 
-var durable_delay := 420       ## banc d'essai : retour de Metathesi ; trois fois plus pour Aigis
+var phygi_grace := 8           ## après le dash qui sauve
+var durable_delay := 1200      ## banc d'essai : retour d'un bonus de sorcier perdu
 
 # --- Modificateurs d'arène ---
 var arena_mod_chance := 0.4    ## à partir de la 2e manche
@@ -130,6 +131,15 @@ var ice_grip := 0.13           ## part de l'adhérence normale sur la glace
 var spring_speed := 5.3        ## rebond d'un auvent, soit ~70 px
 var fragile_ticks := 40        ## temps avant qu'une dalle fissurée cède
 var fragile_back := 420        ## puis avant qu'elle se reforme
+
+# --- Réanimation (survie, équipes) ---
+var revive_ticks := 100        ## debout à côté d'un allié tombé
+var revive_reach := 18.0
+var revive_grace := 75
+
+# --- Mêlée ---
+var respawn_ticks := 100
+var melee_limit := 18000       ## 5 min, puis la première avance gagne
 
 # --- Survie ---
 var survival_cooldown := 0.5   ## recharge du sort mortel, par rapport au duel

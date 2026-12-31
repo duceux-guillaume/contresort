@@ -7,6 +7,50 @@ var view: GameView
 var banner := ["", Color.WHITE, 0.0]   # texte, couleur, vie
 
 
+const ROMAN := [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
+
+
+## Chiffres à empattements : dans la police du jeu, un I n'est qu'une barre.
+const DIGITS := {
+	"I": ["####", ".##.", ".##.", ".##.", ".##.", ".##.", ".##.", ".##.", "####"],
+	"V": ["###.###", ".#...#.", ".#...#.", ".##.##.", "..#.#..", "..#.#..", "..###..", "...#...", "...#..."],
+	"X": ["###.###", ".##.##.", "..#.#..", "..###..", "...#...", "..###..", "..#.#..", ".##.##.", "###.###"],
+	"L": ["####..", ".##...", ".##...", ".##...", ".##...", ".##...", ".##..#", ".##..#", "######"],
+}
+
+
+static func roman(n: int) -> String:
+	var out := ""
+	for step: Array in ROMAN:
+		while n >= step[0]:
+			out += step[1]
+			n -= step[0]
+	return out
+
+
+static func _roman_width(n: int) -> float:
+	var w := -1.0
+	for c in roman(n):
+		w += DIGITS[c][0].length() + 1.0
+	return w
+
+
+## Nombre romain, coin haut gauche en at.
+func _roman(at: Vector2, n: int, color: Color) -> void:
+	at = at.round()
+	for pass_no in 2:   # contour, puis chiffre
+		var x := at.x
+		for c in roman(n):
+			var rows: Array = DIGITS[c]
+			for y in rows.size():
+				var row: String = rows[y]
+				for k in row.length():
+					if row[k] == "#":
+						var dot := Rect2(x + k, at.y + y, 1, 1)
+						draw_rect(dot.grow(1) if pass_no == 0 else dot, Color(0.03, 0.02, 0.08, color.a) if pass_no == 0 else color)
+			x += rows[0].length() + 1
+
+
 func _init(p_view: GameView) -> void:
 	view = p_view
 
@@ -54,26 +98,50 @@ func _arena_mod(sim: MatchSim, x: float) -> void:
 
 func _scores(sim: MatchSim) -> void:
 	_arena_mod(sim, CENTER)
-	for i in sim.players:
-		var x := _slot(i, sim.players)
-		var c := view.color(i)
+	if sim.points_to_win <= 0:
+		return
+	if sim.melee():
+		_kills(sim)
+		if sim.locked:
+			return
+		var left := maxi(0, sim.t.melee_limit - sim.phase_t) / 60
+		if left < 60 and sim.phase == MatchSim.Phase.PLAY:
+			UI.text(self, Vector2(CENTER, 34), "%d" % left if left > 0 else "Mort subite", 9, UI.GOLD, 0)
+		return
+	var sides := 2 if sim.team_play() else sim.players
+	for i in sides:
+		var x := _slot(i, sides)
+		var c := SkinLib.TEAM_COLORS[i] if sim.team_play() else view.color(i)
 		var w := sim.points_to_win * 6
-		if sim.points_to_win <= 0:
-			continue
-		UI.text(self, Vector2(x - w * 0.5 - 3, 9), "J%d" % (i + 1), 7, c if sim.wizards[i].alive else Color(c, 0.4), 1)
+		if sim.team_play():
+			UI.text(self, Vector2(x - w * 0.5 - 3, 9), SkinLib.TEAM_NAMES[i], 7, c, 1)
+		else:
+			UI.text(self, Vector2(x - w * 0.5 - 3, 9), "J%d" % (i + 1), 7, c if sim.wizards[i].alive else Color(c.lightened(0.25), 0.6), 1)
 		for k in sim.points_to_win:
 			var r := Rect2(x - w * 0.5 + k * 6, 4, 4, 4)
 			draw_rect(r.grow(1), Color(0, 0, 0, 0.6))
 			draw_rect(r, c if k < sim.scores[i] else Color(1, 1, 1, 0.15))
 
 
-func _survival(sim: MatchSim) -> void:
+func _kills(sim: MatchSim) -> void:
 	for i in sim.players:
+		var score := "%d / %d" % [sim.scores[i], sim.points_to_win] if sim.melee() else str(sim.kills[i])
 		var c := view.color(i)
-		UI.text(self, Vector2(_slot(i, sim.players), 10), "J%d  %d" % [i + 1, sim.kills[i]], 7, c if sim.wizards[i].alive else Color(c, 0.4), 0)
-	var shift := 14.0 if sim.arena_mod != "" else 0.0
-	UI.text(self, Vector2(CENTER - shift, 11), "Vague %d" % maxi(1, sim.survival.wave), 8, UI.GOLD, 0)
-	_arena_mod(sim, CENTER + 24)
+		UI.text(self, Vector2(_slot(i, sim.players), 10), "J%d  %s" % [i + 1, score], 7, c if sim.wizards[i].alive else Color(c.lightened(0.25), 0.6), 0)
+
+
+func _survival(sim: MatchSim) -> void:
+	_kills(sim)
+	# Le numéro de vague et le médaillon d'arène forment un seul groupe centré.
+	# Pendant l'annonce, c'est la carte qui porte le numéro.
+	var shown := not sim.survival.announced(sim) and sim.survival.wave > 0
+	var w0 := _roman_width(sim.survival.wave) if shown else 0.0
+	var badge := 21.0 if sim.arena_mod != "" else 0.0
+	var gap := 5.0 if shown and badge > 0.0 else 0.0
+	var left := CENTER - (w0 + gap + badge) * 0.5
+	if shown:
+		_roman(Vector2(left, 7), sim.survival.wave, UI.GOLD)
+	_arena_mod(sim, left + w0 + gap + badge * 0.5)
 	for w in sim.wizards:
 		if w.max_lives > 1 and w.alive:
 			for k in w.max_lives:
@@ -83,7 +151,7 @@ func _survival(sim: MatchSim) -> void:
 	if sim.phase == MatchSim.Phase.PLAY and sim.survival.announced(sim):
 		_card(sim)
 	elif banner[2] > 0.0:
-		UI.text(self, Vector2(CENTER, 92), banner[0], 20, Color(banner[1], minf(1.0, banner[2] * 3.0)), 0)
+		UI.text(self, Vector2(CENTER, 92), banner[0], 11, Color(banner[1], minf(1.0, banner[2] * 3.0)), 0)
 
 
 ## Annonce de la prochaine vague : qui arrive, combien, et le temps qui reste pour souffler.
@@ -97,11 +165,11 @@ func _card(sim: MatchSim) -> void:
 	var kinds: Array = Rivals.ALL.keys().filter(func(k: String) -> bool: return counts.has(k))
 	var boss := kinds.has("archimage")
 	var edge := SkinLib.RIVAL_COLOR if boss else UI.GOLD
-	var w := maxf(176.0 if boss else 130.0, kinds.size() * 50.0 + 16.0)
+	var w := maxf(80.0, kinds.size() * 50.0 + 16.0)
 	var box := Rect2(CENTER - w * 0.5, 34 - (1.0 - a) * 8.0, w, 74)
 	draw_rect(box, Color(UI.PANEL, 0.82 * a))
 	draw_rect(box, Color(edge, a), false, 1.0)
-	UI.text(self, Vector2(CENTER, box.position.y + 14), ("VAGUE %d  ·  L'ARCHIMAGE" if boss else "VAGUE %d") % (s.wave + 1), 12, Color(edge, a), 0)
+	_roman(Vector2(CENTER - _roman_width(s.wave + 1) * 0.5, box.position.y + 6), s.wave + 1, Color(edge, a))
 	for i in kinds.size():
 		var kind: String = kinds[i]
 		var x := CENTER + (i - (kinds.size() - 1) * 0.5) * 50.0
@@ -119,7 +187,7 @@ func _card(sim: MatchSim) -> void:
 func _intro(sim: MatchSim) -> void:
 	for i in sim.players:
 		UI.text(self, sim.wizards[i].foot() + Vector2(0, -30), "J%d" % (i + 1), 8, view.color(i), 0)
-	var head := "Manche %d" % sim.round_no
+	var head := "Manche %d" % sim.round_no if not sim.melee() else "Mêlée"
 	if sim.survival:
 		head = "Nouvelle arène" if sim.round_no > 1 else "Survivez !"
 	UI.text(self, Vector2(CENTER, 92), head, 20, UI.INK, 0)
@@ -134,6 +202,8 @@ func _play(sim: MatchSim) -> void:
 		return
 	if sim.phase_t < 30:
 		UI.text(self, Vector2(CENTER, 104), "DUEL !", 28, UI.GOLD, 0)
+	if sim.melee():
+		return
 	var left := (sim.t.round_limit - sim.phase_t) / 60 + 1
 	if left <= 10:
 		UI.text(self, Vector2(CENTER, 40), str(left), 18, UI.GOLD, 0)
@@ -142,4 +212,4 @@ func _play(sim: MatchSim) -> void:
 func _round_end(sim: MatchSim) -> void:
 	if sim.locked:
 		var tie := sim.winner < 0
-		UI.text(self, Vector2(CENTER, 100), "Égalité" if tie else "J%d remporte la manche" % (sim.winner + 1), 18, UI.INK if tie else view.color(sim.winner), 0)
+		UI.text(self, Vector2(CENTER, 100), "Égalité" if tie else ("%s remporte la manche" if not sim.melee() else "%s !") % view.winner_name(), 18, UI.INK if tie else view.winner_color(), 0)

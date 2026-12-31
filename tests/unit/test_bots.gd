@@ -102,7 +102,7 @@ func bot_delay(level: String) -> int:
 func test_invisible_rival_is_not_seen() -> void:
 	var sim := MatchSim.sandbox(box(), [Vector2i(4, 16), Vector2i(14, 16)])
 	var bot := Bot.new(1, 1, "difficile")
-	sim.wizards[0].skia_t = 10000
+	sim.wizards[0].skia = true
 	var shots := 0
 	for i in 600:
 		var m := bot.decide(sim)

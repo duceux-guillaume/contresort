@@ -1,10 +1,20 @@
 class_name ArenaView extends Node2D
-## Murs de briques, corniche éclairée, et tuiles spéciales : glace, dalles fragiles, auvents.
+## Murs et tuiles spéciales : glace, dalles fragiles, auvents. Un matériau par arène.
+## Seuls les bords sont détaillés. Le cœur des blocs reste presque uni, pour laisser la vedette à l'action.
 ## Les briques ne sont redessinées que si l'arène change ; les tuiles vivantes ont leur propre couche.
 
 const T := Arena.TILE
+## coeur : fond uni ; face : bords ; joint : traits ; haut, arete : dessus éclairé ; clair, ombre : côtés.
+const STYLES := [
+	{"motif": "brique", "coeur": "332c4d", "face": "4a4068", "joint": "2a2440", "haut": "8f86b8", "arete": "cfc6f2", "clair": "776ca0", "ombre": "1f1a35"},
+	{"motif": "pierre", "coeur": "2c3547", "face": "46546b", "joint": "28303f", "haut": "8da0b5", "arete": "d3e2ea", "clair": "6f8299", "ombre": "1a202d"},
+	{"motif": "planche", "coeur": "3a2a2c", "face": "5e4238", "joint": "352423", "haut": "a87a52", "arete": "e6bd85", "clair": "80604a", "ombre": "241719"},
+	{"motif": "ardoise", "coeur": "223a40", "face": "35565a", "joint": "1c3036", "haut": "6fa39a", "arete": "b9e6d2", "clair": "51807c", "ombre": "142429"},
+	{"motif": "metal", "coeur": "37303a", "face": "54474f", "joint": "2b242c", "haut": "b5785a", "arete": "f0b88c", "clair": "85655f", "ombre": "1d181f"},
+]
 
 var arena: Arena
+var style: Dictionary = STYLES[0]
 var _version := -1
 var _live := Node2D.new()
 var _springs := {}             # case -> compression du ressort
@@ -16,8 +26,9 @@ func _init() -> void:
 	_live.draw.connect(_draw_live)
 
 
-func setup(a: Arena) -> void:
+func setup(a: Arena, look := 0) -> void:
 	arena = a
+	style = STYLES[posmod(look, STYLES.size())]
 	_version = -1
 	_springs.clear()
 
@@ -48,29 +59,75 @@ func _draw() -> void:
 	for y in Arena.ROWS:
 		for x in Arena.COLS:
 			if arena.solid(x, y) and arena.kind(x, y) != Arena.FRAGILE:
-				_brick(x, y)
+				_wall(x, y)
 				if arena.kind(x, y) == Arena.ICE:
 					_ice(x, y)
 
 
-func _brick(x: int, y: int) -> void:
+func _inside(x: int, y: int) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if not arena.solid(x + dx, y + dy):
+				return false
+	return true
+
+
+func _wall(x: int, y: int) -> void:
 	var p := Vector2(x * T, y * T)
-	var n := posmod(hash([x, y]), 5)
-	draw_rect(Rect2(p, Vector2(T, T)), Color("2a2440"))
-	for row in 3:
-		var shift := 0 if (row + y) % 2 == 0 else 6
-		var c := Color("4a4068") if (n + row) % 3 else Color("554a75")
-		draw_rect(Rect2(p + Vector2(shift, row * 4), Vector2(5, 3)), c)
-		draw_rect(Rect2(p + Vector2(6 - shift, row * 4), Vector2(5, 3)), c.darkened(0.12))
-	if not arena.solid(x, y - 1):
-		draw_rect(Rect2(p, Vector2(T, 3)), Color("8f86b8"))
-		draw_rect(Rect2(p, Vector2(T, 1)), Color("cfc6f2"))
+	var n := posmod(hash([x, y]), 12)
+	if _inside(x, y):
+		var core := Color(style.coeur)
+		draw_rect(Rect2(p, Vector2(T, T)), core)
+		if n == 0:   # une marque à peine visible, de loin en loin
+			draw_rect(Rect2(p + Vector2(3, 5), Vector2(5, 1)), core.lightened(0.07))
+		return
+	draw_rect(Rect2(p, Vector2(T, T)), Color(style.face))
+	_pattern(p, x, y, n)
 	if not arena.solid(x, y + 1):
-		draw_rect(Rect2(p + Vector2(0, T - 2), Vector2(T, 2)), Color("1a1630"))
+		draw_rect(Rect2(p + Vector2(0, T - 2), Vector2(T, 2)), Color(style.ombre))
 	if not arena.solid(x - 1, y):
-		draw_rect(Rect2(p, Vector2(1, T)), Color("776ca0"))
+		draw_rect(Rect2(p, Vector2(1, T)), Color(style.clair))
 	if not arena.solid(x + 1, y):
-		draw_rect(Rect2(p + Vector2(T - 1, 0), Vector2(1, T)), Color("1f1a35"))
+		draw_rect(Rect2(p + Vector2(T - 1, 0), Vector2(1, T)), Color(style.ombre))
+	if not arena.solid(x, y - 1):
+		draw_rect(Rect2(p, Vector2(T, 3)), Color(style.haut))
+		draw_rect(Rect2(p, Vector2(T, 1)), Color(style.arete))
+		draw_rect(Rect2(p + Vector2(0, 3), Vector2(T, 1)), Color(style.joint))
+
+
+## Traits du matériau, seulement sur les tuiles de bord.
+func _pattern(p: Vector2, x: int, y: int, n: int) -> void:
+	var joint := Color(style.joint)
+	var face := Color(style.face)
+	match style.motif:
+		"brique":
+			for row in 2:
+				draw_rect(Rect2(p + Vector2(0, 5 + row * 6), Vector2(T, 1)), joint)
+				draw_rect(Rect2(p + Vector2(2 if (row + x) % 2 == 0 else 8, row * 6), Vector2(1, 5)), joint)
+			if n < 3:
+				draw_rect(Rect2(p + Vector2(3, 7), Vector2(5, 4)), face.lightened(0.07))
+		"pierre":   # gros blocs, deux tuiles de large
+			draw_rect(Rect2(p + Vector2(0, T - 1), Vector2(T, 1)), joint)
+			if (x + y) % 2 == 0:
+				draw_rect(Rect2(p, Vector2(1, T)), joint)
+			elif n < 4:
+				draw_rect(Rect2(p + Vector2(4, 6), Vector2(2, 1)), face.darkened(0.15))
+		"planche":
+			draw_rect(Rect2(p + Vector2(0, 6), Vector2(T, 1)), joint)
+			if n < 4:
+				draw_rect(Rect2(p + Vector2(5, 0), Vector2(1, 6)), joint)
+			draw_rect(Rect2(p + Vector2(n % 6, 9), Vector2(5, 1)), face.darkened(0.12))
+		"ardoise":
+			for k in 2:
+				draw_arc(p + Vector2(3 + k * 6, 4), 3.0, 0, PI, 6, joint, 1.0)
+				draw_arc(p + Vector2(k * 6, 9), 3.0, 0, PI, 6, joint, 1.0)
+		"metal":
+			if x % 2 == 0:
+				draw_rect(Rect2(p, Vector2(1, T)), joint)
+				draw_rect(Rect2(p + Vector2(3, 5), Vector2(1, 1)), Color(style.clair))
+				draw_rect(Rect2(p + Vector2(3, 9), Vector2(1, 1)), Color(style.clair))
+			if n < 2:
+				draw_rect(Rect2(p + Vector2(6, 5), Vector2(2, 5)), Color(style.haut).darkened(0.45))
 
 
 func _ice(x: int, y: int) -> void:

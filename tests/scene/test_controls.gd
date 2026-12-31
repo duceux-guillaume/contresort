@@ -223,6 +223,7 @@ func test_lobby_options() -> void:
 	await _tap(KEY_SPACE)
 	await _tap(KEY_SPACE)   # prêt
 	var o: Dictionary = main.lobby_options
+	await _tap(KEY_S)
 	await _tap(KEY_D)
 	equal(o.points, 6, "manches")
 	await _tap(KEY_S)
@@ -243,6 +244,51 @@ func test_lobby_options() -> void:
 	main.queue_free()
 	await tree.process_frame
 	DirAccess.remove_absolute(path)
+
+
+func test_lobby_teams() -> void:
+	var main := await _boot()
+	await _tap(KEY_SPACE)
+	await _tap(KEY_SPACE)
+	await _tap(KEY_SPACE)   # prêt
+	await _tap(KEY_D)
+	equal(main.lobby_options.regle, "melee", "mêlée")
+	await _tap(KEY_D)
+	equal(main.lobby_options.regle, "equipes", "équipes")
+	await _tap(KEY_J)
+	var lobby := main.screen as LobbyScreen
+	equal(main.lobby_players.map(func(p: Dictionary) -> int: return p.equipe), [0, 1], "un de chaque côté")
+	check(lobby.can_start(), "prêts")
+	main.lobby_players[1].equipe = 0
+	check(not lobby.can_start(), "pas de départ sans adversaire")
+	main.lobby_players[1].equipe = 1
+	equal(lobby.match_options().get("equipes"), [0, 1], "équipes transmises")
+	await tree.process_frame
+	main.queue_free()
+	await tree.process_frame
+
+
+func test_bot_fights_screen() -> void:
+	var main := await _boot()
+	for i in BotsScreen.FIGHTS.size():
+		var screen := BotsScreen.new()
+		main.go(screen)
+		await tree.process_frame
+		(screen.items[i][1] as Callable).call()
+		await tree.process_frame
+		var game := main.screen as GameScreen
+		check(game != null and game.log_file.path.contains("bots"), "combat %d lancé, log à part" % i)
+		game.set_physics_process(false)
+		for k in 200:
+			game._physics_process(1.0 / 60.0)
+		await tree.process_frame
+		var path := game.log_file.path
+		game._to_lobby()
+		await tree.process_frame
+		check(main.screen is BotsScreen, "retour au menu des combats")
+		DirAccess.remove_absolute(path)
+	main.queue_free()
+	await tree.process_frame
 
 
 func test_every_modifier_screen() -> void:

@@ -23,14 +23,15 @@ const BASE := {
 	"hurry": 0.1,       ## envie de dasher en chemin
 	"press": 1.0, "range": 0.6, "flee": 0.5, "chest": 0.8, "stomp": 0.3, "patrol": 0.2, "finish": 0.8,
 	"distance": 90.0,   ## distance préférée
+	"heal": 1.2,        ## envie de relever un allié tombé
 	"floor": false,     ## reste sur sa plateforme
 }
 const LEVELS := {
 	"facile": {"delay": 27, "think": 34, "noise": 0.7, "lead": 0.3, "aim": 0.62, "line": 34, "fire": 0.055, "harass": 0.2, "chain": 0.25,
-		"parry": 0.12, "dodge": 0.1, "duck": 0.06, "hop": 0.1, "timing": 5.0, "nerve": 0.003, "hurry": 0.03, "patrol": 0.6, "stomp": 0.15},
+		"parry": 0.12, "dodge": 0.1, "duck": 0.06, "hop": 0.1, "timing": 5.0, "nerve": 0.003, "hurry": 0.03, "patrol": 0.6, "stomp": 0.15, "heal": 0.8},
 	"moyen": {},
 	"difficile": {"delay": 12, "think": 11, "noise": 0.15, "lead": 1.0, "aim": 0.97, "line": 10, "fire": 0.22, "harass": 0.85, "chain": 0.95,
-		"parry": 0.52, "dodge": 0.3, "duck": 0.08, "hop": 0.05, "timing": 1.4, "nerve": 0.028, "hurry": 0.25, "flee": 0.9, "finish": 1.3, "patrol": 0.05},
+		"parry": 0.52, "dodge": 0.3, "duck": 0.08, "hop": 0.05, "timing": 1.4, "nerve": 0.028, "hurry": 0.25, "flee": 0.9, "finish": 1.3, "patrol": 0.05, "heal": 2.2},
 }
 ## En versus, le tempérament est tiré au sort : deux bots de même niveau ne jouent pas pareil.
 const MOODS := {
@@ -50,6 +51,7 @@ var rng := RandomNumberGenerator.new()
 var goal := ""
 var _target := -1
 var _cell := -1
+var _body := -1
 var _think_t := 0
 
 # Geste en cours : [départ, n° du lien, arrivée, geste, côté].
@@ -173,10 +175,15 @@ func _think(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> void:
 			_target = o.i
 	var o := _find(now, _target)
 	var here := nav.node_of(me)
+	_body = _fallen(sim, me)
 	var notes := {"patrouille": 0.4 * p.patrol + 0.15}
 	var chest := _best_chest(sim, me)
 	if chest >= 0:
 		notes.coffre = p.chest * (1.0 - Arena.delta(me.foot(), nav.foot_of(chest)).length() / 320.0)
+	if _body >= 0:
+		var gap := Arena.delta(me.foot(), sim.wizards[_body].foot()).length()
+		var danger: bool = not o.is_empty() and Arena.delta(me.center(), o.at).length() < 70.0
+		notes.soin = p.heal * (1.0 - gap / 500.0) * (0.55 if danger else 1.0) + (0.4 if gap < 30.0 else 0.0)
 	if not o.is_empty():
 		var at := _guess(sim, o)
 		var d := Arena.delta(me.chest(), at)
@@ -199,6 +206,7 @@ func _think(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> void:
 	goal = pick
 	match goal:
 		"coffre": _cell = chest
+		"soin": _cell = nav.node_below(sim.wizards[_body].center())
 		"presse", "acheve", "saute": _cell = nav.node_below(o.pos)
 		"place":
 			if changed or _cell < 0 or rng.randf() < 0.25:
@@ -213,6 +221,21 @@ func _think(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> void:
 		_cell = _stroll(nav, here)
 	elif p.floor and here >= 0 and _cell >= 0 and nav.nodes[_cell].y != nav.nodes[here].y:
 		_cell = _stroll(nav, here)
+
+
+## L'allié tombé le plus proche, ou -1.
+func _fallen(sim: MatchSim, me: Wizard) -> int:
+	if index >= sim.players or not sim.can_revive():
+		return -1
+	var out := -1
+	var best := INF
+	for i in sim.players:
+		var w := sim.wizards[i]
+		var l := Arena.delta(me.foot(), w.foot()).length()
+		if not w.alive and w.team == me.team and l < best:
+			best = l
+			out = i
+	return out
 
 
 func _best_chest(sim: MatchSim, me: Wizard) -> int:
@@ -277,7 +300,7 @@ func _defend(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	for s: Dictionary in now.s:
 		var key := [s.id, s.n]
 		alive[key] = true
-		if s.owner == index or sim.allies(s.owner, index):
+		if s.owner == index or sim.spares(s.owner, index):
 			continue
 		var travel: Vector2 = s.dir * s.speed * float(p.delay)
 		var at: Vector2 = s.pos + travel
@@ -381,7 +404,7 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 			eager = open
 	if aim == Vector2.ZERO and mod == "echo" and not p.level and rng.randf() < p.fire:
 		aim = _bank_shot(sim, me, now)
-	if aim == Vector2.ZERO:
+	if aim == Vector2.ZERO or not _line_free(sim, me, aim):
 		return 0
 	var want: float = maxf(p.fire, p.chain) if eager else p.fire
 	if not lethal:
@@ -394,6 +417,17 @@ func _attack(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 	if p.level:
 		o = 0 if aim.x > 0.0 else 4
 	return Intent.SPELL | Intent.from_dir(Vector2i(Vector2.from_angle(o * PI / 4.0).round()))
+
+
+## Avec le tir allié, on ne tire pas à travers un coéquipier.
+func _line_free(sim: MatchSim, me: Wizard, aim: Vector2) -> bool:
+	for w in sim.wizards:
+		if w.alive and sim.allies(index, w.index) and not sim.spares(index, w.index):
+			var d := Arena.delta(me.chest(), w.center())
+			var along := d.dot(aim.normalized())
+			if along > 0.0 and along < aim.length() + 40.0 and absf(d.cross(aim.normalized())) < 14.0:
+				return false
+	return true
 
 
 ## Logchi : un seul mur entre le lanceur et sa cible ?
@@ -439,7 +473,7 @@ func _bank_shot(sim: MatchSim, me: Wizard, now: Dictionary) -> Vector2:
 func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	if _pounce > 0:
 		return _pouncing(sim, me, now)
-	if me.ikaros_t > 0 and _cell >= 0:
+	if me.ikaros and _cell >= 0:
 		var wing := _fly(sim, me, nav)
 		if wing >= 0:
 			return wing
@@ -451,6 +485,10 @@ func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	if here < 0:
 		return Intent.RIGHT if me.facing > 0 else Intent.LEFT
 	_unstick(me, nav, here)
+	if goal == "soin" and _body >= 0 and not sim.wizards[_body].alive:
+		var gap := Arena.delta(me.foot(), sim.wizards[_body].foot())
+		if absf(gap.x) < sim.t.revive_reach - 6.0 and absf(gap.y) < 12.0:
+			return 0   # il reste à côté, le temps qu'il se relève
 	if goal == "saute" and _start_pounce(sim, me, now):
 		return Intent.JUMP
 	if _cell < 0 or _cell == here:
@@ -503,7 +541,7 @@ func _continue(me: Wizard, nav: Nav) -> int:
 		_move = []
 		return 0
 	var out := Nav.control(_move[3], _move[4], me, _k)
-	if me.ikaros_t > 0 and _left and Arena.delta(me.foot(), nav.foot_of(_move[2])).y > 12.0:
+	if me.ikaros and _left and Arena.delta(me.foot(), nav.foot_of(_move[2])).y > 12.0:
 		out &= ~Intent.JUMP   # avec des ailes, le même saut monterait sans fin
 	return out
 

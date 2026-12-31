@@ -13,6 +13,11 @@ var lives := 1
 var max_lives := 1
 var windup := 0       ## adversaires : ticks de geste avant que le sort ne parte
 var cast_t := 0
+var pushed := false    ## projeté par Othisi : un mur ou une chute l'assomme
+var drop := 0.0        ## hauteur de chute depuis la poussée
+var revive_t := 0      ## tombé : progrès de la réanimation
+var down_t := 0        ## tombé : depuis combien de ticks
+var ground := Vector2i.ZERO   ## dernier appui (coin gauche des pieds)
 var cast_dir := Vector2i.ZERO
 var assisted := true  ## aide à la visée et guidage
 var ward := false     ## Gardien : bouclier levé en marchant, brisé par le premier sort
@@ -50,11 +55,11 @@ var invuln_t := 0
 # Bonus ramassés.
 var spell_mod := ""   ## pour le prochain Keravnos
 var aigis := false
-var swap_ready := false
-var skia_t := 0
+var phygi := false
+var skia := false
 var reveal_t := 0
-var hermes_t := 0
-var ikaros_t := 0
+var hermes := false
+var ikaros := false
 
 # Pour choisir l'animation.
 var lethal_anim := 0
@@ -97,7 +102,7 @@ func lethal_ready() -> bool:
 
 
 func is_visible() -> bool:
-	return skia_t <= 0 or reveal_t > 0
+	return not skia or reveal_t > 0
 
 
 ## Le Gardien arrête-t-il ce qui vient de cette direction ?
@@ -112,30 +117,19 @@ func ward_hit(sim: MatchSim, s: Spell) -> void:
 	sim.emit("blocage", {"joueur": index, "de": s.owner, "sort": s.id, "pos": s.pos, "mortel": s.lethal, "ecart": 0})
 
 
-func give(sim: MatchSim, bonus: String) -> void:
+func give(bonus: String) -> void:
 	match bonus:
-		"skia": skia_t = sim.t.skia_ticks
-		"hermes": hermes_t = sim.t.hermes_ticks
-		"ikaros": ikaros_t = sim.t.ikaros_ticks
-		"aigis": aigis = true
-		"metathesi": swap_ready = true
+		"skia", "hermes", "ikaros", "aigis", "phygi": set(bonus, true)
 		_: spell_mod = bonus   # un seul modificateur de sort à la fois
-
-
-## Bonus qui s'use avec le temps, et non d'un coup.
-func has_timed(bonus: String) -> bool:
-	return bonus in ["skia", "hermes", "ikaros"]
 
 
 ## Bonus actifs, pour l'affichage.
 func bonuses() -> Array[String]:
 	var out: Array[String] = []
 	if spell_mod != "": out.append(spell_mod)
-	if aigis: out.append("aigis")
-	if swap_ready: out.append("metathesi")
-	if skia_t > 0: out.append("skia")
-	if hermes_t > 0: out.append("hermes")
-	if ikaros_t > 0: out.append("ikaros")
+	for b in Mods.of_type("joueur"):
+		if get(b):
+			out.append(b)
 	return out
 
 
@@ -145,6 +139,10 @@ func step(sim: MatchSim, mask: int) -> void:
 	prev = mask
 	_timers(sim)
 	if not alive:
+		down_t += 1
+		if down_t % 90 == 0 and not on_ground:
+			put(sim.arena, ground)   # tombé dans le vide sans fin : on doit pouvoir le relever
+			vx = 0.0
 		vx = move_toward(vx, 0.0, 0.05)
 		vy = minf(vy + sim.gravity(), t.max_fall)
 		_move(sim)
@@ -175,12 +173,22 @@ func step(sim: MatchSim, mask: int) -> void:
 		dive = false
 		sliding = false
 		stand(sim.arena)
-		stun_t -= 1
+		if stun_t > 1 or on_ground or not pushed:   # projeté en l'air, il ne se reprend qu'au sol
+			stun_t -= 1
 		if stun_t == 0:
 			stun_immune = t.stun_immunity
+			pushed = false
 		vx = move_toward(vx, 0.0, t.stun_friction * _grip(sim) if on_ground else 0.08)
 		vy = minf(vy + sim.gravity(), t.max_fall)
+		var speed := vx
+		drop = maxf(0.0, drop + vy)
 		_move(sim)
+		if pushed and vx == 0.0 and absf(speed) >= t.slam_speed and sim.arena.rect_hits(x + int(signf(speed)), y, WIDTH, height):
+			_slam(sim, "mur", speed)
+		elif pushed and on_ground and drop >= t.slam_drop:
+			_slam(sim, "sol", speed)
+		elif on_ground:
+			drop = 0.0
 		return
 
 	if ledge != 0 and (vx != 0.0 or vy != 0.0):
@@ -255,10 +263,7 @@ func _timers(sim: MatchSim) -> void:
 	bump_cd = maxi(bump_cd - 1, 0)
 	portal_cd = maxi(portal_cd - 1, 0)
 	invuln_t = maxi(invuln_t - 1, 0)
-	skia_t = maxi(skia_t - 1, 0)
 	reveal_t = maxi(reveal_t - 1, 0)
-	hermes_t = maxi(hermes_t - 1, 0)
-	ikaros_t = maxi(ikaros_t - 1, 0)
 	if lethal_cd > 0:
 		lethal_cd -= 1
 		if lethal_cd == 0 and alive:
@@ -330,40 +335,21 @@ func _start_dash(sim: MatchSim, d: Vector2i) -> void:
 	rx = 0.0
 	ry = 0.0
 	sim.emit("dash", {"joueur": index, "dir": dash_dir, "glissade": sliding})
-	if swap_ready:
-		_swap(sim)
 
 
-## Metathesi : échange de place avec le rival le plus proche.
-func _swap(sim: MatchSim) -> void:
-	var foe: Wizard = null
-	for w in sim.wizards:
-		if w != self and w.alive and not sim.allies(index, w.index) and (foe == null or Arena.delta(center(), w.center()).length() < Arena.delta(center(), foe.center()).length()):
-			foe = w
-	if foe == null:
-		return
-	swap_ready = false
-	var here := Vector2i(x, y + height)
-	_put(sim.arena, Vector2i(foe.x, foe.y + foe.height))
-	foe._put(sim.arena, here)
-	foe.ledge = 0
-	foe.dive = false
-	foe.sliding = false
-	sliding = false
-	dash_t = 0
-	vx = 0.0
-	vy = 0.0
-	foe.vx = 0.0
-	foe.vy = 0.0
-	foe.dash_t = 0
-	foe.on_ground = false
+## Choc violent après une poussée : assommé, à la merci du tir suivant.
+func _slam(sim: MatchSim, against: String, speed: float) -> void:
+	pushed = false
+	drop = 0.0
+	stun_t = sim.t.slam_stun
+	vx = -signf(speed) * 0.9 if against == "mur" else 0.0
+	vy = -1.3
 	on_ground = false
-	invuln_t = 8
-	sim.emit("echange", {"joueur": index, "avec": foe.index, "pos": center(), "vers": foe.center()})
+	sim.emit("assomme", {"joueur": index, "contre": against, "pos": center() + Vector2(signf(speed) * 5.0, 0) if against == "mur" else foot()})
 
 
 ## Pose les pieds à cet endroit (x du coin gauche, y du sol), accroupi si c'est trop bas pour tenir debout.
-func _put(a: Arena, at: Vector2i) -> void:
+func put(a: Arena, at: Vector2i) -> void:
 	x = at.x
 	low = a.rect_hits(at.x, at.y - HEIGHT, WIDTH, HEIGHT)
 	height = LOW_HEIGHT if low else HEIGHT
@@ -373,7 +359,7 @@ func _put(a: Arena, at: Vector2i) -> void:
 func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 	var t := sim.t
 	var g := sim.gravity()
-	var boost := t.hermes_speed if hermes_t > 0 else 1.0
+	var boost := t.hermes_speed if hermes else 1.0
 	if move_lock == 0:
 		var target := d.x * t.run_speed * boost
 		if low and on_ground:
@@ -400,7 +386,7 @@ func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 		vy = minf(vy + g, t.wall_slide_speed)
 	else:
 		vy = minf(vy + g, t.fast_fall if d.y > 0 else t.max_fall)
-	if ikaros_t > 0 and mask & Intent.JUMP:
+	if ikaros and mask & Intent.JUMP:
 		vy = maxf(vy - t.ikaros_lift, minf(vy, -t.ikaros_speed))
 
 
@@ -456,6 +442,7 @@ func _move(sim: MatchSim) -> void:
 		stand(a)
 		sim.emit("ressort", {"joueur": index, "pos": foot()})
 	if on_ground:
+		ground = Vector2i(x, y + height)
 		if not was and alive:
 			sim.emit("plongeon" if diving() else "atterrit", {"joueur": index})
 		dive = false
@@ -574,6 +561,10 @@ func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 	dive = false
 	cast_t = 0
 	sim.reward(by, index)
+	if aigis:
+		_break_aigis(sim, by, "sort_faible", dir)
+		return
+	_lose_bonuses(sim, by)
 	if frozen_t > 0:
 		shatter(sim, by)
 		return
@@ -585,7 +576,9 @@ func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 		on_ground = false
 		# Déjà sonné, on ne peut pas l'être indéfiniment.
 		if stun_t == 0:
-			stun_t = sim.t.push_stun_short if stun_immune > 0 else sim.t.push_stun
+			pushed = stun_immune == 0
+			drop = 0.0
+			stun_t = sim.t.push_stun if pushed else sim.t.push_stun_short
 		sim.emit("othisi", {"joueur": index, "par": by, "pos": center()})
 	else:
 		frozen_t = sim.t.freeze_ticks
@@ -598,18 +591,52 @@ func shatter(sim: MatchSim, by: int) -> void:
 	strike(sim, by, "statue", Vector2.ZERO)
 
 
-## Coup mortel. Aigis absorbe tout sauf un écrasement, et son porteur doit recharger.
+## Un sort faible reçu chasse les bonus durables. C'est la seule façon de les perdre en vie.
+func _lose_bonuses(sim: MatchSim, by: int) -> void:
+	var lost: Array[String] = []
+	for b: String in ["skia", "hermes", "ikaros"]:
+		if get(b):
+			set(b, false)
+			lost.append(b)
+	if not lost.is_empty():
+		sim.emit("bonus_perdu", {"joueur": index, "par": by, "bonus": lost, "pos": center()})
+
+
+func _break_aigis(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
+	aigis = false
+	lethal_cd = maxi(lethal_cd, sim.lethal_cooldown(index))
+	if frozen_t > 0:
+		frozen_t = 0
+		freeze_immune = sim.t.freeze_immunity
+	invuln_t = sim.t.aigis_grace
+	vx = dir.x * 2.0
+	vy = -1.5
+	sim.emit("aigis_brise", {"joueur": index, "par": by, "cause": cause, "pos": center()})
+
+
+## Phygi : un dash part tout seul, dans la direction tenue, sinon à travers l'attaque.
+func _escape(sim: MatchSim, by: int, dir: Vector2) -> void:
+	phygi = false
+	var held := Intent.dir(prev)
+	dash_dir = Vector2(held).normalized() if held != Vector2i.ZERO else Vector2(-signf(dir.x) if dir.x != 0.0 else float(facing), 0)
+	if sim.arena.rect_hits(x + roundi(dash_dir.x * 12.0), y + roundi(dash_dir.y * 12.0), WIDTH, height):
+		dash_dir = -dash_dir if held != Vector2i.ZERO else Vector2.UP
+	dash_t = sim.t.dash_ticks
+	invuln_t = sim.t.dash_ticks + sim.t.phygi_grace
+	ledge = 0
+	dive = false
+	sliding = false
+	shield_age = -1
+	cast_t = 0
+	sim.emit("evasion", {"joueur": index, "par": by, "pos": center(), "dir": dash_dir})
+
+
+## Coup mortel. Phygi l'esquive si le mage est libre de ses mouvements ; Aigis arrête tout sauf un écrasement.
 func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
-	if aigis and cause != "ecrasement":
-		aigis = false
-		lethal_cd = maxi(lethal_cd, sim.lethal_cooldown(index))
-		if frozen_t > 0:
-			frozen_t = 0
-			freeze_immune = sim.t.freeze_immunity
-		invuln_t = sim.t.aigis_grace
-		vx = dir.x * 2.0
-		vy = -1.5
-		sim.emit("aigis_brise", {"joueur": index, "par": by, "cause": cause, "pos": center()})
+	if phygi and frozen_t == 0 and stun_t == 0:
+		_escape(sim, by, dir)
+	elif aigis and cause != "ecrasement":
+		_break_aigis(sim, by, cause, dir)
 	elif lives > 1:
 		lives -= 1
 		if frozen_t > 0:
@@ -629,8 +656,10 @@ func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 	alive = false
 	cast_t = 0
-	if sim.survival and team != 0 and by < sim.players:
-		sim.kills[by] += 1
+	pushed = false
+	revive_t = 0
+	down_t = 0
+	sim.count_kill(by, index)
 	ledge = 0
 	dive = false
 	sliding = false
@@ -646,5 +675,4 @@ func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 
 func state() -> Array:
 	return [team, kind, lives, cast_t, ward_cd, spawn_t, height, ledge, dive, sliding, x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
-		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, spell_mod, aigis, swap_ready,
-		skia_t, hermes_t, ikaros_t]
+		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, pushed, revive_t, bonuses()]

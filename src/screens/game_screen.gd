@@ -16,18 +16,21 @@ var _freeze := 0        # images figées à l'impact
 var _slow := 0          # images au ralenti
 var _bug_notice := 0.0
 var _choice := 0
+var _points := 5
 var _help: HelpScreen
 var _overlay := Node2D.new()
 var _record := false
+var on_quit: Callable          ## vide : retour au salon
 
 
 func _init(p_players: Array, points: int, seed_value: int, options := {}) -> void:
 	players = p_players
+	_points = points
 	sim = MatchSim.new(seed_value, players.size(), points, null, options)
 	_masks.resize(players.size())
 	for i in players.size():
 		if players[i].device == "robot":
-			_robots[i] = Bot.new(i, seed_value, players[i].get("niveau", "moyen"))
+			_robots[i] = Bot.new(i, seed_value, str(players[i].get("niveau", "moyen")))
 
 
 func _ready() -> void:
@@ -35,7 +38,8 @@ func _ready() -> void:
 	add_child(_overlay)
 	_overlay.draw.connect(_draw_overlay)
 	view.setup(sim, players)
-	log_file = CombatLog.new(sim, players.map(func(p: Dictionary) -> Dictionary: return {"skin": p.skin, "couleur": p.couleur, "appareil": p.device, "niveau": p.get("niveau", "")}))
+	log_file = CombatLog.new(sim, players.map(func(p: Dictionary) -> Dictionary: return {"skin": p.skin, "couleur": p.couleur, "appareil": p.device, "niveau": p.get("niveau", "")}),
+		CombatLog.folder().path_join("bots") if _robots.size() == players.size() else "")   # les combats de bots n'effacent pas les tiens
 	for p: Dictionary in players:   # l'appui qui a lancé le match ne doit pas compter
 		main.hub.sample(p.device)
 	Input.joy_connection_changed.connect(_joy_changed)
@@ -140,7 +144,9 @@ func on_press(device: String, mask: int) -> void:
 		_help.on_press(device, mask)
 	elif sim.phase == MatchSim.Phase.OVER:
 		if mask & Intent.JUMP:
-			main.go(GameScreen.new(players, sim.points_to_win, main.take_seed(), sim.options))
+			var again := GameScreen.new(players, _points, main.take_seed(), sim.options)
+			again.on_quit = on_quit
+			main.go(again)
 		elif mask & Intent.PROTECT:
 			_to_lobby()
 	elif paused:
@@ -157,6 +163,9 @@ func on_press(device: String, mask: int) -> void:
 
 
 func _to_lobby() -> void:
+	if on_quit.is_valid():
+		on_quit.call()
+		return
 	main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
 
 
@@ -179,7 +188,7 @@ func pause_lines() -> Array:
 	for bus: String in main.sound.volumes:
 		out.append(["%s   ‹ %d ›" % [bus, main.sound.volumes[bus]], null, bus])
 	out.append(["Aide", _open_help])
-	out.append(["Retour au salon", _to_lobby])
+	out.append(["Retour au menu" if on_quit.is_valid() else "Retour au salon", _to_lobby])
 	if OS.has_feature("web"):   # dans un navigateur, le dossier des logs n'est pas accessible
 		out.append(["Télécharger le log du combat", log_file.download])
 	return out
@@ -197,8 +206,8 @@ func _draw_overlay() -> void:
 		UI.text(_overlay, Vector2(192, 136), "Saut : recommencer", 10, UI.INK, 0)
 		UI.text(_overlay, Vector2(192, 152), "Protection : retour au salon", 10, UI.DIM, 0)
 	elif sim.phase == MatchSim.Phase.OVER:
-		UI.panel(_overlay, Rect2(92, 60, 200, 96), view.color(sim.winner))
-		UI.text(_overlay, Vector2(192, 90), "J%d GAGNE LE DUEL" % (sim.winner + 1), 16, view.color(sim.winner), 0)
+		UI.panel(_overlay, Rect2(92, 60, 200, 96), view.winner_color())
+		UI.text(_overlay, Vector2(192, 90), view.winner_name() + " gagne !", 16, view.winner_color(), 0)
 		UI.text(_overlay, Vector2(192, 118), "Saut : revanche", 10, UI.INK, 0)
 		UI.text(_overlay, Vector2(192, 134), "Protection : retour au salon", 10, UI.DIM, 0)
 	elif paused:

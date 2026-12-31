@@ -15,13 +15,14 @@ var phase := Phase.INTRO
 var phase_t := 0
 var round_no := 0
 var locked := false            ## résultat de manche figé : plus de dégâts
-var winner := -1               ## vainqueur de la dernière manche, ou du match
-var scores := PackedInt32Array()
+var winner := -1               ## équipe gagnante de la dernière manche, ou du match. Hors équipes, équipe = joueur
+var scores := PackedInt32Array()   ## par équipe
 var wizards: Array[Wizard] = []
 var spells: Array[Spell] = []
 var arena: Arena
 var events: Array[Dictionary] = []   ## événements du dernier tick
-var options := {}              ## {"coffres": bool, "arenes": bool, "durables": [bonus permanent par joueur], ...}
+var options := {}              ## coffres, arenes : bool. regle : "dernier" (défaut), "melee" ou "equipes".
+							   ## equipes : [équipe par joueur], reanimer et tir_allie : bool. durables : [bonus par joueur]
 var chests: Array[Chest] = []
 var arena_mod := ""            ## modificateur de cette manche (voir Mods)
 var portals: Array[Vector2] = []
@@ -96,12 +97,48 @@ func arena_seed(n: int) -> int:
 
 ## Prépare la prochaine arène pendant que celle-ci se joue. Sans effet sur le résultat.
 func prepare_next(budget_us: int) -> void:
-	if points_to_win > 0:
+	if points_to_win > 0 and not melee():
 		ArenaGen.prepare(arena_seed(round_no + 1), special_tiles(), budget_us)
 
 
 func special_tiles() -> bool:
 	return options.get("arenes", false)
+
+
+func rule() -> String:
+	return options.get("regle", "dernier")
+
+
+func melee() -> bool:
+	return rule() == "melee" and survival == null
+
+
+func team_play() -> bool:
+	return rule() == "equipes" and survival == null
+
+
+## Un allié debout à côté d'un corps peut-il le relever ?
+func can_revive() -> bool:
+	return players > 1 if survival else team_play() and options.get("reanimer", true)
+
+
+## Équipes encore debout.
+func teams_alive() -> Array[int]:
+	var out: Array[int] = []
+	for i in players:
+		if wizards[i].alive and not wizards[i].team in out:
+			out.append(wizards[i].team)
+	return out
+
+
+func count_kill(by: int, victim: int) -> void:
+	if survival:
+		if victim >= players and by < players:
+			kills[by] += 1
+	elif by != victim and not allies(by, victim):
+		kills[by] += 1
+	if melee():
+		scores[by] = maxi(0, scores[by] + (1 if by != victim else -1))
 
 
 func alive_count() -> int:
@@ -126,20 +163,31 @@ func _start_round() -> void:
 	arena = ArenaGen.generate(arena_seed(round_no), special_tiles())
 	_rng.seed = hash([seed_value, round_no, "bonus"])
 	var mod := ""
-	if options.get("arenes", false) and round_no > 1 and _rng.randf() < t.arena_mod_chance:
+	if options.get("arenes", false) and (round_no > 1 or melee()) and _rng.randf() < t.arena_mod_chance:
 		var pool := Mods.of_type("arene")
 		mod = pool[_rng.randi() % pool.size()]
 	set_arena_mod(mod)
-	var count := scores.size()
-	for i in count:
+	var teams: Array = options.get("equipes", [])
+	for i in players:
 		var w := Wizard.new()
 		w.index = i
-		w.team = 0 if survival else i
-		var stride := 2 if count == 2 else 1
-		w.place(arena.spawns[(i * stride + round_no - 1) % 4])
+		w.team = 0 if survival else (int(teams[i]) if team_play() else i)
 		w.on_ground = true
 		wizards.append(w)
+	for i in players:
+		wizards[i].place(arena.spawns[_start_slot(i)])
+		wizards[i].ground = Vector2i(wizards[i].x, wizards[i].y + wizards[i].height)
 	emit("manche", {"numero": round_no, "arene": arena_mod})
+
+
+## Départ : les places 0 et 1 sont à gauche, 2 et 3 à droite. Une équipe par côté.
+func _start_slot(i: int) -> int:
+	if team_play():
+		var rank := 0
+		for k in i:
+			rank += int(wizards[k].team == wizards[i].team)
+		return ((rank if wizards[i].team == 0 else 3 - rank) + 2 * (round_no - 1)) % 4
+	return (i * (2 if players == 2 else 1) + round_no - 1) % 4
 
 
 func step(intents: PackedInt32Array) -> void:
@@ -171,7 +219,9 @@ func step(intents: PackedInt32Array) -> void:
 					phase = Phase.ROUND_END
 					phase_t = 0
 				return
-			if alive_count() <= 1:
+			if melee():
+				_melee()
+			elif teams_alive().size() <= 1:
 				phase = Phase.ROUND_END
 				phase_t = 0
 			elif phase_t >= t.round_limit:
@@ -185,7 +235,7 @@ func step(intents: PackedInt32Array) -> void:
 					phase = Phase.OVER
 					emit("defaite", {"vague": survival.wave, "victimes": Array(kills)})
 				return
-			if phase_t == t.settle_ticks:
+			if phase_t == t.settle_ticks and not melee():
 				_settle()
 			elif phase_t >= t.round_end_ticks:
 				if winner >= 0 and scores[winner] >= points_to_win:
@@ -198,12 +248,61 @@ func step(intents: PackedInt32Array) -> void:
 
 func _settle() -> void:
 	locked = true
-	if alive_count() == 1:
-		for w in wizards:
-			if w.alive:
-				winner = w.index
+	var left := teams_alive()
+	if left.size() == 1:
+		winner = left[0]
 		scores[winner] += 1
 	emit("fin_manche", {"gagnant": winner, "scores": Array(scores)})
+
+
+## Mêlée : on revient sans cesse ; le premier au compte gagne, ou le meneur une fois le temps écoulé.
+func _melee() -> void:
+	for w in wizards:
+		if not w.alive and w.down_t >= t.respawn_ticks:
+			respawn(w.index, quiet_cell(w.team, _rng))
+			wizards[w.index].invuln_t = t.revive_grace
+			emit("retour", {"joueur": w.index, "pos": wizards[w.index].center()})
+	var top := -1
+	var tie := false
+	for i in players:
+		if top < 0 or scores[i] > scores[top]:
+			top = i
+			tie = false
+		elif scores[i] == scores[top]:
+			tie = true
+	if not tie and (scores[top] >= points_to_win or phase_t >= t.melee_limit):
+		winner = top
+		locked = true
+		points_to_win = scores[top]
+		phase = Phase.ROUND_END
+		phase_t = 0
+		emit("fin_manche", {"gagnant": winner, "scores": Array(scores)})
+
+
+## Un allié debout à côté d'un corps le relève. S'il s'écarte, le progrès retombe.
+func _revive() -> void:
+	if not can_revive() or locked:
+		return
+	for i in players:
+		var body := wizards[i]
+		if body.alive:
+			continue
+		var helper := -1
+		for w in wizards:
+			var d := Arena.delta(body.foot(), w.foot())
+			if w.alive and w.index < players and w.team == body.team and w.stun_t == 0 and w.frozen_t == 0 and absf(d.x) < t.revive_reach and absf(d.y) < 14.0:
+				helper = w.index
+		body.revive_t = body.revive_t + 1 if helper >= 0 else maxi(0, body.revive_t - 2)
+		if body.revive_t >= t.revive_ticks:
+			var w := Wizard.new()
+			w.index = i
+			w.team = body.team
+			w.put(arena, Vector2i(body.x, body.y + body.height))
+			w.ground = body.ground
+			w.facing = body.facing
+			w.invuln_t = t.revive_grace
+			wizards[i] = w
+			emit("retour", {"joueur": i, "par": helper, "pos": w.center()})
 
 
 func _world(intents: PackedInt32Array) -> void:
@@ -216,22 +315,23 @@ func _world(intents: PackedInt32Array) -> void:
 	_tiles()
 	_clashes()
 	_contacts()
+	_revive()
 	_chests()
 	spells = spells.filter(func(s: Spell) -> bool: return not s.dead)
 
 
-## Essais et banc d'essai : un bonus qui ne s'épuise pas. Aigis et Metathesi reviennent après un délai.
+## Essais et banc d'essai : un bonus de sort ne s'épuise pas, un bonus de sorcier perdu revient après un délai.
 func _durables() -> void:
 	var given: Array = options.get("durables", [])
 	for i in given.size():
 		var w := wizards[i]
-		if given[i] == "" or not w.alive or given[i] in w.bonuses() and not w.has_timed(given[i]):
+		if given[i] == "" or not w.alive or given[i] in w.bonuses():
 			_spare[i] = 0
 			continue
-		var wait := t.durable_delay * (3 if given[i] == "aigis" else 1)
-		_spare[i] = _spare.get(i, wait) + 1
-		if w.has_timed(given[i]) or Mods.ALL[given[i]].type == "sort" or _spare[i] > wait:
-			w.give(self, given[i])
+		_spare[i] = _spare.get(i, t.durable_delay) + 1
+		if Mods.ALL[given[i]].type == "sort" or _spare[i] > t.durable_delay:
+			w.give(given[i])
+
 
 
 ## Dalles fragiles : on les fissure en marchant dessus, elles cèdent, puis se reforment.
@@ -394,7 +494,7 @@ func explode(pos: Vector2, by: int) -> void:
 	emit("explosion", {"joueur": by, "pos": pos})
 	for w in wizards:
 		var d := Arena.delta(pos, w.center())
-		if allies(by, w.index):
+		if spares(by, w.index):
 			continue
 		if w.index == by and w.alive and d.length() <= t.ekrixi_radius + 5.0:
 			# Son propre souffle propulse le lanceur : de quoi s'envoler, pas mourir.
@@ -419,9 +519,13 @@ func explode(pos: Vector2, by: int) -> void:
 
 # --- Camps ---
 
-## Les sorts d'un mage traversent ses alliés (mais pas lui-même).
 func allies(owner: int, index: int) -> bool:
 	return owner != index and wizards[owner].team == wizards[index].team
+
+
+## Les sorts d'un mage traversent ses alliés, sauf si le tir allié est permis.
+func spares(owner: int, index: int) -> bool:
+	return allies(owner, index) and not (team_play() and options.get("tir_allie", false))
 
 
 ## Centres des cibles visibles pour ce lanceur : aide à la visée et guidage.
@@ -435,7 +539,7 @@ func targets(owner: int, low := false) -> Array[Vector2]:
 
 ## Sort faible réussi : le mortel du lanceur est prêt aussitôt.
 func reward(by: int, victim: int) -> void:
-	if by == victim or not wizards[by].alive:
+	if by == victim or allies(by, victim) or not wizards[by].alive:
 		return
 	var w := wizards[by]
 	w.nuisance_cd = mini(w.nuisance_cd, t.nuisance_chain)
@@ -454,8 +558,9 @@ func change_arena() -> void:
 	var old := wizards.slice(0, players)
 	_start_round()
 	for w: Wizard in old:
-		wizards[w.index].spell_mod = w.spell_mod
-		wizards[w.index].aigis = w.aigis
+		if w.alive:
+			for b in w.bonuses():
+				wizards[w.index].give(b)
 
 
 # --- Pour les bots ---
@@ -539,13 +644,37 @@ func portal_exit(p: Vector2) -> Vector2:
 	return Vector2.INF
 
 
-## Entraînement et survie : remet un mage en jeu à sa place de départ.
-func respawn(i: int) -> void:
+## Remet un mage en jeu, à cette case ou à sa place de départ.
+func respawn(i: int, cell := Vector2i(-1, -1)) -> void:
 	var w := Wizard.new()
 	w.index = i
 	w.team = wizards[i].team
-	w.place(arena.spawns[(i * 2 if players == 2 else i) % 4])
+	w.place(cell if cell.x >= 0 else arena.spawns[(i * 2 if players == 2 else i) % 4])
+	w.ground = Vector2i(w.x, w.y + w.height)
 	wizards[i] = w
+
+
+## Case loin des rivaux de cette équipe, et si possible hors de leur vue.
+func quiet_cell(team: int, rng: RandomNumberGenerator) -> Vector2i:
+	var far: Array[Vector2i] = []
+	var hidden: Array[Vector2i] = []
+	for cell in ArenaGen.standables(arena):
+		var close := false
+		var watched := false
+		for o in wizards:
+			if not o.alive or o.team == team:
+				continue
+			var d := Arena.delta(Vector2((cell.x + 0.5) * Arena.TILE, cell.y * Arena.TILE), o.center())
+			close = close or d.length() <= 80.0
+			watched = watched or arena.ray_clear(o.center(), -d)
+		if not close:
+			far.append(cell)
+			if not watched:
+				hidden.append(cell)
+	var spots := hidden if not hidden.is_empty() else far
+	if spots.is_empty():
+		spots = ArenaGen.standables(arena)
+	return spots[rng.randi() % spots.size()]
 
 
 # --- Coffres ---
@@ -558,7 +687,7 @@ func _chests() -> void:
 		for w in wizards:
 			if w.alive and w.index < players and c.touches(w):
 				chests.erase(c)
-				w.give(self, c.bonus)
+				w.give(c.bonus)
 				emit("coffre_ouvert", {"joueur": w.index, "bonus": c.bonus, "pos": c.pos})
 				break
 
@@ -592,7 +721,7 @@ func checksum() -> int:
 	for c in chests:
 		all.append([c.pos.x, c.pos.y, c.bonus])
 	all.append(arena_mod)
-	all.append([arena.cracks, arena.broken])
+	all.append([arena.cracks, arena.broken, Array(kills)])
 	if survival:
 		all.append([survival.wave, survival.pause_t, survival.queue.size(), Array(kills)])
 	return hash(all)
