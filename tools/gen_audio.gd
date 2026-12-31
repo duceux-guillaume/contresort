@@ -19,14 +19,13 @@ func _init() -> void:
 		_check_tuning()
 		quit()
 		return
-	if "--nouveaux" in OS.get_cmdline_user_args():
-		_survival_effects()
-		quit()
-		return
 	_effects()
 	_survival_effects()
-	_combat()
-	_menu()
+	_move_effects()
+	if _wanted("res://assets/musique/combat.ogg"):
+		_combat()
+	if _wanted("res://assets/musique/menu.ogg"):
+		_menu()
 	quit()
 
 
@@ -108,7 +107,14 @@ func _layer(out: PackedFloat32Array, o: Dictionary) -> void:
 		out[start + i] += v * env * vol
 
 
+## Un son existant n'est refait qu'avec --tout : tes remplacements sont à l'abri.
+func _wanted(path: String) -> bool:
+	return "--tout" in OS.get_cmdline_user_args() or not FileAccess.file_exists(path)
+
+
 func _sfx(name: String, layers: Array, peak := 0.8) -> void:
+	if not _wanted("res://assets/sons/%s.wav" % name):
+		return
 	var out := PackedFloat32Array()
 	for l: Dictionary in layers:
 		_layer(out, l)
@@ -163,6 +169,12 @@ func _effects() -> void:
 	_sfx("valider", [{"dur": 0.08, "f0": 740, "vol": 0.4}, {"dur": 0.16, "f0": 1108.7, "vol": 0.4, "at": 0.06}], 0.3)
 	_sfx("retour", [{"dur": 0.08, "f0": 660, "vol": 0.4}, {"dur": 0.14, "f0": 440, "vol": 0.4, "at": 0.06}], 0.3)
 	_sfx("bug", [{"dur": 0.1, "f0": 1000, "vol": 0.4}, {"dur": 0.1, "f0": 1000, "vol": 0.4, "at": 0.14}], 0.35)
+
+
+func _move_effects() -> void:
+	_sfx("rebord", [{"dur": 0.07, "f0": 300, "f1": 190, "vol": 0.5}, {"dur": 0.05, "noise": 1.0, "cut": 0.3, "vol": 0.7}], 0.35)
+	_sfx("plongeon", [{"dur": 0.25, "f0": 120, "f1": 45, "vol": 1.0}, {"dur": 0.15, "noise": 1.0, "cut": 0.15, "vol": 1.0}], 0.6)
+	_sfx("glissade", [{"dur": 0.32, "noise": 1.0, "cut": 0.45, "vol": 0.8, "att": 0.03, "pow": 1.3}, {"dur": 0.25, "f0": 420, "f1": 200, "vol": 0.2}], 0.42)
 
 
 func _survival_effects() -> void:

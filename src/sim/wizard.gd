@@ -3,9 +3,15 @@ class_name Wizard extends Body
 
 const WIDTH := 8
 const HEIGHT := 14
+const LOW_HEIGHT := 6     ## accroupi : les tirs horizontaux passent au-dessus
 
 var index := 0
 var wall := 0         ## côté du mur contre lequel on glisse
+var low := false      ## accroupi ou en glissade
+var sliding := false
+var dive := false     ## plongeon après un dash vers le bas
+var ledge := 0        ## côté du rebord auquel on est accroché
+var ledge_cd := 0
 var prev := 0         ## commandes du tick précédent
 
 var coyote := 0
@@ -42,6 +48,36 @@ var ikaros_t := 0
 var lethal_anim := 0
 var nuisance_anim := 0
 var parry_anim := 0
+
+
+## Hauteur de poitrine : c'est de là que partent les sorts et c'est là que vise l'aide.
+func chest() -> Vector2:
+	return foot() - Vector2(0, 4 if low else 10)
+
+
+## Point visé par les tirs debout : un mage accroupi est donc manqué.
+func target_point() -> Vector2:
+	return foot() - Vector2(0, 10)
+
+
+func crouch() -> void:
+	if not low:
+		low = true
+		height = LOW_HEIGHT
+		y += HEIGHT - LOW_HEIGHT
+
+
+## Se redresse si le plafond le permet.
+func stand(a: Arena) -> void:
+	if low and not a.rect_hits(x, y - (HEIGHT - LOW_HEIGHT), WIDTH, HEIGHT):
+		low = false
+		height = HEIGHT
+		y = posmod(y - (HEIGHT - LOW_HEIGHT), Arena.H)
+
+
+## Plongeon : dash vers le bas, puis chute rapide jusqu'au sol. Écrase ce qu'il touche.
+func diving() -> bool:
+	return dive or (dash_t > 0 and dash_dir.y > 0.9)
 
 
 func lethal_ready() -> bool:
@@ -97,6 +133,10 @@ func step(sim: MatchSim, mask: int) -> void:
 	if pressed & Intent.JUMP:
 		jump_buf = t.jump_buffer_ticks
 	if stun_t > 0:
+		ledge = 0
+		dive = false
+		sliding = false
+		stand(sim.arena)
 		stun_t -= 1
 		if stun_t == 0:
 			stun_immune = t.stun_immunity
@@ -105,8 +145,17 @@ func step(sim: MatchSim, mask: int) -> void:
 		_move(sim)
 		return
 
-	if d.x != 0 and dash_t == 0:
+	if ledge != 0 and (vx != 0.0 or vy != 0.0):
+		ledge = 0   # délogé par un choc
+	if d.x != 0 and dash_t == 0 and ledge == 0:
 		facing = d.x
+	if sliding and jump_buf > 0 and on_ground:
+		# Saut pendant la glissade : l'élan est conservé.
+		dash_t = 0
+		sliding = false
+		vx = dash_dir.x * t.slide_speed * t.slide_jump
+		stand(sim.arena)
+		move_lock = 12
 	if pressed & Intent.DASH and dash_cd <= 0 and can_dash:
 		_start_dash(sim, d)
 	if pressed & Intent.PROTECT and shield_age < 0 and shield_cd <= 0 and dash_t == 0:
@@ -117,13 +166,27 @@ func step(sim: MatchSim, mask: int) -> void:
 
 	if dash_t > 0:
 		dash_t -= 1
-		vx = dash_dir.x * t.dash_speed
+		vx = dash_dir.x * (t.slide_speed if sliding else t.dash_speed)
 		vy = dash_dir.y * t.dash_speed
+		if sliding and not on_ground:
+			vy = 1.5   # la glissade suit le vide au lieu de flotter
 		_move(sim)
 		if dash_t == 0:
 			vx *= t.dash_exit
-			vy *= t.dash_exit
+			if dash_dir.y > 0.9 and not on_ground:
+				dive = true
+				vy = t.dive_speed
+			else:
+				vy *= t.dash_up_exit if dash_dir.y < -0.9 else t.dash_exit
+			sliding = false
 		return
+	if ledge != 0:
+		_hang(sim, pressed)
+		return
+	if on_ground and d.y > 0:
+		crouch()
+	else:
+		stand(sim.arena)
 	_walk_and_jump(sim, mask, d)
 	if jump_buf > 0:
 		_try_jump(sim)
@@ -133,6 +196,7 @@ func step(sim: MatchSim, mask: int) -> void:
 func _timers(sim: MatchSim) -> void:
 	coyote = maxi(coyote - 1, 0)
 	jump_buf = maxi(jump_buf - 1, 0)
+	ledge_cd = maxi(ledge_cd - 1, 0)
 	move_lock = maxi(move_lock - 1, 0)
 	dash_cd = maxi(dash_cd - 1, 0)
 	freeze_immune = maxi(freeze_immune - 1, 0)
@@ -162,15 +226,61 @@ func _timers(sim: MatchSim) -> void:
 			sim.emit("protection_ratee", {"joueur": index})
 
 
+## Accroché à un rebord : on vise librement ; saut pour monter, bas pour lâcher.
+func _hang(sim: MatchSim, pressed: int) -> void:
+	facing = ledge
+	can_dash = true
+	if jump_buf > 0:
+		ledge = 0
+		ledge_cd = sim.t.ledge_cooldown
+		vy = -sim.t.jump_speed
+		jump_held = true
+		jump_buf = 0
+		sim.emit("saut", {"joueur": index})
+		_move(sim)
+	elif pressed & Intent.DOWN:
+		ledge = 0
+		ledge_cd = sim.t.ledge_cooldown
+
+
+## Attrape le coin d'une plateforme quand la tête arrive à sa hauteur en tombant.
+func _try_ledge(sim: MatchSim, side: int) -> void:
+	if vy <= 0.0 or ledge_cd > 0 or dive or low:
+		return
+	var a := sim.arena
+	var px := x + WIDTH if side > 0 else x - 1
+	var top := roundi((y + 1.0) / Arena.TILE) * Arena.TILE
+	if absi(y - top) > maxi(3, ceili(vy)) or a.rect_hits(x, top, WIDTH, HEIGHT):
+		return
+	if a.solid_at(Vector2(px, top + 1)) and not a.solid_at(Vector2(px, top - 1)):
+		y = posmod(top, Arena.H)
+		vx = 0.0
+		vy = 0.0
+		rx = 0.0
+		ry = 0.0
+		ledge = side
+		wall = 0
+		sim.emit("rebord", {"joueur": index, "pos": center()})
+
+
 func _start_dash(sim: MatchSim, d: Vector2i) -> void:
 	dash_dir = Vector2(facing, 0) if d == Vector2i.ZERO else Vector2(d).normalized()
 	dash_t = sim.t.dash_ticks
+	ledge = 0
+	dive = false
+	sliding = on_ground and d.y > 0
+	if sliding:
+		dash_dir = Vector2(facing, 0)
+		dash_t = sim.t.slide_ticks
+		crouch()
+	else:
+		stand(sim.arena)
 	dash_cd = sim.t.dash_cooldown
 	can_dash = false
 	shield_age = -1
 	rx = 0.0
 	ry = 0.0
-	sim.emit("dash", {"joueur": index, "dir": dash_dir})
+	sim.emit("dash", {"joueur": index, "dir": dash_dir, "glissade": sliding})
 	if swap_ready:
 		_swap(sim)
 
@@ -184,11 +294,13 @@ func _swap(sim: MatchSim) -> void:
 	if foe == null:
 		return
 	swap_ready = false
-	var at := Vector2i(x, y)
-	x = foe.x
-	y = foe.y
-	foe.x = at.x
-	foe.y = at.y
+	var here := Vector2i(x, y + height)
+	_put(sim.arena, Vector2i(foe.x, foe.y + foe.height))
+	foe._put(sim.arena, here)
+	foe.ledge = 0
+	foe.dive = false
+	foe.sliding = false
+	sliding = false
 	dash_t = 0
 	vx = 0.0
 	vy = 0.0
@@ -201,15 +313,28 @@ func _swap(sim: MatchSim) -> void:
 	sim.emit("echange", {"joueur": index, "avec": foe.index, "pos": center(), "vers": foe.center()})
 
 
+## Pose les pieds à cet endroit (x du coin gauche, y du sol), accroupi si c'est trop bas pour tenir debout.
+func _put(a: Arena, at: Vector2i) -> void:
+	x = at.x
+	low = a.rect_hits(at.x, at.y - HEIGHT, WIDTH, HEIGHT)
+	height = LOW_HEIGHT if low else HEIGHT
+	y = posmod(at.y - height, Arena.H)
+
+
 func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 	var t := sim.t
 	var g := sim.gravity()
 	var boost := t.hermes_speed if hermes_t > 0 else 1.0
 	if move_lock == 0:
 		var target := d.x * t.run_speed * boost
+		if low and on_ground:
+			# Accroupi on ne marche pas ; sous un plafond trop bas, on rampe.
+			target = d.x * t.crawl_speed if d.y <= 0 else 0.0
 		var rate := t.air_accel
 		if on_ground:
 			rate = t.ground_accel if d.x != 0 else t.ground_friction
+			if low:
+				rate = t.crouch_friction
 		vx = move_toward(vx, target, rate * boost)
 	if jump_held and not (mask & Intent.JUMP):
 		jump_held = false
@@ -217,7 +342,11 @@ func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 			vy *= t.jump_cut
 	if vy >= 0.0:
 		jump_held = false
-	if wall != 0 and d.x == wall and vy > 0.0 and d.y <= 0:
+	if dive and d.y < 0:
+		dive = false
+	if dive:
+		vy = minf(vy + g, t.dive_speed)
+	elif wall != 0 and d.x == wall and vy > 0.0 and d.y <= 0:
 		vy = minf(vy + g, t.wall_slide_speed)
 	else:
 		vy = minf(vy + g, t.fast_fall if d.y > 0 else t.max_fall)
@@ -232,9 +361,9 @@ func _try_jump(sim: MatchSim) -> void:
 		sim.emit("saut", {"joueur": index})
 	else:
 		var side := 0
-		if sim.arena.rect_hits(x - 2, y, WIDTH, HEIGHT):
+		if sim.arena.rect_hits(x - 2, y, WIDTH, height):
 			side = -1
-		elif sim.arena.rect_hits(x + 2, y, WIDTH, HEIGHT):
+		elif sim.arena.rect_hits(x + 2, y, WIDTH, height):
 			side = 1
 		if side == 0:
 			return
@@ -243,6 +372,8 @@ func _try_jump(sim: MatchSim) -> void:
 		facing = -side
 		move_lock = t.wall_jump_lock
 		sim.emit("saut_mural", {"joueur": index})
+	stand(sim.arena)
+	dive = false
 	jump_held = true
 	jump_buf = 0
 	coyote = 0
@@ -256,24 +387,27 @@ func _move(sim: MatchSim) -> void:
 		var exit := sim.portal_exit(center())
 		if exit != Vector2.INF:
 			x = posmod(roundi(exit.x) - WIDTH / 2, Arena.W)
-			y = posmod(roundi(exit.y) - HEIGHT / 2, Arena.H)
+			y = posmod(roundi(exit.y) - height / 2, Arena.H)
 			portal_cd = sim.t.portal_cooldown
 			sim.emit("portail", {"joueur": index, "pos": exit})
 
 	var was := on_ground
-	on_ground = vy >= 0.0 and a.rect_hits(x, y + 1, WIDTH, HEIGHT)
+	on_ground = vy >= 0.0 and a.rect_hits(x, y + 1, WIDTH, height)
 	if on_ground:
 		if not was and alive:
-			sim.emit("atterrit", {"joueur": index})
+			sim.emit("plongeon" if diving() else "atterrit", {"joueur": index})
+		dive = false
 		can_dash = true
 	elif was and vy >= 0.0:
 		coyote = sim.t.coyote_ticks
 	wall = 0
 	if alive and not on_ground:
 		var dx := Intent.dir(prev).x
-		if dx != 0 and a.rect_hits(x + dx, y, WIDTH, HEIGHT):
+		if dx != 0 and a.rect_hits(x + dx, y, WIDTH, height):
 			wall = dx
 			can_dash = true
+			if dash_t == 0 and stun_t == 0 and Intent.dir(prev).y <= 0:
+				_try_ledge(sim, dx)
 
 
 func _cast(sim: MatchSim, d: Vector2i) -> void:
@@ -281,8 +415,13 @@ func _cast(sim: MatchSim, d: Vector2i) -> void:
 	var s := Spell.new()
 	s.lethal = lethal_ready()
 	s.owner = index
-	s.pos = Arena.wrap(center())
+	s.pos = Arena.wrap(chest())
+	s.low = low
 	var wanted := Vector2(facing, 0) if d == Vector2i.ZERO else Vector2(d).normalized()
+	if ledge != 0 and d == Vector2i.ZERO:
+		wanted = Vector2(-ledge, 0)   # accroché, on tire dos au mur
+	if low and (d.x == 0 or not sim.arena.ray_clear(chest(), wanted * 18.0)):
+		wanted = Vector2(facing, 0)   # accroupi, bas ne veut pas dire viser le sol
 	s.dir = aim(sim, wanted)
 	if s.lethal:
 		s.speed = t.lethal_speed
@@ -332,13 +471,13 @@ func aim(sim: MatchSim, wanted: Vector2) -> Vector2:
 	var best := INF
 	var out := wanted
 	var through := spell_mod == "logchi" and lethal_ready()
-	for target in sim.targets(index):
-		for d in Arena.paths(center(), target):
+	for target in sim.targets(index, low):
+		for d in Arena.paths(chest(), target):
 			var a := absf(rad_to_deg(wanted.angle_to(d)))
 			if a > sim.t.assist_cone or d.length() > sim.t.assist_range or d.length() < 1.0:
 				continue
 			var score := d.length() + a * 3.0
-			if score < best and (through or sim.arena.ray_clear(center(), d)):
+			if score < best and (through or sim.arena.ray_clear(chest(), d)):
 				best = score
 				out = d.normalized()
 	return out
@@ -368,6 +507,9 @@ func parried() -> void:
 
 ## Sort faible : fige en l'air, repousse et sonne au sol. Une statue de glace se brise.
 func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
+	ledge = 0
+	dive = false
+	sim.reward(by, index)
 	if frozen_t > 0:
 		shatter(sim, by)
 		return
@@ -409,6 +551,9 @@ func strike(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 
 func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 	alive = false
+	ledge = 0
+	dive = false
+	sliding = false
 	frozen_t = 0
 	dash_t = 0
 	stun_t = 0
@@ -420,6 +565,6 @@ func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 
 
 func state() -> Array:
-	return [x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
+	return [height, ledge, dive, sliding, x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
 		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, spell_mod, aigis, swap_ready,
 		skia_t, hermes_t, ikaros_t]

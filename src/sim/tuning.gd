@@ -25,6 +25,16 @@ var dash_speed := 4.6
 var dash_ticks := 10
 var dash_cooldown := 32
 var dash_exit := 0.45
+var dash_up_exit := 0.8        ## vers le haut, l'élan continue
+var dive_speed := 6.0          ## vers le bas, on plonge jusqu'au sol
+var slide_speed := 4.4         ## dash baissé
+var slide_ticks := 16
+var slide_jump := 0.8          ## élan gardé en sautant pendant la glissade
+
+# --- Accroupi et rebords ---
+var crouch_friction := 0.12
+var crawl_speed := 0.6
+var ledge_cooldown := 14
 
 # --- Keravnos : sort mortel ---
 var lethal_cooldown := 150
@@ -37,6 +47,7 @@ var nuisance_cooldown := 30
 var nuisance_speed := 6.5
 var nuisance_life := 130        ## file jusqu'au premier obstacle
 var nuisance_radius := 2.5
+var nuisance_chain := 6        ## sort faible réussi : le mortel est prêt, après ce court délai
 var push_speed := 6.0
 var push_lift := 1.6
 var push_stun := 42            ## glissade puis étourdissement

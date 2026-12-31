@@ -6,10 +6,11 @@ const FRAME := 32
 const ROOT := "res://skins"
 const DEFAULT := "apprenti"
 const LAYERS := ["cape", "corps", "chapeau", "baguette"]
-const ANIMS := ["repos", "course", "saut", "chute", "mur", "dash", "mortel", "nuisance",
+const ANIMS := ["repos", "course", "saut", "chute", "mur", "rebord", "baisse", "glissade", "dash", "dash_haut", "dash_bas", "mortel", "nuisance",
 	"protection", "renvoi", "fige", "repousse", "mort", "victoire"]
 const ANIM_LABELS := {"repos": "Repos", "course": "Course", "saut": "Saut", "chute": "Chute",
-	"mur": "Glisse au mur", "dash": "Dash", "mortel": "Keravnos (mortel)", "nuisance": "Nuisance",
+	"mur": "Glisse au mur", "dash": "Dash", "dash_haut": "Dash vers le haut", "dash_bas": "Plongeon",
+	"rebord": "Accroché au rebord", "baisse": "Baissé", "glissade": "Dash baissé", "mortel": "Keravnos (mortel)", "nuisance": "Nuisance",
 	"protection": "Aspida (protection)", "renvoi": "Nemesis (renvoi)", "fige": "Figé (Pagos)",
 	"repousse": "Repoussé (Othisi)", "mort": "Mort", "victoire": "Victoire"}
 const PLAYER_COLORS: Array[Color] = [Color("35d0e8"), Color("ff8a3c"), Color("b06cff"), Color("8be04e")]

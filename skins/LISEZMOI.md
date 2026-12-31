@@ -5,9 +5,9 @@
    Tout ce qui manque est repris du skin indiqué par `base`.
 
 - **Couches**, de l'arrière vers l'avant : `cape`, `corps`, `chapeau`, `baguette`.
-- **Animations** : repos, course, saut, chute, mur, dash, mortel, nuisance, protection, renvoi, fige, repousse, mort, victoire.
+- **Animations** : repos, course, saut, chute, mur, rebord, baisse, glissade, dash, dash_haut, dash_bas, mortel, nuisance, protection, renvoi, fige, repousse, mort, victoire.
 - **Format** : bande horizontale de cases 32×32, mage tourné vers la droite, pieds en bas de la ligne 29.
-  La hitbox (8×14, de x=12 à 19 et de y=16 à 29) ne dépend jamais du skin.
+  La hitbox (8×14, de x=12 à 19 et de y=16 à 29 ; 8×6 baissé, y=24 à 29) ne dépend jamais du skin.
   Les quatre couches d'une même animation doivent avoir le même nombre de cases.
 - **Contour noir** : ajouté automatiquement.
 

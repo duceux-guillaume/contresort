@@ -216,6 +216,8 @@ func _contacts() -> void:
 				b.shatter(self, a.index)
 			elif a.dash_t > 0:
 				_dash_into(a, b)
+				if a.diving() and not locked:
+					_stomp(a, b)
 			elif not locked:
 				_stomp(a, b)
 	for i in wizards.size():
@@ -228,8 +230,7 @@ func _dash_into(a: Wizard, b: Wizard) -> void:
 	if b.shield_age < 0:
 		return
 	var d := Arena.delta(b.center(), a.center())
-	var near := Vector2(maxf(0.0, absf(d.x) - Wizard.WIDTH * 0.5), maxf(0.0, absf(d.y) - Wizard.HEIGHT * 0.5))
-	if near.length() > t.shield_radius or a.dash_dir.dot(-d) < 0.0:
+	if a.distance_to(b.center()) > t.shield_radius or a.dash_dir.dot(-d) < 0.0:
 		return
 	_repel(a, b, "dash", d.normalized() if d.length() > 1.0 else -a.dash_dir)
 
@@ -237,7 +238,9 @@ func _dash_into(a: Wizard, b: Wizard) -> void:
 func _stomp(a: Wizard, b: Wizard) -> void:
 	if b.dash_t > 0 or b.invuln_t > 0 or not a.lands_on(b):
 		return
-	var d := Arena.delta(Vector2(b.x, b.y), Vector2(a.x, a.y + Wizard.HEIGHT))
+	var d := Arena.delta(Vector2(b.x, b.y), Vector2(a.x, a.y + a.height))
+	a.dash_t = 0
+	a.dive = false
 	if survival:   # entre alliés, la tête sert de tremplin
 		a.vy = -t.stomp_bounce
 		a.can_dash = true
@@ -252,6 +255,8 @@ func _stomp(a: Wizard, b: Wizard) -> void:
 
 ## b contre le contact de a. Un contre parfait repousse beaucoup plus loin.
 func _repel(a: Wizard, b: Wizard, what: String, away: Vector2) -> void:
+	a.dive = false
+	a.sliding = false
 	var perfect := b.shield_age < t.body_parry_window
 	var power := t.repel_perfect_speed if perfect else t.repel_speed
 	emit("contre", {"joueur": b.index, "sur": a.index, "geste": what, "parfait": perfect,
@@ -279,7 +284,9 @@ func _foe_contacts() -> void:
 				if f.overlaps(w, -1):
 					f.hurt(self, w.index, 1, "statue")
 				continue
-			if w.dash_t == 0 and w.lands_on(f):
+			if (w.dash_t == 0 or w.diving()) and w.lands_on(f):
+				w.dash_t = 0
+				w.dive = false
 				f.hurt(self, w.index, 1, "ecrasement")
 				w.vy = -t.stomp_bounce
 				w.can_dash = true
@@ -313,7 +320,7 @@ func _bump(a: Wizard, b: Wizard) -> void:
 	if not a.alive or not b.alive or a.frozen_t > 0 or b.frozen_t > 0 or a.dash_t > 0 or b.dash_t > 0 or a.invuln_t > 0 or b.invuln_t > 0:
 		return
 	var d := Arena.delta(a.center(), b.center())
-	if absf(d.x) >= Wizard.WIDTH or absf(d.y) >= Wizard.HEIGHT:
+	if absf(d.x) >= Wizard.WIDTH or absf(d.y) >= (a.height + b.height) * 0.5:
 		return
 	var side := signf(d.x) if d.x != 0.0 else 1.0
 	var push_a := maxf(t.bump_speed, absf(b.vx) * 0.8)
@@ -358,7 +365,7 @@ func allies(owner: int, index: int) -> bool:
 
 
 ## Centres des cibles visibles pour ce lanceur : aide à la visée et guidage.
-func targets(owner: int) -> Array[Vector2]:
+func targets(owner: int, low := false) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for f in foes:
 		if f.alive and f.spawn_t == 0:
@@ -366,7 +373,7 @@ func targets(owner: int) -> Array[Vector2]:
 	if survival == null:
 		for w in wizards:
 			if w.alive and w.index != owner and w.is_visible():
-				out.append(w.center())
+				out.append(w.center() if low else w.target_point())
 	return out
 
 
@@ -378,6 +385,17 @@ func body_of(owner: int) -> Body:
 		if f.owner_id() == owner:
 			return f
 	return null
+
+
+## Sort faible réussi : le mortel du lanceur est prêt aussitôt.
+func reward(by: int, victim: int) -> void:
+	if by < 0 or by == victim or not wizards[by].alive:
+		return
+	var w := wizards[by]
+	w.nuisance_cd = mini(w.nuisance_cd, t.nuisance_chain)
+	if w.lethal_cd > 0:
+		w.lethal_cd = 0
+		emit("recharge", {"joueur": by, "cause": "sort_faible"})
 
 
 func lethal_cooldown() -> int:

@@ -15,4 +15,4 @@ func _init(cell: Vector2i, p_bonus: String) -> void:
 
 func touches(w: Wizard) -> bool:
 	var d := Arena.delta(pos - Vector2(0, HEIGHT * 0.5), w.center())
-	return absf(d.x) < (WIDTH + Wizard.WIDTH) * 0.5 and absf(d.y) < (HEIGHT + Wizard.HEIGHT) * 0.5
+	return absf(d.x) < (WIDTH + Wizard.WIDTH) * 0.5 and absf(d.y) < (HEIGHT + w.height) * 0.5

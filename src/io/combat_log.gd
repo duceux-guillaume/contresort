@@ -13,7 +13,13 @@ var _file: FileAccess
 var _prev := PackedInt32Array()
 
 
+## Les tests écrivent ailleurs, pour ne jamais toucher aux combats des joueurs.
+static var folder_override := ""
+
+
 static func folder() -> String:
+	if folder_override != "":
+		return folder_override
 	if OS.has_feature("editor"):
 		return ProjectSettings.globalize_path("res://logs")
 	return ProjectSettings.globalize_path("user://logs")

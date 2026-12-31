@@ -31,7 +31,7 @@ func _play(seed_value: int, count: int, log_dir := "") -> MatchSim:
 			if sim.tick == 300:
 				log_file.mark_bug(sim)
 		for w in sim.wizards:
-			if sim.arena.rect_hits(w.x, w.y, Wizard.WIDTH, Wizard.HEIGHT):
+			if sim.arena.rect_hits(w.x, w.y, w.width, w.height):
 				check(false, "graine %d tick %d : J%d dans un mur" % [seed_value, sim.tick, w.index + 1])
 				return sim
 			if not (is_finite(w.vx) and is_finite(w.vy)):
@@ -63,6 +63,8 @@ func test_full_matches() -> void:
 	print("        événements : ", seen)
 	for id: String in Mods.ALL:
 		check(seen.has(id), "les robots ont rencontré " + id)
+	for kind in ["rebord", "plongeon", "dash"]:
+		check(seen.has(kind), "les robots ont utilisé : " + kind)
 	check(draws < rounds * 0.35, "pas trop d'égalités (%d sur %d)" % [draws, rounds])
 
 

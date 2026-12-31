@@ -3,9 +3,9 @@
 # ./contresort.sh test [niveau]    lance les tests (unit, scene, match ; tous par défaut)
 # ./contresort.sh rejouer <log>    refait un combat sans affichage et vérifie chaque empreinte
 # ./contresort.sh voir <log>       regarde un combat
-# ./contresort.sh dessiner-sons    resynthétise sons et musiques (ffmpeg requis)
+# ./contresort.sh dessiner-sons    synthétise les sons manquants (--tout : refait tout ; ffmpeg requis)
 # ./contresort.sh dessiner-ennemis redessine les créatures provisoires
-# ./contresort.sh dessiner-skins   redessine les skins provisoires (écrase leurs PNG)
+# ./contresort.sh dessiner-skins   dessine les images de skin manquantes (--tout : refait tout)
 set -euo pipefail
 ici="$(cd "$(dirname "$0")" && pwd)"
 if [[ -n "${GODOT:-}" ]]; then g=("$GODOT")
@@ -31,9 +31,10 @@ case "$cmd" in
   rejouer) importer; exec "${g[@]}" --headless -s res://tools/replay.gd -- "$(realpath "$1")" "${@:2}" ;;
   voir) importer_si_besoin; exec "${g[@]}" -- "--voir=$(realpath "$1")" ;;
   dessiner-sons)
-    "${g[@]}" --headless -s res://tools/gen_audio.gd
+    "${g[@]}" --headless -s res://tools/gen_audio.gd -- "$@"
+    shopt -s nullglob
     for f in "$ici"/assets/musique/*.wav; do ffmpeg -v error -y -i "$f" -c:a libvorbis -q:a 5 "${f%.wav}.ogg" && rm "$f"; done ;;
   dessiner-ennemis) exec "${g[@]}" --headless -s res://tools/gen_foes.gd ;;
-  dessiner-skins) exec "${g[@]}" --headless -s res://tools/gen_skins.gd ;;
+  dessiner-skins) exec "${g[@]}" --headless -s res://tools/gen_skins.gd -- "$@" ;;
   *) sed -n '2,8p' "$0"; exit 2 ;;
 esac

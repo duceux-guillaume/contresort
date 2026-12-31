@@ -78,7 +78,7 @@ func test_parry_window() -> void:
 
 func test_aim_assist() -> void:
 	var sim := MatchSim.sandbox(box(), [Vector2i(5, 10), Vector2i(15, 13)])
-	var d := Arena.delta(sim.wizards[0].center(), sim.wizards[1].center()).normalized()
+	var d := Arena.delta(sim.wizards[0].chest(), sim.wizards[1].target_point()).normalized()
 	check(sim.wizards[0].aim(sim, Vector2.RIGHT).is_equal_approx(d), "vise pile le rival dans le secteur")
 	equal(sim.wizards[0].aim(sim, Vector2.UP), Vector2.UP, "n'aide pas hors secteur")
 	for y in range(9, 17):

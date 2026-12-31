@@ -37,6 +37,11 @@ func owner_id() -> int:
 	return -1 - id
 
 
+## Les sorts partent de la même hauteur que ceux des mages : s'accroupir les évite.
+func chest() -> Vector2:
+	return foot() - Vector2(0, minf(10.0, height * 0.7))
+
+
 func boss() -> bool:
 	return kind == "kerveros"
 
@@ -156,7 +161,7 @@ func _shoot(sim: MatchSim, d: Vector2, speed: float) -> void:
 	var s := Spell.new()
 	s.owner = owner_id()
 	s.homing = false
-	s.pos = Arena.wrap(center())
+	s.pos = Arena.wrap(chest())
 	s.dir = d
 	s.speed = speed
 	s.radius = sim.t.lethal_radius
@@ -173,7 +178,7 @@ func _witch(sim: MatchSim, prey: Wizard) -> void:
 		vx = 0.0
 		warn_t -= 1
 		if prey:
-			var d := Arena.delta(center(), prey.center())
+			var d := Arena.delta(chest(), prey.target_point())
 			facing = 1 if d.x > 0.0 else -1
 			if warn_t == 0:
 				_shoot(sim, d.normalized(), 3.4 * minf(pace, 1.3))
@@ -243,6 +248,7 @@ func hurt(sim: MatchSim, by: int, damage: int, cause: String) -> bool:
 func harass(sim: MatchSim, by: int, dir: Vector2) -> void:
 	if spawn_t > 0:
 		return
+	sim.reward(by, -1)
 	if frozen_t > 0:
 		hurt(sim, by, 1, "statue")
 	elif boss():

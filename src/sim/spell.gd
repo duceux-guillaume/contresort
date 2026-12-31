@@ -17,6 +17,7 @@ var mod := ""                  ## modificateur de sort (voir Mods)
 var pierce := 0                ## murs encore traversables
 var in_wall := false
 var bounces := 0
+var low := false              ## tiré accroupi : suit aussi les cibles accroupies
 var homing := true             ## les sorts des créatures vont tout droit
 var portal_cd := 0
 
@@ -104,7 +105,7 @@ func _home(sim: MatchSim) -> void:
 	var reach := 500.0 if guided else t.homing_range
 	var best := INF
 	var turn := 0.0
-	for target in sim.targets(owner):
+	for target in sim.targets(owner, low):
 		for d in Arena.paths(pos, target):
 			var a := dir.angle_to(d)
 			if d.length() < minf(reach, best) and absf(a) <= cone and sim.arena.ray_clear(pos, d):
@@ -137,10 +138,7 @@ func _touch(sim: MatchSim, w: Wizard) -> bool:
 		else:
 			dead = true
 		return true
-	var nearest := Vector2(
-		clampf(d.x, -Wizard.WIDTH * 0.5, Wizard.WIDTH * 0.5),
-		clampf(d.y, -Wizard.HEIGHT * 0.5, Wizard.HEIGHT * 0.5))
-	if d.distance_to(nearest) > radius or sim.locked:
+	if w.distance_to(pos) > radius or sim.locked:
 		return false
 	if w.dash_t > 0 or w.invuln_t > 0:
 		if not dodged.has(w.index):
@@ -163,14 +161,15 @@ func _reflect(sim: MatchSim, w: Wizard) -> void:
 	var back := -dir
 	var foe := sim.body_of(from)
 	if from != w.index and foe and foe.alive:
-		var d := Arena.delta(w.center(), foe.center())
-		if d.length() > 1.0 and sim.arena.ray_clear(w.center(), d):
+		var d := Arena.delta(w.chest(), foe.center())
+		if d.length() > 1.0 and sim.arena.ray_clear(w.chest(), d):
 			back = d.normalized()
-	pos = Arena.wrap(w.center())
+	pos = Arena.wrap(w.chest())
 	dir = back
 	speed = minf(speed * sim.t.reflect_boost, sim.t.reflect_max_speed)
 	owner = w.index
 	homing = true
+	low = w.low
 	owner_safe = true
 	life = max_life
 	reflects += 1

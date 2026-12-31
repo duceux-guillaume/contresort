@@ -1,5 +1,5 @@
 extends SceneTree
-## Dessine les skins provisoires. ATTENTION : écrase les PNG des skins fournis.
+## Dessine les skins provisoires. Ne touche pas aux images existantes, sauf avec --tout.
 ## Lancement : ./contresort.sh dessiner-skins
 
 const S := 32
@@ -19,7 +19,7 @@ const G2 := Color("c4c4c4")
 const G3 := Color("8a8a8a")
 
 const COUNTS := {"repos": 4, "course": 6, "saut": 2, "chute": 2, "mur": 2, "dash": 3, "mortel": 4,
-	"nuisance": 3, "protection": 3, "renvoi": 4, "fige": 1, "repousse": 2, "mort": 5, "victoire": 4}
+	"nuisance": 3, "protection": 3, "renvoi": 4, "fige": 1, "repousse": 2, "rebord": 2, "baisse": 2, "glissade": 2, "dash_haut": 2, "dash_bas": 2, "mort": 5, "victoire": 4}
 
 
 func _init() -> void:
@@ -42,13 +42,15 @@ func _strip(skin: String, move: String) -> void:
 			continue
 		var dir := "res://skins/%s/%s" % [skin, layer]
 		DirAccess.make_dir_recursive_absolute(dir)
-		(img[layer] as Image).save_png("%s/%s.png" % [dir, move])
+		var path := "%s/%s.png" % [dir, move]
+		if "--tout" in OS.get_cmdline_user_args() or not FileAccess.file_exists(path):
+			(img[layer] as Image).save_png(path)
 
 
 ## Pose tournée vers la droite. tail : bout de la cape, relatif au cou.
 func _pose(move: String, i: int, n: int) -> Dictionary:
 	var p := {"bob": 0, "lean": 0, "f1": Vector2(13, 29), "f2": Vector2(18, 29),
-		"arm": Vector2(4, 3), "wand": Vector2(3, -3), "tail": Vector2(-5, 11), "flip": 0.0, "shut": false}
+		"arm": Vector2(4, 3), "wand": Vector2(3, -3), "tail": Vector2(-5, 11), "flip": 0.0, "shut": false, "low": false}
 	var ph := TAU * i / n
 	match move:
 		"repos":
@@ -85,6 +87,41 @@ func _pose(move: String, i: int, n: int) -> Dictionary:
 			p.arm = Vector2(6, 0)
 			p.wand = Vector2(4, 0)
 			p.tail = Vector2(-13, 2 + i)
+		"rebord":
+			p.lean = 1
+			p.arm = Vector2(4, -5)
+			p.wand = Vector2(-3, 3)
+			p.f1 = Vector2(14, 30)
+			p.f2 = Vector2(17, 29)
+			p.tail = Vector2(-5 - i, 11)
+		"baisse":
+			p.low = true
+			p.f1 = Vector2(11, 29)
+			p.f2 = Vector2(20, 29)
+			p.arm = Vector2(5, 1)
+			p.tail = Vector2(-7 - i, 5)
+		"glissade":
+			p.low = true
+			p.lean = -3
+			p.f1 = Vector2(24, 29)
+			p.f2 = Vector2(22, 27)
+			p.arm = Vector2(5, 0)
+			p.wand = Vector2(4, -1)
+			p.tail = Vector2(-9, 2 - i * 2)
+		"dash_haut":
+			p.bob = -1
+			p.arm = Vector2(2, -9)
+			p.wand = Vector2(0, -5)
+			p.f1 = Vector2(14, 30)
+			p.f2 = Vector2(16, 31)
+			p.tail = Vector2(-3 - i, 13)
+		"dash_bas":
+			p.arm = Vector2(5, -5)
+			p.wand = Vector2(2, -4)
+			p.f1 = Vector2(15, 30)
+			p.f2 = Vector2(16, 30)
+			p.tail = Vector2(-5 - i * 2, -8)
+			p.shut = false
 		"mortel":
 			p.lean = [-2, 3, 3, 1][i]
 			p.arm = [Vector2(-3, -4), Vector2(7, -1), Vector2(7, -1), Vector2(6, 0)][i]
@@ -151,6 +188,10 @@ func _figure(skin: String, p: Dictionary) -> void:
 	var hip := Vector2(15.5, 25) + b
 	var neck := Vector2(15.5, 20) + b + lean * 0.6
 	var head := Vector2(16, 17) + b + lean
+	if p.low:
+		hip = Vector2(15.5, 27)
+		neck = Vector2(15.5, 24) + lean * 0.6
+		head = Vector2(16, 21) + lean
 	var hand: Vector2 = neck + Vector2(1, 1) + p.arm
 
 	# Cape : épaules, puis un pan qui s'évase vers le bout.

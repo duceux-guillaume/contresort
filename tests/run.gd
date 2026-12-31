@@ -7,6 +7,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	InputHub.robot_only = true
+	CombatLog.folder_override = ProjectSettings.globalize_path("user://tests_logs")
 	Records.file = "user://tests_records.cfg"
 	await process_frame
 	var levels := OS.get_cmdline_user_args()

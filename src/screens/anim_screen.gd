@@ -139,7 +139,8 @@ func _draw() -> void:
 	draw_rect(Rect2(195, 140, 160, 2), Color("8f86b8"))
 	UI.sprite(self, a, frame(), foot, facing, Vector2.ONE * 4)
 	if hitbox:
-		draw_rect(Rect2(foot + Vector2(-16, -56), Vector2(32, 56)), Color.LIME, false, 1.0)
+		var h := 24 if SkinLib.ANIMS[move] in ["baisse", "glissade"] else 56
+		draw_rect(Rect2(foot + Vector2(-16, -h), Vector2(32, h)), Color.LIME, false, 1.0)
 	# Taille réelle, et toutes les cases de la bande.
 	UI.sprite(self, a, frame(), Vector2(340, 138), facing)
 	for i in int(a.frames):

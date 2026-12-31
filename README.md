@@ -15,10 +15,13 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 
 Échap / Start : pause. **F9 / Select : signaler un bug.** F11 : plein écran.
 
+- **Mouvements** : bas au sol pour se baisser (les tirs horizontaux passent au-dessus), dash baissé pour glisser, saut
+  pendant la glissade pour garder l'élan. Dash vers le bas en l'air pour plonger et écraser. En tombant contre un coin de
+  plateforme, pousser vers le mur pour s'y accrocher : saut pour monter, bas pour lâcher.
 - **Contacts** : les mages rebondissent l'un sur l'autre. Un dash traverse, un écrasement tue, sauf si la cible a levé
   sa protection : l'attaquant est repoussé, et bien plus loin si le timing est parfait.
 - **Sort faible** : en l'air il change la cible en statue de glace, que tout contact ou sort brise ; au sol il la repousse
-  et la sonne.
+  et la sonne. S'il touche, le sort mortel est rechargé aussitôt.
 - **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Les morts reviennent
   à la vague suivante. Les alliés ne se blessent pas. Bestiaire dans `src/sim/foe.gd`, vagues dans `src/sim/survival.gd`,
   images dans `assets/ennemis`, essais dans Test > Bestiaire.

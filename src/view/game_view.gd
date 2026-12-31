@@ -100,8 +100,8 @@ func consume() -> void:
 		var m := move_of(w)
 		if not _moves.has(w.index) or _moves[w.index][0] != m:
 			_moves[w.index] = [m, _sim.tick]
-		if w.dash_t > 0 and w.dash_t % 2 == 0:
-			_ghosts.append({"i": w.index, "pos": _foot(w), "f": w.facing, "life": 1.0})
+		if (w.dash_t > 0 or w.dive) and _sim.tick % 2 == 0:
+			_ghosts.append({"i": w.index, "m": move_of(w), "pos": _foot(w), "f": w.facing, "life": 1.0})
 
 
 func move_of(w: Wizard) -> String:
@@ -110,9 +110,13 @@ func move_of(w: Wizard) -> String:
 	if w.stun_t > 0: return "repousse"
 	if w.parry_anim > 0: return "renvoi"
 	if w.shield_age >= 0: return "protection"
-	if w.dash_t > 0: return "dash"
+	if w.sliding: return "glissade"
+	if w.diving(): return "dash_bas"
+	if w.dash_t > 0: return "dash_haut" if w.dash_dir.y < -0.9 else "dash"
 	if w.lethal_anim > 0: return "mortel"
 	if w.nuisance_anim > 0: return "nuisance"
+	if w.ledge != 0: return "rebord"
+	if w.low: return "baisse"
 	if w.wall != 0 and w.vy > 0.0: return "mur"
 	if not w.on_ground: return "saut" if w.vy < 0.0 else "chute"
 	if _sim.locked and _sim.winner == w.index: return "victoire"
@@ -251,6 +255,12 @@ func _react(e: Dictionary) -> void:
 		"atterrit":
 			_squash[e.joueur] = Vector2(1.25, 0.8)
 			_burst(_foot(_sim.wizards[e.joueur]), 4, Color(0.8, 0.8, 0.9, 0.6), 0.7, 0.3)
+		"plongeon":
+			_squash[e.joueur] = Vector2(1.45, 0.6)
+			_burst(_foot(_sim.wizards[e.joueur]), 14, Color(0.85, 0.85, 0.95, 0.8), 1.8, 0.35)
+			shake = maxf(shake, 2.0)
+		"rebord":
+			_burst(e.pos + Vector2(0, -6), 3, Color(0.8, 0.8, 0.9, 0.6), 0.6, 0.25)
 		"dash":
 			_burst(_sim.wizards[e.joueur].center(), 8, color(e.joueur), 1.4, 0.35, -e.dir)
 
@@ -309,7 +319,7 @@ func advance(delta: float) -> void:
 
 
 func _foot(w: Wizard) -> Vector2:
-	return Vector2(w.x + Wizard.WIDTH * 0.5, w.y + Wizard.HEIGHT)
+	return w.foot()
 
 
 ## Un mage à cheval sur un bord est dessiné des deux côtés.
@@ -421,7 +431,7 @@ func _draw_actors() -> void:
 			_draw_chest(p)
 	for g in _ghosts:
 		var c := color(g.i)
-		UI.sprite(_actors, SkinLib.anim(skins[g.i], "dash", g.i), 0, g.pos, g.f, Vector2.ONE, Color(c.r, c.g, c.b, g.life * 0.5))
+		UI.sprite(_actors, SkinLib.anim(skins[g.i], g.m, g.i), 0, g.pos, g.f, Vector2.ONE, Color(c.r, c.g, c.b, g.life * 0.5))
 	for f in _sim.foes:
 		_draw_foe(f)
 	for w in _sim.wizards:
@@ -453,7 +463,7 @@ func _draw_actors() -> void:
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6))
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), color(w.index))
 		if show_hitboxes:
-			_actors.draw_rect(Rect2(w.x, w.y, Wizard.WIDTH, Wizard.HEIGHT), Color.LIME, false, 1.0)
+			_actors.draw_rect(Rect2(w.x, w.y, w.width, w.height), Color.LIME, false, 1.0)
 	if show_hitboxes:
 		for s in _sim.spells:
 			_actors.draw_arc(s.pos, s.radius, 0, TAU, 12, Color.LIME, 1.0)
@@ -475,7 +485,7 @@ func _draw_lights() -> void:
 				var y := w.y + 3 + k * 4
 				_lights.draw_line(Vector2(w.center().x - w.facing * 7, y), Vector2(w.center().x - w.facing * (14 + (k * 7 + _sim.tick) % 9), y), Color(Mods.color("hermes"), 0.6), 1.0)
 		if w.lethal_ready() and w.frozen_t == 0 and w.is_visible():
-			var tip := _foot(w) + Vector2(w.facing * 8, -11)
+			var tip := _foot(w) + Vector2(w.facing * 8, -5 if w.low else -11)
 			UI.glow(_lights, tip, 11.0 + sin(_clock * 8.0) * 2.0, Color(c, 0.8))
 			UI.glow(_lights, tip, 4.0, Color.WHITE)
 		if w.shield_age >= 0:

@@ -11,6 +11,7 @@ var _hold_jump := 0
 var _last := Vector2.ZERO
 var _still := 0
 var _judged := {}              ## sorts déjà évalués, pour ne tirer les dés qu'une fois
+var _duck := 0
 var _was_action := false
 
 
@@ -52,8 +53,11 @@ func decide(sim: MatchSim) -> int:
 	if _hold_jump > 0:
 		_hold_jump -= 1
 		out |= Intent.JUMP
+	elif me.ledge != 0:
+		if rng.randf() < 0.1:
+			_hold_jump = 16
 	elif me.on_ground or me.wall != 0:
-		var ahead := move.x != 0 and sim.arena.rect_hits(me.x + move.x * 4, me.y, Wizard.WIDTH, Wizard.HEIGHT)
+		var ahead := move.x != 0 and sim.arena.rect_hits(me.x + move.x * 4, me.y, Wizard.WIDTH, me.height)
 		if ahead or (goal.y < -20.0 and rng.randf() < 0.08) or rng.randf() < 0.012:
 			_hold_jump = rng.randi_range(10, 24)
 
@@ -70,6 +74,8 @@ func decide(sim: MatchSim) -> int:
 				action = Intent.PROTECT
 			elif roll < skill:
 				action = Intent.DASH
+			elif roll < skill + 0.15 and me.on_ground:
+				_duck = 14   # le sort passera au-dessus
 
 	# Créature au contact : se protéger, esquiver, ou lui sauter dessus.
 	if sim.survival and foe and action == 0 and d.length() < 30.0 and rng.randf() < skill * 0.35:
@@ -83,8 +89,15 @@ func decide(sim: MatchSim) -> int:
 		if absf(snapped.angle_to(d)) < deg_to_rad(20.0) and sim.arena.ray_clear(me.center(), d):
 			action = Intent.SPELL
 			move = Vector2i(roundi(snapped.x), roundi(snapped.y))
-	if action == 0 and rng.randf() < 0.004:
+	if action == 0 and rng.randf() < 0.006:
 		action = Intent.DASH
+		if me.on_ground:
+			move.y = int(rng.randf() < 0.5)       # glissade
+		elif d.y > 30.0 and absf(d.x) < 14.0 or rng.randf() < 0.2:
+			move = Vector2i(0, 1)                 # plongeon
+	if _duck > 0:
+		_duck -= 1
+		move = Vector2i(0, 1)
 
 	# Un bouton doit être relâché avant d'être pressé à nouveau.
 	if _was_action:

@@ -9,6 +9,7 @@ const EVENTS := {
 	"protection": ["protection", -2.0, 0.04], "blocage": ["blocage", 0.0, 0.06], "collision": ["collision", 1.0, 0.05],
 	"explosion": ["explosion", 1.0, 0.05], "mort": ["mort", 0.0, 0.06], "saut": ["saut", -4.0, 0.08],
 	"saut_mural": ["saut_mural", -4.0, 0.08], "atterrit": ["atterrit", -5.0, 0.1], "dash": ["dash", -2.0, 0.08],
+	"rebord": ["rebord", -3.0, 0.06], "plongeon": ["plongeon", -1.0, 0.06], "glissade": ["glissade", -2.0, 0.06],
 	"choc": ["choc", -1.0, 0.1], "othisi": ["othisi", 0.0, 0.06], "pagos": ["pagos", 0.0, 0.04], "degel": ["degel", -3.0, 0.05],
 	"recharge": ["recharge", -4.0, 0.0], "aigis_brise": ["aigis_brise", 0.0, 0.03], "echange": ["echange", 0.0, 0.0],
 	"portail": ["portail", -2.0, 0.05], "rebond": ["rebond", -2.0, 0.1], "coffre": ["coffre", -3.0, 0.0],
@@ -150,6 +151,9 @@ static func event(e: Dictionary) -> void:
 		"contre":
 			play("contre_parfait" if e.parfait else "contre", 0.0, 0.04)
 			return
+		"dash":
+			if e.glissade:
+				kind = "glissade"
 		"vague":
 			if e.chef:
 				kind = "chef"
