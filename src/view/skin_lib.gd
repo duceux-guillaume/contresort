@@ -1,10 +1,10 @@
 class_name SkinLib
-## Charge les skins. Un skin = skins/<id>/skin.json, qui assemble des pièces de skins/pieces/<couche>/<variante>/,
-## et au besoin ses propres images <couche>/<animation>.png.
-## Chaque image est une bande horizontale de cases 32×32. Voir skins/LISEZMOI.md.
+## Charge les skins. Un skin = skins/<id>/skin.json, qui assemble des pièces dessinées dans skins/mage.aseprite :
+## un groupe par couche, un calque par pièce, une étiquette par animation. Voir skins/LISEZMOI.md.
 
 const FRAME := 32
 const ROOT := "res://skins"
+const DRAWINGS := ROOT + "/mage.aseprite"
 const DEFAULT := "apprenti"
 const LAYERS := ["cape", "corps", "cape_devant", "tete", "chapeau", "baguette"]
 const ANIMS := ["repos", "course", "saut", "chute", "mur", "rebord", "baisse", "glissade", "dash", "dash_haut", "dash_bas", "vise", "mortel", "nuisance",
@@ -38,6 +38,7 @@ const RIVAL_HAIRS := [["2a2226", "443a40"], ["8f8b88", "bdb8b2"], ["5c2f24", "7d
 const VARIANTS := 8
 const RIVAL_COLOR := Color("ff4a5a")
 
+static var _file: AsepriteFile
 static var _defs := {}
 static var _anims := {}
 
@@ -90,25 +91,27 @@ static func label(id: String) -> String:
 	return def(id).get("nom", id)
 
 
+## Tous les dessins de mages.
+static func drawings() -> AsepriteFile:
+	if _file == null:
+		_file = AsepriteFile.open(DRAWINGS)
+	return _file
+
+
+## Un fichier surpris en pleine écriture est ignoré : on garde les dessins d'avant.
 static func reload() -> void:
+	var fresh := AsepriteFile.open(DRAWINGS)
+	if fresh.error == "" or _file == null:
+		_file = fresh
 	_defs.clear()
 	_anims.clear()
 
 
 ## Change dès qu'un fichier de skin est modifié : sert au rechargement à chaud.
 static func signature() -> int:
-	var parts := []
-	var dirs := [ROOT + "/pieces"]
+	var parts := [FileAccess.get_modified_time(DRAWINGS), FileAccess.get_size(DRAWINGS)]
 	for id in ids():
 		parts.append(FileAccess.get_modified_time("%s/%s/skin.json" % [ROOT, id]))
-		dirs.append("%s/%s" % [ROOT, id])
-	while not dirs.is_empty():
-		var dir: String = dirs.pop_back()
-		for d in DirAccess.get_directories_at(dir):
-			dirs.append(dir + "/" + d)
-		for f in DirAccess.get_files_at(dir):
-			if f.ends_with(".png"):
-				parts.append([f, FileAccess.get_modified_time(dir + "/" + f)])
 	return hash(parts)
 
 
@@ -140,21 +143,16 @@ static func piece_of(id: String, layer: String) -> String:
 	return str(def(id).get("pieces", {}).get(_choice(layer), "?"))
 
 
-## Image propre au skin, sinon sa pièce, sinon celle du skin de base. "" = rien à dessiner.
-static func find_image(id: String, layer: String, move: String) -> String:
+## Calque de la pièce choisie par ce skin, sinon par son skin de base. "" = rien à dessiner.
+static func find_layer(id: String, layer: String) -> String:
 	var seen := {}
 	while id != "" and not seen.has(id):
 		seen[id] = true
-		var p := "%s/%s/%s/%s.png" % [ROOT, id, layer, move]
-		if FileAccess.file_exists(p):
-			return p
 		var piece := piece_of(id, layer)
-		if piece != "?":
-			if piece == "":
-				return ""
-			p = "%s/pieces/%s/%s/%s.png" % [ROOT, layer, piece, move]
-			if FileAccess.file_exists(p):
-				return p
+		if piece == "":
+			return ""
+		if drawings().layers.has(layer + "/" + piece):
+			return layer + "/" + piece
 		id = def(id).get("base", DEFAULT if id != DEFAULT else "")
 	return ""
 
@@ -170,18 +168,10 @@ static func _setting(id: String, section: String, key: String, fallback: Variant
 	return fallback
 
 
-static func _load(path: String) -> Image:
-	var img := Image.new()
-	if path == "" or img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
-		return null
-	img.convert(Image.FORMAT_RGBA8)
-	return img
-
-
 static func _build(id: String, move: String, tint: int, team: int) -> Dictionary:
 	var out: Image = null
 	for layer: String in LAYERS:
-		var img := _load(find_image(id, layer, move))
+		var img := drawings().strip(find_layer(id, layer), move)
 		if img == null:
 			continue
 		_recolor(img, def(id).get("palette", {}), str(_setting(id, "teinte", _choice(layer), "")), tint)

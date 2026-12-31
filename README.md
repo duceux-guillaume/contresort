@@ -41,7 +41,7 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
 - **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
-  `src/view/icons.gd`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage.
+  `icones/`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage.
 - **Effets et décors** : Test > Effets et décors joue en boucle, avec le vrai moteur, chaque modificateur, effet, tuile, décor
   et 40 arènes. Zoom, pause, image par image, repères (cases, hitbox, points d'attache, position des événements), matériau et ciel.
   Pour ajouter une scène : `src/screens/scenes.gd`.
@@ -52,7 +52,8 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
 - **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.
   Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.
 - **Réglages de gameplay** : `src/sim/tuning.gd`, tout est là.
-- **Skins** : tout est dessiné dans `skins/mage.aseprite`, puis `./contresort.sh exporter-skins`. Voir `skins/LISEZMOI.md`.
+- **Dessins** : mages dans `skins/mage.aseprite`, icônes et badges dans `icones/*.aseprite`. Le jeu lit ces fichiers directement
+  (`src/view/aseprite_file.gd`) : enregistrer suffit. Voir `skins/LISEZMOI.md`. Le décor et les effets sont dessinés par le code.
 - **Logs de combat** : `logs/` (un rejeu n'est exact qu'avec la version du jeu qui l'a enregistré), les 20 derniers et tous ceux où une capture a été prise.
 - **Architecture** : `src/sim` est la simulation, déterministe et sans affichage ; `src/view` la dessine sans la modifier ;
   `src/io` gère commandes, log et rejeu ; `src/screens` contient les écrans.

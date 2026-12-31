@@ -336,10 +336,26 @@ func test_badges_screen() -> void:
 	equal(b.index, 3, "on fait le tour")
 	await _tap(KEY_W)
 	equal(b.index, 3, "pas de sortie par le haut")
+	await _tap(KEY_SPACE)
+	check(b.opened, "le cadre s'ouvre")
+	await _tap(KEY_D)
+	check(b.opened and b.index == 4, "on passe au badge suivant sans fermer")
+	await _tap(KEY_K)
+	check(not b.opened and main.screen == b, "retour ferme d'abord le cadre")
 	await _tap(KEY_K)
 	check(main.screen is TitleScreen, "retour au titre")
 	main.queue_free()
 	await tree.process_frame
+
+
+func test_badge_texts_fit() -> void:
+	var font := ThemeDB.fallback_font
+	var room := Recap.CARD.x - 12 - Recap.NAME_X - 4   # le dessin est à 12 du bord, et la carte garde une marge
+	for id: String in Badges.ALL:
+		var w := font.get_string_size(Badges.ALL[id].nom, HORIZONTAL_ALIGNMENT_LEFT, -1, Recap.NAME_SIZE).x
+		check(w <= room, "%s tient dans la carte (%.0f sur %.0f)" % [id, w, room])
+		w = font.get_string_size(Badges.ALL[id].texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		check(w <= BadgesScreen.FRAME.size.x - 12, "%s : explication dans le cadre (%.0f)" % [id, w])
 
 
 func test_bot_fights_screen() -> void:

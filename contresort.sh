@@ -8,7 +8,6 @@
 # ./contresort.sh web              prépare export/contresort-web.zip, à déposer sur itch.io
 # ./contresort.sh publier          fabrique la version web et l'envoie sur itch.io (butler)
 # ./contresort.sh dessiner-sons    synthétise les sons manquants (--tout : refait tout ; ffmpeg requis)
-# ./contresort.sh exporter-skins   skins/mage.aseprite vers les images du jeu, après une retouche dans Aseprite
 # ./contresort.sh dessiner-skins   redessine skins/mage.aseprite de zéro (--tout : même s'il existe, tes retouches sont perdues)
 set -euo pipefail
 ici="$(cd "$(dirname "$0")" && pwd)"
@@ -29,9 +28,6 @@ verifier() {
   if grep -rnE --include='*.gd' '[[:space:]]+$|^ +[^ ]' "$ici/src" "$ici/tests" "$ici/tools"; then echo "ECHEC : espaces en fin de ligne ou en indentation"; code=1; fi
   if ((code == 0)); then echo "Analyse statique : aucun avertissement"; fi
   return $code
-}
-exporter_skins() {
-  aseprite -b --script-param source="$ici/skins/mage.aseprite" --script-param pieces="$ici/skins/pieces" --script "$ici/tools/exporter_skins.lua"
 }
 cmd="${1:-jouer}"; shift || true
 case "$cmd" in
@@ -56,8 +52,6 @@ case "$cmd" in
     "${g[@]}" --headless -s res://tools/bench.gd -- reunir "$parts" ;;
   voir) importer_si_besoin; exec "${g[@]}" -- "--voir=$(realpath "$1")" ;;
   web)
-    # Les images de skin sont lues telles quelles : "keep" les garde en PNG dans l'export.
-    find "$ici/skins" -name '*.png' | while read -r f; do printf '[remap]\n\nimporter="keep"\n' > "$f.import"; done
     importer
     rm -rf "$ici/export/web"; mkdir -p "$ici/export/web"
     sortie="$("${g[@]}" --headless --export-release Web "$ici/export/web/index.html" 2>&1)" || { echo "$sortie"; exit 1; }
@@ -74,12 +68,10 @@ case "$cmd" in
     "${g[@]}" --headless -s res://tools/gen_audio.gd -- "$@"
     shopt -s nullglob
     for f in "$ici"/assets/musique/*.wav; do ffmpeg -v error -y -i "$f" -c:a libvorbis -q:a 5 "${f%.wav}.ogg" && rm "$f"; done ;;
-  exporter-skins) exporter_skins ;;
   dessiner-skins)
     if [[ -f "$ici/skins/mage.aseprite" && "${1:-}" != "--tout" ]]; then
       echo "skins/mage.aseprite existe déjà : --tout pour le remplacer et perdre ses retouches"; exit 1
     fi
-    aseprite -b --script-param sortie="$ici/skins/mage.aseprite" --script "$ici/tools/dessiner_mage.lua"
-    exporter_skins ;;
-  *) sed -n '2,13p' "$0"; exit 2 ;;
+    aseprite -b --script-param sortie="$ici/skins/mage.aseprite" --script "$ici/tools/dessiner_mage.lua" ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac

@@ -2,6 +2,8 @@ class_name Recap
 ## Récapitulatifs : un petit tableau entre deux vagues, une carte par joueur à la fin d'une partie.
 
 const CARD := Vector2(88, 146)
+const NAME_X := 9.0     ## nom du badge, à droite de son dessin
+const NAME_SIZE := 6
 
 
 static func _value(d: Dictionary, key: String) -> String:
@@ -47,7 +49,6 @@ static func finale(ci: CanvasItem, view: GameView, stats: Stats, badges: Array, 
 				continue
 			var p := at + Vector2(12, 93 + k * 19)
 			Icons.small(ci, p, id, 1.0 + 0.6 * (1.0 - pop), pop)
-			UI.text(ci, p + Vector2(9, 0), Badges.ALL[id].nom, 6, Color(Badges.color(id), pop))
-			UI.text(ci, p + Vector2(9, 7), Badges.ALL[id].texte, 5, Color(UI.DIM, pop))
+			UI.text(ci, p + Vector2(NAME_X, 2.5), Badges.ALL[id].nom, NAME_SIZE, Color(Badges.color(id), pop))
 			if id in fresh[i]:
 				ci.draw_rect(Rect2(p - Vector2(8, 8), Vector2(CARD.x - 8, 17)), Color(UI.GOLD, pop * (0.5 + 0.5 * sin(age * 6.0))), false, 1.0)

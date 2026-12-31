@@ -9,19 +9,28 @@ func test_every_skin_has_every_animation() -> void:
 			all.append(SkinLib.rival(kind, n))
 	for id in all:
 		check(SkinLib.def(id).has("nom"), id + " a un nom")
-		for move: String in SkinLib.ANIMS:
-			var frames := {}
-			for layer: String in SkinLib.LAYERS:
-				var p := SkinLib.find_image(id, layer, move)
-				if p == "" and SkinLib.piece_of(id, layer) == "":
-					continue   # pièce volontairement absente
-				check(p != "", "%s/%s/%s trouvé" % [id, layer, move])
-				var img := Image.new()
-				equal(img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)), OK, p)
-				equal(img.get_height(), SkinLib.FRAME, p + " hauteur")
-				equal(img.get_width() % SkinLib.FRAME, 0, p + " largeur multiple de 32")
-				frames[img.get_width()] = true
-			equal(frames.size(), 1, "%s/%s : même nombre de cases par couche" % [id, move])
+		for layer: String in SkinLib.LAYERS:
+			var piece := SkinLib.piece_of(id, layer)
+			if piece != "" and piece != "?":
+				equal(SkinLib.find_layer(id, layer), layer + "/" + piece, "%s : pièce dessinée" % id)
+	var f := SkinLib.drawings()
+	equal(f.error, "", "mage.aseprite lisible")
+	equal(f.size, Vector2i.ONE * SkinLib.FRAME, "cases de 32×32")
+	for move: String in SkinLib.ANIMS:
+		check(f.tags.has(move), "étiquette " + move)
+		check(not f.strip("corps/costume", move).is_invisible(), move + " est dessiné")
+
+
+func test_unreadable_file_is_reported() -> void:
+	var data := FileAccess.get_file_as_bytes(SkinLib.DRAWINGS)
+	for n: int in [0, 50, 5000, data.size() - 1]:
+		var f := AsepriteFile.new()
+		f._read(data.slice(0, n))
+		check(f.error != "", "coupé à %d octets : signalé" % n)
+	data.encode_u16(12, 8)
+	var indexed := AsepriteFile.new()
+	indexed._read(data)
+	check(indexed.error.contains("RGB"), "couleurs indexées : dit quoi faire")
 
 
 func test_rivals_look_varied() -> void:
@@ -33,8 +42,8 @@ func test_rivals_look_varied() -> void:
 
 
 func test_missing_images_come_from_base() -> void:
-	check(SkinLib.find_image("dandy", "corps", "course").contains("/pieces/corps/costume/"), "corps assemblé")
-	check(SkinLib.find_image("dandy", "chapeau", "course").contains("/pieces/chapeau/haut/"), "chapeau propre au skin")
+	equal(SkinLib.find_layer("dandy", "corps"), "corps/costume", "corps assemblé")
+	equal(SkinLib.find_layer("dandy", "chapeau"), "chapeau/haut", "chapeau propre au skin")
 
 
 func test_player_color_and_palette_change_image() -> void:

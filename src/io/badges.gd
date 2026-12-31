@@ -3,22 +3,22 @@ class_name Badges
 ## Un badge reçu par un humain rejoint la collection, gardée sur la machine.
 
 const PER_PLAYER := 3
-## nom, texte (comment l'obtenir), couleur. icone : dessin d'Icons ; sinon, voir ART.
+## nom, texte (comment l'obtenir), couleur. Dessins : icones/badges.aseprite.
 const ALL := {
 	"serie": {"nom": "Tueur en série", "texte": "éliminer sans mourir", "couleur": "ff5a6e"},
 	"rancunier": {"nom": "Rancunier", "texte": "tuer celui qui t'a tué", "couleur": "ff8a4a"},
 	"rafale": {"nom": "Coup double", "texte": "deux morts en trois secondes", "couleur": "ffb45a"},
 	"premier": {"nom": "Premier sang", "texte": "ouvrir le score", "couleur": "ff5a6e"},
 	"gachette": {"nom": "Doigt qui gratte", "texte": "tirer sans arrêt", "couleur": "ffd76a"},
-	"elite": {"nom": "Tireur d'élite", "texte": "ne presque jamais rater", "couleur": "7dffb0", "icone": "kynigos"},
+	"elite": {"nom": "Tireur d'élite", "texte": "ne presque jamais rater", "couleur": "7dffb0"},
 	"petard": {"nom": "Pétard mouillé", "texte": "beaucoup de sorts, peu de morts", "couleur": "9fb4c8"},
-	"peste": {"nom": "La peste", "texte": "harceler aux sorts faibles", "couleur": "b6e05a", "icone": "othisi"},
-	"miroir": {"nom": "Miroir, miroir", "texte": "renvoyer des sorts", "couleur": "ffffff", "icone": "nemesis"},
-	"mur": {"nom": "Mur porteur", "texte": "bloquer des sorts", "couleur": "8fb8ff", "icone": "aspida"},
+	"peste": {"nom": "La peste", "texte": "harceler aux sorts faibles", "couleur": "b6e05a"},
+	"miroir": {"nom": "Miroir, miroir", "texte": "renvoyer des sorts", "couleur": "ffffff"},
+	"mur": {"nom": "Mur porteur", "texte": "bloquer des sorts", "couleur": "8fb8ff"},
 	"mousse": {"nom": "Bouclier en mousse", "texte": "se protéger pour rien", "couleur": "ffb0d8"},
 	"talon": {"nom": "Talon d'acier", "texte": "écraser des sorciers", "couleur": "d9a873"},
 	"paillasson": {"nom": "Paillasson", "texte": "se faire écraser", "couleur": "b98a5a"},
-	"artificier": {"nom": "Artificier", "texte": "tuer avec des sorts de coffre", "couleur": "ff7a3c", "icone": "ekrixi"},
+	"artificier": {"nom": "Artificier", "texte": "tuer avec des sorts de coffre", "couleur": "ff7a3c"},
 	"tresor": {"nom": "Chasseur de trésor", "texte": "ouvrir des coffres", "couleur": "ffd76a"},
 	"pickpocket": {"nom": "Pickpocket", "texte": "voler des sorts à un allié", "couleur": "c08cff"},
 	"erreur": {"nom": "Erreur de cible", "texte": "tuer un allié", "couleur": "ff6fa8"},
@@ -27,65 +27,28 @@ const ALL := {
 	"intouchable": {"nom": "Intouchable", "texte": "finir sans mourir", "couleur": "ffd76a"},
 	"chair": {"nom": "Chair à canon", "texte": "mourir souvent", "couleur": "a9a4c4"},
 	"brise": {"nom": "Brise-glace", "texte": "briser des statues", "couleur": "8fe0ff"},
-	"glacon": {"nom": "Glaçon", "texte": "finir gelé", "couleur": "8fe0ff", "icone": "pagos"},
+	"glacon": {"nom": "Glaçon", "texte": "finir gelé", "couleur": "8fe0ff"},
 	"etoiles": {"nom": "Trente-six étoiles", "texte": "se faire assommer", "couleur": "ffe07a"},
 	"anguille": {"nom": "Anguille", "texte": "traverser les sorts en dash", "couleur": "6cf0d0"},
-	"courant": {"nom": "Courant d'air", "texte": "dasher sans arrêt", "couleur": "5cf2ff", "icone": "hermes"},
+	"courant": {"nom": "Courant d'air", "texte": "dasher sans arrêt", "couleur": "5cf2ff"},
 	"puce": {"nom": "Puce savante", "texte": "sauter sans arrêt", "couleur": "b6e05a"},
 	"gecko": {"nom": "Gecko", "texte": "sauter de mur en mur", "couleur": "7dff7a"},
 	"suspendu": {"nom": "Suspendu", "texte": "s'accrocher aux rebords", "couleur": "c8d4ff"},
 	"plante": {"nom": "Plante verte", "texte": "rester sans bouger", "couleur": "6fd06a"},
 	"paquerette": {"nom": "Ras des pâquerettes", "texte": "vivre accroupi", "couleur": "ffffff"},
 	"tamponneuse": {"nom": "Auto-tamponneuse", "texte": "rentrer dans les gens", "couleur": "ff8ad0"},
-	"voyageur": {"nom": "Grand voyageur", "texte": "abuser des portails", "couleur": "b06cff", "icone": "hekate"},
+	"voyageur": {"nom": "Grand voyageur", "texte": "abuser des portails", "couleur": "b06cff"},
 	"figurant": {"nom": "Figurant", "texte": "être venu", "couleur": "a9a4c4"},
 	"touriste": {"nom": "Touriste", "texte": "profiter de la vue", "couleur": "9fe8ff"},
 	"sieste": {"nom": "Sieste", "texte": "ne pas se faire remarquer", "couleur": "b0a8e0"},
 }
 const CONSOLATION := ["figurant", "touriste", "sieste"]
 
-## Mêmes signes que Icons.ART.
-const ART := {
-	"serie": ["..#######..", ".#+++++++#.", "#+++++++++#", "#+--+++--+#", "#+--+++--+#", "#++++-++++#", ".#+++++++#.", "..#+#+#+#..", "..#+#+#+#..", "...#.#.#...", "..........."],
-	"rancunier": ["o.........o", "+o.......o+", ".+o.....o+.", "..+o...o+..", "...+o.o+...", "....+o+....", "...o+.+o...", "-#o+...+o#-", ".##.....##.", "#-#.....#-#", "#.........#"],
-	"rafale": ["..#....#...", ".##...##...", "##...##....", "####.####..", "..##...##..", ".##...##...", "##...##....", "#....#.....", "...........", "...........", "..........."],
-	"premier": [".....#.....", ".....#.....", "....##+....", "....#++....", "...##+++...", "..##++++#..", "..#+++++#..", "..#+o+++#..", "..#++o++#..", "...#####...", "..........."],
-	"gachette": ["#...#...#..", ".#..#..#...", "..#.#.#....", "...........", "###.oo.###.", "...oooo....", "###.oo.###.", "...........", "..#.#.#....", ".#..#..#...", "#...#...#.."],
-	"petard": ["......-.-..", ".....-.-...", "......-....", ".....#.....", "...#####...", "..#++###-..", ".#++####-#.", ".#+#####-#.", ".#######-#.", "..###---#..", "...#####..."],
-	"mousse": [".####.####.", ".#++#.#++#.", ".#+++#+++#.", ".#++++#++#.", ".#+++#+++#.", ".#++#++++#.", "..#++#++#..", "..#+#+++#..", "...#+#+#...", "....#.#....", "..........."],
-	"talon": ["...####....", "...#++#....", "...#++#....", "...#++#....", "...#++##...", "...#++++##.", "..#+++++++#", "..#########", "..##....###", "...........", ".o..o..o..o"],
-	"paillasson": ["...........", "...........", "...........", "...........", "#.#.#.#.#.#", "###########", "#+-+-+-+-+#", "#-+-+-+-+-#", "###########", "#.#.#.#.#.#", "..........."],
-	"tresor": ["...........", "..#######..", ".#+++++++#.", "#+++++++++#", "###########", "#---ooo---#", "#---o#o---#", "#---ooo---#", "#---------#", "###########", "..........."],
-	"pickpocket": ["....###....", ".....#.....", "....###....", "...#+++#...", "..#+++++#..", ".#++ooo++#.", ".#++o++++#.", ".#+++o+++#.", ".#+ooo+++#.", "..#######..", "..........."],
-	"erreur": [".##.....##.", "#++#...#++#", "#+++#.#+++#", "#++++o++++#", "#+++o+++++#", ".#+++o+++#.", "..#+o+++#..", "...#+o+#...", "....#+#....", ".....#.....", "..........."],
-	"ange": ["...ooooo...", "..o.....o..", "...ooooo...", "...........", "..##...##..", ".#++#.#++#.", ".#+++#+++#.", ".#+++++++#.", "..#+++++#..", "...#+++#...", "....###...."],
-	"boomerang": [".......#...", "......#o#..", ".....#.#...", "....-......", "...####....", "..#++###...", ".#++#####..", ".#+######..", ".########..", "..######...", "...####...."],
-	"intouchable": ["...........", "o....o....o", "#....#....#", "##..###..##", "#+#.#+#.#+#", "#++#+++#++#", "#+++++++++#", "#+++++++++#", "###########", "#-#-#o#-#-#", "###########"],
-	"chair": ["...#####...", "..#+++++#..", ".#+++#+++#.", ".#+#####+#.", ".#+++#+++#.", ".#+++#+++#.", ".#+++++++#.", ".#+++++++#.", ".#-------#.", "###########", "..........."],
-	"brise": ["..#####....", ".#ooooo##..", "#o##+##o##.", "....+#...#.", "....+#.....", "....+#.....", "....+#.....", ".-..+#..-..", "---.+#.---.", "-----------", "..........."],
-	"etoiles": [".....#.....", ".....#.....", "....#+#....", "####+++####", ".#+++o+++#.", "..#++o++#..", "..#+++++#..", ".#+++#+++#.", ".#+##.##+#.", "##.......##", "..........."],
-	"anguille": ["..####.....", ".#++++#....", "#o+###+#...", "#++#..#+#..", ".##...#+#..", ".....#+#...", "....#+#....", "...#+#...#.", "...#++###+#", "....#++++#.", ".....####.."],
-	"puce": ["..##...##..", ".#+#...#+#.", ".#+#...#+#.", ".#+#...#+#.", ".#++###++#.", ".#+++++++#.", ".#+o+++o+#.", ".#+++-+++#.", "..#+++++#..", "...#####...", "..........."],
-	"gecko": ["....###....", "...#o#o#...", "#..#+++#..#", ".##+++++##.", "...#+++#...", "...#+++#...", ".##+++++##.", "#..#+++#..#", "....#+#....", "....#+.....", ".....##...."],
-	"suspendu": ["###########", "-----#-----", ".....#.....", "....#.#....", ".....#.....", ".....#.....", ".....##....", "......##...", ".#.....#...", ".##...##...", "..#####...."],
-	"plante": ["...##.##...", "..#++#++#..", ".##+###+##.", "#++##+##++#", ".##.#+#.##.", ".....#.....", "..-------..", "..-ooooo-..", "...-ooo-...", "...-ooo-...", "...-----..."],
-	"paquerette": ["....##.....", ".##.##.##..", ".########..", "...#oo#....", "####oo####.", "...####....", ".##.##.##..", ".##.-..##..", "....-..--..", "..--.---...", "....-......"],
-	"tamponneuse": ["...........", "..o..o..o..", "...o.o.o...", "...........", "##...o...##", ".###.o.###.", "+++##o##+++", ".###.o.###.", "##...o...##", "...........", "...o.o.o..."],
-	"figurant": ["...........", "###########", "#+++++++++#", "#+oo+++oo+#", "#+##+++##+#", "#+++++++++#", ".#+#+++#+#.", ".#++###++#.", "..#+++++#..", "...#####...", "..........."],
-	"touriste": ["...........", "...###.....", "..#+++##...", "###########", "#+++###++o#", "#++#ooo#++#", "#++#o+o#++#", "#++#ooo#++#", "#+++###+++#", "###########", "..........."],
-	"sieste": ["......#####", ".........#.", "........#..", ".......#...", "......#####", ".####......", "....#......", "...#.......", "..#...###..", ".####...#..", ".......###."],
-}
-
 static var file := "user://badges.cfg"
 
 
 static func color(id: String) -> Color:
 	return Color(ALL[id].couleur)
-
-
-## Dessin du badge, sur 11 × 11.
-static func art(id: String) -> Array:
-	return Icons.ART[ALL[id].icone] if ALL[id].has("icone") else ART[id]
 
 
 ## À quel point ce joueur mérite ce badge : à partir de 1, il est gagné.

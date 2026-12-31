@@ -17,12 +17,13 @@ func test_catalogue() -> void:
 	for kind: String in ["sort", "joueur", "arene"]:
 		equal(Mods.of_type(kind).size(), 5, "5 modificateurs de type " + kind)
 	for id: String in Mods.ALL:
-		check(Icons.ART.has(id), "icône de " + id)
-	for id: String in Icons.ART:
-		equal(Icons.ART[id].size(), 11, "icône de " + id)
-		for row: String in Icons.ART[id]:
-			equal(row.length(), 11, "largeur de l'icône de " + id)
-		check(Icons.color(id).a > 0.0, "couleur de " + id)
+		check(not Icons.drawings("sorts").picture(id).is_invisible(), "icône de " + id)
+	for id: String in Mods.of_type("sort") + Mods.of_type("joueur") + Mods.of_type("arene"):
+		check(not Icons.drawings("mini").picture(id).is_invisible(), "petite icône de " + id)
+	for id: String in Icons.SPELL_COLORS:
+		check(not Icons.drawings("sorts").picture(id).is_invisible(), "icône de " + id)
+	for sheet: String in Icons.DRAWINGS:
+		equal(Icons.drawings(sheet).size, Vector2i.ONE * (7 if sheet == "mini" else 11), "taille de " + sheet)
 
 
 func test_ekrixi_kills_around_impact_and_lifts_caster() -> void:

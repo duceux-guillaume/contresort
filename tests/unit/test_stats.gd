@@ -65,5 +65,4 @@ func test_every_badge_can_be_won_and_drawn() -> void:
 		var s := best.duplicate()
 		s.merge({"petard": {"mortels": 20, "tues": 0}, "elite": {"mortels": 20, "tues": 20}, "chair": {"morts": 20}}.get(id, {}))
 		check(id in Badges.CONSOLATION or Badges.merit(id, s, false) >= 1.0, id + " peut être gagné")
-		var art := Badges.art(id)
-		check(art.size() == 11 and art.all(func(l: String) -> bool: return l.length() == 11), id + " est dessiné")
+		check(not Icons.drawings("badges").picture(id).is_invisible(), id + " est dessiné")
