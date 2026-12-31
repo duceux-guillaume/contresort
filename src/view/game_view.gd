@@ -116,6 +116,28 @@ func _new_round() -> void:
 	_ghosts.clear()
 
 
+## Écran d'essai : impose le matériau, le ciel et les décors. props_seed < 0 : aucun décor tiré au sort.
+func dress(style: int, sky: int, props_seed: int, props := []) -> void:
+	_arena.setup(sim.arena, style)
+	_backdrop.setup(sky)
+	_decor.props.clear()
+	if props_seed >= 0:
+		_decor.setup(sim.arena, props_seed)
+	for p: Array in props:
+		_decor.add(p[0], p[1], p[2])
+
+
+## Points d'attache des décors, coffres et portails.
+func anchors() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for p in _decor.props:
+		out.append(p.pos)
+	for c in sim.chests:
+		out.append(c.pos)
+	out.append_array(sim.portals)
+	return out
+
+
 ## À appeler après chaque sim.step().
 func consume() -> void:
 	if _round != sim.round_no:

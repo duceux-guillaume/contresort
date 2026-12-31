@@ -39,6 +39,9 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
   `src/view/icons.gd`. Équilibre entre bonus : Test > Banc d'essai des bonus, à recalculer (`banc`) après un réglage.
+- **Effets et décors** : Test > Effets et décors joue en boucle, avec le vrai moteur, chaque modificateur, effet, tuile, décor
+  et 40 arènes. Zoom, pause, image par image, repères (cases, hitbox, points d'attache, position des événements), matériau et ciel.
+  Pour ajouter une scène : `src/screens/scenes.gd`.
 - **Arènes** : `src/sim/arena_gen.gd` tire et nettoie, `src/sim/arena_job.gd` essaie de vrais sauts et rejette toute arène
   où une plateforme a moins de deux sorties faciles. Tuiles spéciales : glace, dalles fragiles, auvents.
   Cinq matériaux, dans `src/view/arena_view.gd` : bords détaillés, cœur des blocs presque uni.

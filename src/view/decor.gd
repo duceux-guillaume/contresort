@@ -8,6 +8,7 @@ const IRON := Color("4d4668")
 const LEAF := Color("2f6b57")
 const LEAF_L := Color("4f9a76")
 const FADED := 0.3
+const WIDTHS := {"lierre": 10, "grille": 34, "lampadaire": 8, "lanterne": 4, "caisses": 12}
 
 var props: Array[Dictionary] = []   # {genre, pos, largeur, alpha, v (balancement), a (angle), n}
 var clock := 0.0
@@ -32,7 +33,7 @@ func setup(a: Arena, seed_value: int) -> void:
 			for k in range(1, 4):
 				free = free and not a.solid(x, y + k)
 			if free and rng.randf() < 0.09 and not props.any(func(p: Dictionary) -> bool: return p.genre == "lanterne" and p.pos.distance_to(Vector2(x * 12 + 6, y * 12 + 12)) < 70.0):
-				_add("lanterne", Vector2(x * 12 + 6, y * 12 + 12), 4, rng.randi_range(7, 15))
+				add("lanterne", Vector2(x * 12 + 6, y * 12 + 12), rng.randi_range(7, 15))
 	queue_redraw()
 
 
@@ -40,18 +41,18 @@ func _dress(rng: RandomNumberGenerator, x0: int, x1: int, y: int) -> void:
 	var top := y * 12.0
 	var roll := rng.randf()
 	if roll < 0.22:
-		_add("grille", Vector2((x0 + 0.5 + rng.randi_range(0, maxi(0, x1 - x0 - 2))) * 12.0 + 12.0, top), 34, 3)
+		add("grille", Vector2((x0 + 0.5 + rng.randi_range(0, maxi(0, x1 - x0 - 2))) * 12.0 + 12.0, top), 3)
 	elif roll < 0.38:
-		_add("lampadaire", Vector2(rng.randi_range(x0, x1) * 12.0 + 6.0, top), 8, 0)
+		add("lampadaire", Vector2(rng.randi_range(x0, x1) * 12.0 + 6.0, top), 0)
 	elif roll < 0.52:
-		_add("caisses", Vector2((x0 if rng.randf() < 0.5 else x1) * 12.0 + 6.0, top), 12, rng.randi_range(1, 2))
+		add("caisses", Vector2((x0 if rng.randf() < 0.5 else x1) * 12.0 + 6.0, top), rng.randi_range(1, 2))
 	for x in range(x0, x1 + 1):
 		if rng.randf() < 0.28:
-			_add("lierre", Vector2(x * 12.0 + 6.0, top), 10, rng.randi_range(0, 99))
+			add("lierre", Vector2(x * 12.0 + 6.0, top), rng.randi_range(0, 99))
 
 
-func _add(genre: String, pos: Vector2, width: int, n: int) -> void:
-	props.append({"genre": genre, "pos": pos, "w": width, "n": n, "alpha": 1.0, "a": 0.0, "v": 0.0})
+func add(genre: String, pos: Vector2, n: int) -> void:
+	props.append({"genre": genre, "pos": pos, "w": WIDTHS[genre], "n": n, "alpha": 1.0, "a": 0.0, "v": 0.0})
 
 
 ## jolt : force d'une secousse, qui fait danser les lanternes.

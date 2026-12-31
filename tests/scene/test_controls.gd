@@ -507,3 +507,51 @@ func test_bench_screen() -> void:
 	check(main.screen is TestScreen, "retour au menu")
 	main.queue_free()
 	await tree.process_frame
+
+
+func test_scenes_show_what_they_announce() -> void:
+	for kind: String in Scenes.KINDS.slice(0, 4):
+		for scene in Scenes.all(kind):
+			var sim := Scenes.build(scene)
+			var seen := {}
+			for i in int(scene.duree):
+				Scenes.step(scene, sim, i)
+				for e in sim.events:
+					seen[e.e] = true
+			for want: String in scene.get("voir", []):
+				check(seen.has(want), "%s / %s : pas de « %s », mais %s" % [kind, scene.nom, want, seen.keys()])
+
+
+func test_scene_screen() -> void:
+	var main := await _boot()
+	main.go(SceneScreen.new())
+	await tree.process_frame
+	var s := main.screen as SceneScreen
+	s.set_physics_process(false)
+	for k in Scenes.KINDS.size():
+		equal(s.kind, k, "catégorie")
+		for i in mini(s._list.size(), 40 if k < 4 else 3):
+			for n in 70:
+				s.advance()
+			if i % 5 == 0:
+				s.marks = not s.marks
+				s._frame_view()
+				await tree.process_frame
+			s.change("Élément", 1)
+		s.change("Catégorie", 1)
+	s.jump_to(60)
+	var state := s.sim.checksum()
+	await _tap(KEY_L)
+	equal(s.tick, 61, "image suivante")
+	s.change("Image", -1)
+	equal(s.tick, 60, "image précédente")
+	equal(s.sim.checksum(), state, "la même image qu'à l'aller")
+	for what: String in ["Zoom", "Horizontal", "Vertical", "Matériau", "Ciel", "Décors", "Mage", "Son", "Son", "Vitesse"]:
+		s.change(what, 1)
+		s.advance()
+	await _tap(KEY_F9)
+	check(not s.panel, "panneau caché")
+	await _tap(KEY_K)
+	check(main.screen is TestScreen, "retour")
+	main.queue_free()
+	await tree.process_frame

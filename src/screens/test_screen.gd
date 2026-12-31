@@ -6,6 +6,7 @@ func _ready() -> void:
 	title = "TEST"
 	items = [
 		["Animations", func() -> void: main.go(AnimScreen.new())],
+		["Effets et décors", func() -> void: main.go(SceneScreen.new())],
 		["Modificateurs", func() -> void: main.go(ModsScreen.new())],
 		["Adversaires", func() -> void: main.go(RivalsScreen.new())],
 		["Combats de bots", func() -> void: main.go(BotsScreen.new())],
