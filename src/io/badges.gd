@@ -9,9 +9,12 @@ const ALL := {
 	"rancunier": {"nom": "Rancunier", "texte": "La vengeance est un plat qui se mange tiède.", "regle": "Tuer 2 fois celui qui t'a tué en dernier.", "couleur": "ff8a4a"},
 	"rafale": {"nom": "Coup double", "texte": "Deux pour le prix d'un.", "regle": "2 éliminations à moins de 3 s d'écart (3 en survie).", "couleur": "ffb45a"},
 	"premier": {"nom": "Premier sang", "texte": "Il fallait bien que quelqu'un commence.", "regle": "Faire la première élimination de la partie.", "couleur": "ff5a6e"},
-	"gachette": {"nom": "Doigt qui gratte", "texte": "Viser, c'est pour les autres.", "regle": "32 sorts par minute de vie, 10 au minimum.", "couleur": "ffd76a"},
+	"gachette": {"nom": "Doigt qui gratte", "texte": "Viser, c'est pour les autres.", "regle": "20 sorts par minute de vie, 10 au minimum.", "couleur": "ffd76a"},
 	"elite": {"nom": "Tireur d'élite", "texte": "Un sort, un mort. Enfin, presque.", "regle": "1 élimination pour 2 sorts mortels, dès 4 lancés.", "couleur": "7dffb0"},
 	"petard": {"nom": "Pétard mouillé", "texte": "Beaucoup de bruit pour rien.", "regle": "Au moins 6 sorts mortels, et presque aucune victime.", "couleur": "9fb4c8"},
+	"mouches": {"nom": "Tue-mouches", "texte": "Les mouches ont eu très peur.", "regle": "2 tirs sur 3 dans le vide, dès 12 tirs.", "couleur": "b8c46a"},
+	"mille": {"nom": "Dans le mille", "texte": "Ils n'avaient qu'à bouger.", "regle": "1 tir sur 2 qui touche, dès 12 tirs.", "couleur": "ff7a7a"},
+	"doublette": {"nom": "Une-deux", "texte": "D'abord la gifle, ensuite la foudre.", "regle": "Tuer 2 fois juste après ton sort faible (3 en survie).", "couleur": "a8b8ff"},
 	"peste": {"nom": "La peste", "texte": "Ça ne tue pas, mais qu'est-ce que ça agace.", "regle": "Toucher 4 fois au sort faible (10 en survie).", "couleur": "b6e05a"},
 	"miroir": {"nom": "Miroir, miroir", "texte": "Retour à l'envoyeur.", "regle": "Renvoyer 2 sorts.", "couleur": "ffffff"},
 	"mur": {"nom": "Mur porteur", "texte": "Ils ont tiré. Tu n'as pas bougé.", "regle": "Bloquer 4 sorts.", "couleur": "8fb8ff"},
@@ -56,14 +59,18 @@ static func merit(id: String, s: Dictionary, survival: bool) -> float:
 	var n := func(key: String) -> float: return s.get(key, 0)
 	var minutes := maxf(n.call("vivant") / 3600.0, 0.25)
 	var many := 2.5 if survival else 1.0   # en survie, les victimes ne manquent pas
+	var by_spell: float = n.call("tues") - n.call("ecrasements")
 	match id:
 		"serie": return n.call("meilleure_serie") / (3.0 * many)
 		"rancunier": return n.call("vengeances") / 2.0
 		"rafale": return n.call("meilleure_rafale") / (2.0 if not survival else 3.0)
 		"premier": return n.call("premier")
-		"gachette": return n.call("tirs") / minutes / 32.0 if n.call("tirs") >= 10 else 0.0
-		"elite": return n.call("tues") / maxf(1.0, n.call("mortels")) / 0.5 if n.call("mortels") >= 4 else 0.0
-		"petard": return n.call("mortels") / 6.0 if n.call("tues") <= n.call("mortels") * 0.12 else 0.0
+		"gachette": return n.call("tirs") / minutes / 20.0 if n.call("tirs") >= 10 else 0.0
+		"elite": return by_spell / maxf(1.0, n.call("mortels")) / 0.5 if n.call("mortels") >= 4 else 0.0
+		"petard": return n.call("mortels") / 6.0 if by_spell <= n.call("mortels") * 0.12 else 0.0
+		"mouches": return n.call("vide") / maxf(1.0, n.call("tirs")) * 1.5 if n.call("tirs") >= 12 else 0.0
+		"mille": return n.call("au_but") / maxf(1.0, n.call("tirs")) * 2.0 if n.call("tirs") >= 12 else 0.0
+		"doublette": return n.call("enchaines") / (2.0 if not survival else 3.0)
 		"peste": return n.call("faibles") / (4.0 * many)
 		"miroir": return n.call("renvoi") / 2.0
 		"mur": return n.call("blocage") / 4.0

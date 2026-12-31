@@ -1,6 +1,7 @@
 class_name Decor extends Node2D
 ## Décor posé devant les sorciers : lierre, grilles, lampadaires, lanternes, caisses.
-## Sans effet sur le jeu. Il s'efface quand quelqu'un passe derrière, et bouge avec l'action.
+## Tout est posé comme les mages : l'objet s'arrête sur le dernier pixel d'air, son contour ou son pied mord d'un pixel
+## sur la première ligne du sol (GROUND). Sans effet sur le jeu. Il s'efface quand quelqu'un passe derrière, et bouge avec l'action.
 
 const INK := Color("0d0a1c")
 const DARK := Color("241d3a")
@@ -8,6 +9,7 @@ const IRON := Color("4d4668")
 const LEAF := Color("2f6b57")
 const LEAF_L := Color("4f9a76")
 const FADED := 0.3
+const GROUND := 1.0   ## épaisseur de sol recouverte par le contour des bottes, donc par le pied de chaque objet
 const WIDTHS := {"lierre": 10, "grille": 34, "lampadaire": 8, "lanterne": 4, "caisses": 12}
 
 var props: Array[Dictionary] = []   # {genre, pos, largeur, alpha, v (balancement), a (angle), n}
@@ -101,23 +103,21 @@ func _draw() -> void:
 				for k in 4:
 					var x := -5.0 + k * 3.0 + rng.randf()
 					var h := rng.randf_range(2.0, 5.0)
-					draw_line(o + Vector2(x, 0), o + Vector2(x + p.a * 5.0 + rng.randf_range(-1, 1), -h), LEAF, 1.0)
-					draw_rect(Rect2(o + Vector2(x + p.a * 5.0 - 0.5, -h), Vector2(1.5, 1.5)), LEAF_L)
+					_blade(o + Vector2(x, GROUND), roundi(h + GROUND), -1, p.a * 5.0 + rng.randf_range(-1, 1))
 				if p.n % 3 == 0:   # une tige qui retombe
-					draw_line(o + Vector2(2, 1), o + Vector2(3 + p.a * 2.0, 8), LEAF, 1.0)
-					draw_rect(Rect2(o + Vector2(2 + p.a * 2.0, 7), Vector2(2, 2)), LEAF_L)
+					_blade(o + Vector2(2, 0), 8, 1, 1.0 + p.a * 2.0)
 			"grille":
 				for k in 12:
-					draw_line(o + Vector2(-17 + k * 3, 0), o + Vector2(-17 + k * 3, -9), INK * fade, 1.0)
-				draw_line(o + Vector2(-18, -8), o + Vector2(17, -8), IRON * fade, 1.0)
-				draw_line(o + Vector2(-18, -2), o + Vector2(17, -2), INK * fade, 1.0)
+					draw_rect(Rect2(o + Vector2(-17 + k * 3, -9), Vector2(1, 9)), INK * fade)
+				draw_rect(Rect2(o + Vector2(-18, -9), Vector2(35, 1)), IRON * fade)
+				draw_rect(Rect2(o + Vector2(-18, -3), Vector2(35, 1)), INK * fade)
 				for k: int in [-18, 17]:
-					draw_rect(Rect2(o + Vector2(k - 1, -11), Vector2(2, 11)), INK * fade)
+					draw_rect(Rect2(o + Vector2(k - 1, -11), Vector2(2, 11 + GROUND)), INK * fade)
 					draw_rect(Rect2(o + Vector2(k - 1, -13), Vector2(2, 2)), IRON * fade)
 			"lampadaire":
 				draw_rect(Rect2(o + Vector2(-1, -27), Vector2(2, 27)), INK * fade)
-				draw_line(o + Vector2(-1, -27), o + Vector2(-1, 0), IRON * fade, 1.0)
-				draw_rect(Rect2(o + Vector2(-3, -2), Vector2(6, 2)), INK * fade)
+				draw_rect(Rect2(o + Vector2(-1, -27), Vector2(1, 25)), IRON * fade)
+				draw_rect(Rect2(o + Vector2(-3, -2), Vector2(6, 2 + GROUND)), INK * fade)
 				draw_rect(Rect2(o + Vector2(-3, -34), Vector2(6, 7)), INK * fade)
 				draw_rect(Rect2(o + Vector2(-2, -33), Vector2(4, 5)), Color("ffd98a") * fade)
 				draw_colored_polygon(PackedVector2Array([o + Vector2(-4, -34), o + Vector2(4, -34), o + Vector2(0, -38)]), INK * fade)
@@ -129,8 +129,18 @@ func _draw() -> void:
 				draw_rect(Rect2(b + Vector2(-0.5, 1), Vector2(1, 5)), INK * fade)
 			"caisses":
 				for k: int in p.n:
-					var q := Rect2(o + Vector2(-6 + k * 2, -10 - k * 9), Vector2(10 - k * 2, 9))
+					var q := Rect2(o + Vector2(-6 + k * 2, -9 - k * 9), Vector2(10 - k * 2, 9))
 					draw_rect(q.grow(1), INK * fade)
 					draw_rect(q, Color("5b3b2a") * fade)
 					draw_line(q.position, q.end, Color("7d553b") * fade, 1.0)
 					draw_rect(q, Color("7d553b") * fade, false, 1.0)
+
+
+## Une tige au pixel près, de la racine à sa feuille. way : -1 monte, 1 descend ; lean : décalage de la pointe.
+func _blade(root: Vector2, length: int, way: int, lean: float) -> void:
+	root = root.floor()
+	for k in length:
+		var at := root + Vector2(roundf(lean * k / maxf(1.0, length - 1)), way * k - int(way < 0))
+		draw_rect(Rect2(at, Vector2.ONE), LEAF)
+		if k == length - 1:
+			draw_rect(Rect2(at, Vector2(2, 2) if way < 0 else Vector2(2, 1)), LEAF_L)

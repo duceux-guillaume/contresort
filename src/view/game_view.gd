@@ -387,7 +387,7 @@ func _copies(p: Vector2) -> Array[Vector2]:
 ## Petit coffre de bois cerclé d'or.
 func _draw_chest(p: Vector2) -> void:
 	var o := p + Vector2(-6, -9)
-	_actors.draw_rect(Rect2(o - Vector2.ONE, Vector2(14, 10)), SkinLib.OUTLINE)
+	_actors.draw_rect(Rect2(o - Vector2.ONE, Vector2(14, 11)), SkinLib.OUTLINE)   # le contour mord d'un pixel sur le sol, comme les bottes
 	_actors.draw_rect(Rect2(o, Vector2(12, 9)), Color("7a4526"))
 	_actors.draw_rect(Rect2(o, Vector2(12, 3)), Color("a8683a"))
 	for x: int in [0, 11]:

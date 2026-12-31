@@ -32,6 +32,24 @@ func test_revenge_and_series() -> void:
 	equal(s.of(0, "premier"), 0.0, "un seul premier sang")
 
 
+func test_hits_misses_and_combos() -> void:
+	var sim := MatchSim.new(1, 2)
+	var s := Stats.new(2)
+	var shot := func(id: int) -> Dictionary: return {"e": "tir", "joueur": 0, "sort": id, "mortel": false}
+	_read(sim, s, [shot.call(1), {"e": "impact", "sort": 1}, shot.call(2), {"e": "extinction", "joueur": 0, "sort": 2}])
+	equal(s.of(0, "vide"), 2.0, "un mur, un bout de course")
+	_read(sim, s, [shot.call(3), {"e": "renvoi", "joueur": 1, "sort": 3}, {"e": "impact", "sort": 3}])
+	equal([s.of(0, "vide"), s.of(1, "vide")], [2.0, 0.0], "un sort renvoyé n'est raté par personne")
+	_read(sim, s, [shot.call(4), {"e": "othisi", "joueur": 1, "par": 0}])
+	sim.tick += Stats.COMBO
+	_read(sim, s, [_death(1, 0)])
+	equal([s.of(0, "au_but"), s.of(0, "enchaines")], [2.0, 1.0], "gifle puis foudre")
+	_read(sim, s, [{"e": "pagos", "joueur": 1, "par": 0}])
+	sim.tick += Stats.COMBO + 1
+	_read(sim, s, [_death(1, 0, "ecrasement")])
+	equal([s.of(0, "au_but"), s.of(0, "enchaines")], [3.0, 1.0], "trop tard, et un écrasement n'est pas un tir")
+
+
 func test_wave_count_starts_over() -> void:
 	var sim := MatchSim.new(1, 1, 1, null, {"mode": "survie"})
 	sim.survival.spawn(sim, Rivals.ALL.keys()[0])
@@ -58,12 +76,12 @@ func test_three_different_badges_each() -> void:
 func test_every_badge_can_be_won_and_drawn() -> void:
 	var best := {}
 	for key: String in ["meilleure_serie", "vengeances", "meilleure_rafale", "premier", "tirs", "faibles", "renvoi", "blocage", "protection_ratee", "ecrasements", "ecrase", "magie",
-			"coffre_ouvert", "vols", "allies_tues", "releves", "suicides", "statues", "gele", "assomme", "esquive", "dash", "saut", "saut_mural", "rebord", "immobile", "accroupi", "chocs", "portails"]:
+			"coffre_ouvert", "vols", "allies_tues", "releves", "suicides", "statues", "gele", "assomme", "esquive", "dash", "saut", "saut_mural", "rebord", "immobile", "accroupi", "chocs", "portails", "vide", "au_but", "enchaines"]:
 		best[key] = 200
 	best.merge({"vivant": 3600, "immobile": 3600, "accroupi": 3600}, true)
 	for id: String in Badges.ALL:
 		var s := best.duplicate()
-		s.merge({"petard": {"mortels": 20, "tues": 0}, "elite": {"mortels": 20, "tues": 20}, "chair": {"morts": 20}}.get(id, {}))
+		s.merge({"petard": {"mortels": 20, "tues": 0}, "elite": {"mortels": 20, "tues": 20, "ecrasements": 0}, "chair": {"morts": 20}}.get(id, {}), true)
 		check(id in Badges.CONSOLATION or Badges.merit(id, s, false) >= 1.0, id + " peut être gagné")
 		check(not Icons.drawings("badges").picture(id).is_invisible(), id + " est dessiné")
 
@@ -74,7 +92,7 @@ func test_badge_rules_tell_the_truth() -> void:
 	# identifiant -> compteur, seuil, seuil en survie, et ce qu'il faut à côté
 	var limits := {
 		"serie": ["meilleure_serie", 3, 8], "rancunier": ["vengeances", 2, 2], "rafale": ["meilleure_rafale", 2, 3], "premier": ["premier", 1, 1],
-		"gachette": ["tirs", 32, 32], "elite": ["tues", 2, 2, {"mortels": 4}], "petard": ["mortels", 6, 6], "peste": ["faibles", 4, 10], "miroir": ["renvoi", 2, 2],
+		"gachette": ["tirs", 20, 20], "elite": ["tues", 2, 2, {"mortels": 4}], "petard": ["mortels", 6, 6], "mouches": ["vide", 8, 8, {"tirs": 12}], "mille": ["au_but", 6, 6, {"tirs": 12}], "doublette": ["enchaines", 2, 3], "peste": ["faibles", 4, 10], "miroir": ["renvoi", 2, 2],
 		"mur": ["blocage", 4, 4], "mousse": ["protection_ratee", 7, 7], "talon": ["ecrasements", 2, 5], "paillasson": ["ecrase", 2, 2], "artificier": ["magie", 2, 5],
 		"tresor": ["coffre_ouvert", 3, 3], "pickpocket": ["vols", 2, 2], "erreur": ["allies_tues", 1, 1], "ange": ["releves", 2, 2], "boomerang": ["suicides", 1, 1],
 		"chair": ["morts", 5, 5], "brise": ["statues", 2, 2], "glacon": ["gele", 3, 3], "etoiles": ["assomme", 3, 3], "anguille": ["esquive", 3, 3], "courant": ["dash", 24, 24],
@@ -95,7 +113,7 @@ func test_badge_rules_tell_the_truth() -> void:
 			check(Badges.merit(id, s, survival) >= 1.0, "%s : gagné à %d" % [id, n])
 			s[l[0]] = n - 1
 			check(Badges.merit(id, s, survival) < 1.0, "%s : pas encore à %d" % [id, n - 1])
-			if l[0] not in ["immobile", "accroupi", "tues", "mortels"] and n > 1:
+			if l[0] not in ["immobile", "accroupi", "tues", "mortels", "vide", "au_but"] and n > 1:
 				check(str(Badges.ALL[id].regle).contains(str(n)), "%s : la règle annonce %d" % [id, n])
 	# Seuls minimums, sur une vie très courte.
 	for c: Array in [["gachette", "tirs", 10], ["mousse", "protection_ratee", 6], ["courant", "dash", 8], ["puce", "saut", 15]]:

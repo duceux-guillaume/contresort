@@ -1,7 +1,7 @@
 class_name BadgesScreen extends Screen
 ## Collection de badges : ceux qui manquent restent dans l'ombre. Valider un badge ouvre un cadre avec son explication.
 
-const COLUMNS := 9
+const COLUMNS := 10
 const FRAME := Rect2(72, 48, 240, 120)
 
 var index := 0
@@ -49,7 +49,7 @@ func _draw() -> void:
 	UI.text(self, Vector2(192, 26), "BADGES", 16, UI.GOLD, 0)
 	UI.text(self, Vector2(192, 40), "%d / %d" % [_owned.size(), ids.size()], 8, UI.INK, 0)
 	for i in ids.size():
-		var p := Vector2(192 + (i % COLUMNS - (COLUMNS - 1) * 0.5) * 36, 62 + i / COLUMNS * 29)
+		var p := Vector2(192 + (i % COLUMNS - (COLUMNS - 1) * 0.5) * 35, 62 + i / COLUMNS * 29)
 		if i == index:
 			draw_rect(Rect2(p - Vector2(15, 13), Vector2(30, 26)), Color(UI.PANEL, 0.9))
 			draw_rect(Rect2(p - Vector2(15, 13), Vector2(30, 26)), UI.GOLD, false, 1.0)
