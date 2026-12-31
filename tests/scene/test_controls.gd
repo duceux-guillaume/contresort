@@ -355,8 +355,11 @@ func test_badge_texts_fit() -> void:
 	for id: String in Badges.ALL:
 		var w := font.get_string_size(Badges.ALL[id].nom, HORIZONTAL_ALIGNMENT_LEFT, -1, Recap.NAME_SIZE).x
 		check(w <= room, "%s tient dans la carte (%.0f sur %.0f)" % [id, w, room])
-		w = font.get_string_size(Badges.ALL[id].texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		check(w <= BadgesScreen.FRAME.size.x - 12, "%s : explication dans le cadre (%.0f)" % [id, w])
+		for key: String in ["texte", "regle"]:
+			var line: String = Badges.ALL[id][key]
+			w = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+			check(w <= BadgesScreen.FRAME.size.x - 12, "%s : %s dans le cadre (%.0f)" % [id, key, w])
+			check(line[-1] in ".!?" and line[0] == line[0].to_upper(), "%s : %s est une phrase" % [id, key])
 
 
 func test_bot_fights_screen() -> void:

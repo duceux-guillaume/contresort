@@ -66,3 +66,40 @@ func test_every_badge_can_be_won_and_drawn() -> void:
 		s.merge({"petard": {"mortels": 20, "tues": 0}, "elite": {"mortels": 20, "tues": 20}, "chair": {"morts": 20}}.get(id, {}))
 		check(id in Badges.CONSOLATION or Badges.merit(id, s, false) >= 1.0, id + " peut être gagné")
 		check(not Icons.drawings("badges").picture(id).is_invisible(), id + " est dessiné")
+
+
+## Les chiffres écrits dans "regle" sont les vrais seuils : gagné pile dessus, perdu juste en dessous.
+func test_badge_rules_tell_the_truth() -> void:
+	var minute := {"vivant": 3600}
+	# identifiant -> compteur, seuil, seuil en survie, et ce qu'il faut à côté
+	var limits := {
+		"serie": ["meilleure_serie", 3, 8], "rancunier": ["vengeances", 2, 2], "rafale": ["meilleure_rafale", 2, 3], "premier": ["premier", 1, 1],
+		"gachette": ["tirs", 32, 32], "elite": ["tues", 2, 2, {"mortels": 4}], "petard": ["mortels", 6, 6], "peste": ["faibles", 4, 10], "miroir": ["renvoi", 2, 2],
+		"mur": ["blocage", 4, 4], "mousse": ["protection_ratee", 7, 7], "talon": ["ecrasements", 2, 5], "paillasson": ["ecrase", 2, 2], "artificier": ["magie", 2, 5],
+		"tresor": ["coffre_ouvert", 3, 3], "pickpocket": ["vols", 2, 2], "erreur": ["allies_tues", 1, 1], "ange": ["releves", 2, 2], "boomerang": ["suicides", 1, 1],
+		"chair": ["morts", 5, 5], "brise": ["statues", 2, 2], "glacon": ["gele", 3, 3], "etoiles": ["assomme", 3, 3], "anguille": ["esquive", 3, 3], "courant": ["dash", 24, 24],
+		"puce": ["saut", 45, 45], "gecko": ["saut_mural", 6, 6], "suspendu": ["rebord", 8, 8], "plante": ["immobile", 1800, 1800], "paquerette": ["accroupi", 432, 432],
+		"tamponneuse": ["chocs", 10, 10], "voyageur": ["portails", 6, 6],
+	}
+	for id: String in Badges.ALL:
+		if id in Badges.CONSOLATION or id == "intouchable":
+			continue
+		check(limits.has(id), id + " : seuil connu")
+		var l: Array = limits[id]
+		for survival: bool in [false, true]:
+			var n: int = l[2] if survival else l[1]
+			var s := minute.duplicate()
+			if l.size() > 3:
+				s.merge(l[3])
+			s[l[0]] = n
+			check(Badges.merit(id, s, survival) >= 1.0, "%s : gagné à %d" % [id, n])
+			s[l[0]] = n - 1
+			check(Badges.merit(id, s, survival) < 1.0, "%s : pas encore à %d" % [id, n - 1])
+			if l[0] not in ["immobile", "accroupi", "tues", "mortels"] and n > 1:
+				check(str(Badges.ALL[id].regle).contains(str(n)), "%s : la règle annonce %d" % [id, n])
+	# Seuls minimums, sur une vie très courte.
+	for c: Array in [["gachette", "tirs", 10], ["mousse", "protection_ratee", 6], ["courant", "dash", 8], ["puce", "saut", 15]]:
+		check(Badges.merit(c[0], {"vivant": 600, c[1]: c[2] - 1}, false) < 1.0, c[0] + " : minimum")
+		check(str(Badges.ALL[c[0]].regle).contains("%d au minimum" % c[2]), c[0] + " : minimum annoncé")
+	check(Badges.merit("intouchable", {"vivant": 1201}, false) >= 1.0 and Badges.merit("intouchable", {"vivant": 1200}, false) < 1.0, "intouchable : 20 s")
+	check(Badges.merit("intouchable", {"vivant": 5000, "morts": 1}, false) < 1.0, "intouchable : sans mourir")

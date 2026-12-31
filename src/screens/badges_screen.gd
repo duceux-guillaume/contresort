@@ -2,7 +2,7 @@ class_name BadgesScreen extends Screen
 ## Collection de badges : ceux qui manquent restent dans l'ombre. Valider un badge ouvre un cadre avec son explication.
 
 const COLUMNS := 9
-const FRAME := Rect2(92, 54, 200, 108)
+const FRAME := Rect2(72, 48, 240, 120)
 
 var index := 0
 var opened := false   ## le cadre du badge choisi est affiché
@@ -84,6 +84,7 @@ func _draw_frame(id: String) -> void:
 	var x := FRAME.get_center().x
 	_draw_badge(Vector2(x, FRAME.position.y + 32), id, 2.0)
 	UI.text(self, Vector2(x, FRAME.position.y + 72), _name(id), 12, _color(id), 0)
-	UI.text(self, Vector2(x, FRAME.position.y + 87), Badges.ALL[id].texte, 8, UI.INK, 0)
+	UI.text(self, Vector2(x, FRAME.position.y + 86), Badges.ALL[id].texte, 8, UI.INK, 0)
+	UI.text(self, Vector2(x, FRAME.position.y + 99), Badges.ALL[id].regle, 8, UI.GOLD, 0)
 	if _owned.has(id):
-		UI.text(self, Vector2(x, FRAME.position.y + 100), "×%d" % _owned[id], 8, UI.GOLD, 0)
+		UI.text(self, Vector2(x, FRAME.position.y + 112), "Reçu %d fois" % _owned[id], 7, UI.DIM, 0)
