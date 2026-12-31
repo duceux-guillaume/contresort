@@ -97,7 +97,7 @@ func _home(sim: MatchSim) -> void:
 			if d.length() < minf(reach, best) and absf(a) <= cone and sim.arena.ray_clear(pos, d):
 				best = d.length()
 				turn = a
-	var limit := deg_to_rad(t.kynigos_turn if guided else t.homing_turn)
+	var limit := deg_to_rad(t.kynigos_turn if guided else t.homing_turn * sim.assist(owner))
 	if guided and best == INF:   # personne en vue : il fait le tour
 		if life % 4 == 0 or way == Vector2.INF:
 			way = sim.arena.way(pos, sim.targets(owner, low))

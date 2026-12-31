@@ -22,7 +22,8 @@ var spells: Array[Spell] = []
 var arena: Arena
 var events: Array[Dictionary] = []   ## événements du dernier tick
 var options := {}              ## coffres, arenes : bool. regle : "dernier" (défaut), "melee" ou "equipes".
-							   ## equipes : [équipe par joueur], reanimer et tir_allie : bool. durables : [bonus par joueur]
+							   ## equipes : [équipe par joueur], reanimer, tir_allie et vol_sort : bool. durables : [bonus par joueur]
+							   ## visee : 0 à 3 (voir Tuning.assist_levels). sans : [modificateurs retirés]
 var chests: Array[Chest] = []
 var arena_mod := ""            ## modificateur de cette manche (voir Mods)
 var portals: Array[Vector2] = []
@@ -119,7 +120,7 @@ func team_play() -> bool:
 
 ## Un allié debout à côté d'un corps peut-il le relever ?
 func can_revive() -> bool:
-	return players > 1 if survival else team_play() and options.get("reanimer", true)
+	return (players > 1 if survival else team_play()) and options.get("reanimer", true)
 
 
 ## Équipes encore debout.
@@ -164,8 +165,9 @@ func _start_round() -> void:
 	_rng.seed = hash([seed_value, round_no, "bonus"])
 	var mod := ""
 	if options.get("arenes", false) and (round_no > 1 or melee()) and _rng.randf() < t.arena_mod_chance:
-		var pool := Mods.of_type("arene")
-		mod = pool[_rng.randi() % pool.size()]
+		var pool := allowed("arene")
+		if not pool.is_empty():
+			mod = pool[_rng.randi() % pool.size()]
 	set_arena_mod(mod)
 	var teams: Array = options.get("equipes", [])
 	for i in players:
@@ -215,7 +217,7 @@ func step(intents: PackedInt32Array) -> void:
 				return
 			if survival:
 				survival.step(self)
-				if alive_count() == 0:
+				if alive_count() == 0 and not wizards.slice(0, players).any(func(w: Wizard) -> bool: return w.rising):
 					phase = Phase.ROUND_END
 					phase_t = 0
 				return
@@ -279,30 +281,55 @@ func _melee() -> void:
 		emit("fin_manche", {"gagnant": winner, "scores": Array(scores)})
 
 
-## Un allié debout à côté d'un corps le relève. S'il s'écarte, le progrès retombe.
+## Un allié debout à côté d'un corps le relève. S'il s'écarte, le progrès retombe. En fin de vague, plus besoin d'aide.
 func _revive() -> void:
-	if not can_revive() or locked:
+	if locked:
 		return
 	for i in players:
 		var body := wizards[i]
-		if body.alive:
+		if body.alive or not (body.rising or can_revive()):
 			continue
-		var helper := -1
-		for w in wizards:
-			var d := Arena.delta(body.foot(), w.foot())
-			if w.alive and w.index < players and w.team == body.team and w.stun_t == 0 and w.frozen_t == 0 and absf(d.x) < t.revive_reach and absf(d.y) < 14.0:
-				helper = w.index
-		body.revive_t = body.revive_t + 1 if helper >= 0 else maxi(0, body.revive_t - 2)
-		if body.revive_t >= t.revive_ticks:
-			var w := Wizard.new()
-			w.index = i
-			w.team = body.team
-			w.put(arena, Vector2i(body.x, body.y + body.height))
-			w.ground = body.ground
-			w.facing = body.facing
-			w.invuln_t = t.revive_grace
-			wizards[i] = w
-			emit("retour", {"joueur": i, "par": helper, "pos": w.center()})
+		var helper := helper_of(body)
+		var before := body.revive_t
+		body.revive_t = before + 1 if body.rising or helper >= 0 else maxi(0, before - 2)
+		if before == 0 and body.revive_t == 1:
+			emit("levitation", {"joueur": i, "pos": body.center()})
+		if body.revive_t < t.revive_ticks:
+			continue
+		var w := Wizard.new()
+		w.index = i
+		w.team = body.team
+		w.put(arena, Vector2i(body.x, body.y + body.height))
+		w.y = posmod(w.y - lift_room(body), Arena.H)   # il reprend vie en l'air, puis se pose
+		w.ground = body.ground
+		w.facing = body.facing
+		w.invuln_t = t.revive_grace
+		wizards[i] = w
+		var back := {"joueur": i, "pos": w.center()}
+		if helper >= 0:
+			back.par = helper
+		emit("retour", back)
+
+
+## Allié en état de relever ce corps, ou -1.
+func helper_of(body: Wizard) -> int:
+	if not can_revive():
+		return -1
+	var out := -1
+	for w in wizards:
+		var d := Arena.delta(body.foot(), w.foot())
+		if w.alive and w.index < players and w.team == body.team and w.stun_t == 0 and w.frozen_t == 0 and absf(d.x) < t.revive_reach and absf(d.y) < 14.0:
+			out = w.index
+	return out
+
+
+## Hauteur libre au-dessus d'un corps, jusqu'à celle de la lévitation.
+func lift_room(body: Wizard) -> int:
+	var top := body.y + body.height - Wizard.HEIGHT
+	var n := 0
+	while n < int(t.revive_lift) and not arena.rect_hits(body.x, top - n - 1, Wizard.WIDTH, Wizard.HEIGHT):
+		n += 1
+	return n
 
 
 func _world(intents: PackedInt32Array) -> void:
@@ -477,6 +504,7 @@ func _bump(a: Wizard, b: Wizard) -> void:
 	var d := Arena.delta(a.center(), b.center())
 	if absf(d.x) >= Wizard.WIDTH or absf(d.y) >= (a.height + b.height) * 0.5:
 		return
+	_steal(a, b, d)
 	var side := signf(d.x) if d.x != 0.0 else 1.0
 	var push_a := maxf(t.bump_speed, absf(b.vx) * 0.8)
 	var push_b := maxf(t.bump_speed, absf(a.vx) * 0.8)
@@ -488,6 +516,25 @@ func _bump(a: Wizard, b: Wizard) -> void:
 		emit("choc", {"joueur": a.index, "avec": b.index, "pos": Arena.wrap(a.center() + d * 0.5)})
 	a.bump_cd = 12
 	b.bump_cd = 12
+
+
+## Entre alliés, celui qui bouscule prend le sort de coffre de l'autre. S'il en portait un, ils échangent.
+func _steal(a: Wizard, b: Wizard, d: Vector2) -> void:
+	if not options.get("vol_sort", false) or not allies(a.index, b.index) or a.index >= players or a.steal_cd > 0 or b.steal_cd > 0:
+		return
+	var way := d.normalized()
+	var rush_a := Vector2(a.vx, a.vy).dot(way)
+	var rush_b := -Vector2(b.vx, b.vy).dot(way)
+	var thief := a if rush_a > rush_b else b
+	var victim := b if thief == a else a
+	if rush_a == rush_b or maxf(rush_a, rush_b) < t.steal_speed or victim.spell_mod == "":
+		return
+	var loot := victim.spell_mod
+	victim.spell_mod = thief.spell_mod
+	thief.spell_mod = loot
+	a.steal_cd = t.steal_cooldown
+	b.steal_cd = t.steal_cooldown
+	emit("vol", {"joueur": thief.index, "a": victim.index, "bonus": loot, "pos": thief.center()})
 
 
 func explode(pos: Vector2, by: int) -> void:
@@ -525,7 +572,18 @@ func allies(owner: int, index: int) -> bool:
 
 ## Les sorts d'un mage traversent ses alliés, sauf si le tir allié est permis.
 func spares(owner: int, index: int) -> bool:
-	return allies(owner, index) and not (team_play() and options.get("tir_allie", false))
+	return allies(owner, index) and (owner >= players or not options.get("tir_allie", false))
+
+
+## Force de l'aide à la visée. Le réglage ne concerne que les joueurs : les adversaires de survie gardent la leur.
+func assist(index: int) -> float:
+	return t.assist_levels[int(options.get("visee", 2))] if index < players else 1.0
+
+
+## Modificateurs de ce type que les règles autorisent.
+func allowed(kind: String) -> Array[String]:
+	var without: Array = options.get("sans", [])
+	return Mods.of_type(kind).filter(func(id: String) -> bool: return id not in without)
 
 
 ## Centres des cibles visibles pour ce lanceur : aide à la visée et guidage.
@@ -705,7 +763,9 @@ func spawn_chest() -> void:
 			spots.append(cell)
 	if spots.is_empty():
 		return
-	var pool := Mods.of_type("sort") + Mods.of_type("joueur")
+	var pool := allowed("sort") + allowed("joueur")
+	if pool.is_empty():
+		return
 	var chest := Chest.new(spots[_rng.randi() % spots.size()], pool[_rng.randi() % pool.size()])
 	chests.append(chest)
 	emit("coffre", {"pos": chest.pos, "bonus": chest.bonus})

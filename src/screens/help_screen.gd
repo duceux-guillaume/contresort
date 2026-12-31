@@ -31,10 +31,10 @@ const TILES := [
 const MODES := [
 	["Dernier debout", "Le dernier sorcier en vie gagne la manche."],
 	["Mêlée", "On revient sans cesse. Le premier au nombre d'éliminations gagne. Se tuer soi-même en retire une."],
-	["Équipes", "Soleil contre Lune : la dernière équipe debout gagne la manche. Tir allié au choix."],
+	["Équipes", "Soleil contre Lune : la dernière équipe debout gagne la manche."],
 	["Survie", "Des vagues sans fin, de 1 à 4 joueurs. Toutes les 5 vagues, un Archimage."],
-	["Relever un allié", "En survie et en équipes : reste à côté de lui, le temps que l'anneau se remplisse."],
-	["", "En survie, tout le monde se relève aussi à la fin d'une vague."],
+	["Relever un allié", "En survie et en équipes : reste à côté de lui, le temps qu'il lévite et reprenne vie."],
+	["Entre alliés", "Les sorts blessent, pas les écrasements. Bouscule un allié pour lui prendre son sort de coffre."],
 ]
 
 var page := 0

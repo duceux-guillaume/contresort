@@ -6,14 +6,14 @@ class_name SkinLib
 const FRAME := 32
 const ROOT := "res://skins"
 const DEFAULT := "apprenti"
-const LAYERS := ["cape", "corps", "tete", "chapeau", "baguette"]
+const LAYERS := ["cape", "corps", "cape_devant", "tete", "chapeau", "baguette"]
 const ANIMS := ["repos", "course", "saut", "chute", "mur", "rebord", "baisse", "glissade", "dash", "dash_haut", "dash_bas", "vise", "mortel", "nuisance",
-	"protection", "renvoi", "fige", "repousse", "mort", "victoire"]
+	"protection", "renvoi", "fige", "repousse", "mort", "victoire", "releve"]
 const ANIM_LABELS := {"repos": "Repos", "course": "Course", "saut": "Saut", "chute": "Chute",
 	"mur": "Glisse au mur", "dash": "Dash", "dash_haut": "Dash vers le haut", "dash_bas": "Plongeon",
 	"rebord": "Accroché au rebord", "baisse": "Baissé", "glissade": "Dash baissé", "vise": "Prépare son tir (adversaires)", "mortel": "Keravnos (mortel)", "nuisance": "Nuisance",
 	"protection": "Aspida (protection)", "renvoi": "Nemesis (renvoi)", "fige": "Figé (Pagos)",
-	"repousse": "Repoussé (Othisi)", "mort": "Mort", "victoire": "Victoire"}
+	"repousse": "Repoussé (Othisi)", "mort": "Mort", "victoire": "Victoire", "releve": "Réanimation"}
 ## Couleurs au choix. Pas de rouge : c'est celui des adversaires.
 const COLORS: Array[Color] = [Color("35d0e8"), Color("ff8a3c"), Color("b06cff"), Color("8be04e"), Color("ffe14a"), Color("ff8ad8"), Color("5b86ff"), Color("f0f0ff")]
 const COLOR_NAMES := ["Turquoise", "Orange", "Violet", "Vert", "Jaune", "Rose", "Bleu", "Blanc"]
@@ -63,7 +63,7 @@ static func _rival_def(id: String) -> Dictionary:
 	rng.seed = hash(id)
 	var pick := func(a: Array) -> Variant: return a[rng.randi() % a.size()]
 	var pieces := {}
-	for layer: String in LAYERS:
+	for layer: String in RIVAL_PIECES[kind]:
 		pieces[layer] = pick.call(RIVAL_PIECES[kind][layer])
 	var pal := {}
 	for swap: Array in [[["3a3f5c", "565d80", "272b42"], pick.call(RIVAL_SUITS)], [["f2c9a0", "d39a72"], pick.call(RIVAL_SKINS)], [["5a3a28", "7d5638"], pick.call(RIVAL_HAIRS)]]:
@@ -130,6 +130,16 @@ static func frame_at(a: Dictionary, seconds: float) -> int:
 	return f % int(a.frames) if a.loop else mini(f, a.frames - 1)
 
 
+## Le col et l'épaule de la cape se dessinent devant le corps, mais suivent la cape choisie.
+static func _choice(layer: String) -> String:
+	return "cape" if layer == "cape_devant" else layer
+
+
+## Variante choisie par ce skin pour cette couche. "" = rien, "?" = non précisé.
+static func piece_of(id: String, layer: String) -> String:
+	return str(def(id).get("pieces", {}).get(_choice(layer), "?"))
+
+
 ## Image propre au skin, sinon sa pièce, sinon celle du skin de base. "" = rien à dessiner.
 static func find_image(id: String, layer: String, move: String) -> String:
 	var seen := {}
@@ -138,11 +148,11 @@ static func find_image(id: String, layer: String, move: String) -> String:
 		var p := "%s/%s/%s/%s.png" % [ROOT, id, layer, move]
 		if FileAccess.file_exists(p):
 			return p
-		var pieces: Dictionary = def(id).get("pieces", {})
-		if pieces.has(layer):
-			if str(pieces[layer]) == "":
+		var piece := piece_of(id, layer)
+		if piece != "?":
+			if piece == "":
 				return ""
-			p = "%s/pieces/%s/%s/%s.png" % [ROOT, layer, pieces[layer], move]
+			p = "%s/pieces/%s/%s/%s.png" % [ROOT, layer, piece, move]
 			if FileAccess.file_exists(p):
 				return p
 		id = def(id).get("base", DEFAULT if id != DEFAULT else "")
@@ -174,7 +184,7 @@ static func _build(id: String, move: String, tint: int, team: int) -> Dictionary
 		var img := _load(find_image(id, layer, move))
 		if img == null:
 			continue
-		_recolor(img, def(id).get("palette", {}), str(_setting(id, "teinte", layer, "")), tint)
+		_recolor(img, def(id).get("palette", {}), str(_setting(id, "teinte", _choice(layer), "")), tint)
 		if out == null:
 			out = Image.create(img.get_width(), FRAME, false, Image.FORMAT_RGBA8)
 		out.blend_rect(img, Rect2i(0, 0, img.get_width(), FRAME), Vector2i.ZERO)

@@ -13,7 +13,7 @@ func test_every_skin_has_every_animation() -> void:
 			var frames := {}
 			for layer: String in SkinLib.LAYERS:
 				var p := SkinLib.find_image(id, layer, move)
-				if p == "" and str(SkinLib.def(id).get("pieces", {}).get(layer, "?")) == "":
+				if p == "" and SkinLib.piece_of(id, layer) == "":
 					continue   # pièce volontairement absente
 				check(p != "", "%s/%s/%s trouvé" % [id, layer, move])
 				var img := Image.new()

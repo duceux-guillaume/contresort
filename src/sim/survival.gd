@@ -53,9 +53,7 @@ func step(sim: MatchSim) -> void:
 		sim.emit("vague_finie", {"numero": wave})
 		for i in sim.players:
 			if not sim.wizards[i].alive:
-				sim.respawn(i)
-				sim.wizards[i].invuln_t = 90
-				sim.emit("retour", {"joueur": i, "pos": sim.wizards[i].center()})
+				sim.wizards[i].rising = true   # sur place, le temps de la lévitation
 		if not _moves_on():
 			_reward(sim)
 
@@ -76,6 +74,8 @@ func _moves_on() -> bool:
 
 
 func _reward(sim: MatchSim) -> void:
+	if not sim.options.get("coffres", true):
+		return
 	for i in 1 + int(sim.players > 2):
 		if sim.chests.size() < 3:
 			sim.spawn_chest()

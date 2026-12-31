@@ -131,6 +131,8 @@ func test_full_path_from_title_to_match() -> void:
 	equal(lobby.players.size(), 4, "4 joueurs")
 	check(lobby.can_start(), "tout le monde est prêt")
 	await _tap(KEY_SPACE)
+	check(main.screen is RulesScreen, "écran des règles")
+	await _tap(KEY_SPACE)
 	check(main.screen is GameScreen, "match lancé")
 	var game := main.screen as GameScreen
 	game.set_physics_process(false)
@@ -223,23 +225,30 @@ func test_lobby_options() -> void:
 	await _tap(KEY_SPACE)
 	await _tap(KEY_SPACE)   # prêt
 	var o: Dictionary = main.lobby_options
-	await _tap(KEY_S)
-	await _tap(KEY_D)
-	equal(o.points, 6, "manches")
-	await _tap(KEY_S)
-	await _tap(KEY_D)
-	equal(o.coffres, false, "coffres coupés")
-	await _tap(KEY_S)
-	await _tap(KEY_D)
-	equal(o.arenes, false, "arènes modifiées coupées")
 	await _tap(KEY_J)
 	await _tap(KEY_S)
 	equal(main.lobby_players[1].niveau, "moyen", "niveau de départ du bot")
 	await _tap(KEY_D)
 	equal(main.lobby_players[1].niveau, "difficile", "niveau réglable place par place")
 	await _tap(KEY_SPACE)
+	var rules := main.screen as RulesScreen
+	equal(rules.rows(), ["points", "coffres", "arenes", "visee"] as Array[String], "sans allié, pas de règle entre alliés")
+	for key: String in ["points", "coffres", "arenes", "visee"]:
+		await _tap(KEY_S)
+		await _tap(KEY_D)
+	equal([o.points, o.coffres, o.arenes, o.visee], [6, false, false, 3], "chaque ligne règle sa valeur")
+	await _tap(KEY_S)
+	await _tap(KEY_SPACE)
+	check(rules.picker != null, "liste des modificateurs")
+	await _tap(KEY_D)
+	await _tap(KEY_SPACE)
+	equal(o.sans, ["logchi"], "un modificateur retiré")
+	await _tap(KEY_K)
+	check(rules.picker == null and main.screen == rules, "retour aux règles")
+	await _tap(KEY_S)
+	await _tap(KEY_SPACE)
 	var game := main.screen as GameScreen
-	equal(game.sim.options, {"mode": "versus", "coffres": false, "arenes": false}, "réglages transmis au match")
+	equal(game.sim.options, {"mode": "versus", "coffres": false, "arenes": false, "visee": 3, "sans": ["logchi"]}, "réglages transmis au match")
 	var path := game.log_file.path
 	main.queue_free()
 	await tree.process_frame
@@ -348,6 +357,7 @@ func test_survival_from_title_to_defeat() -> void:
 	await _tap(KEY_SPACE)
 	check((main.screen as LobbyScreen).can_start(), "jouable seul")
 	await _tap(KEY_SPACE)
+	await _tap(KEY_SPACE)
 	var g := main.screen as GameScreen
 	check(g != null and g.sim.survival != null, "partie de survie lancée")
 	g.set_physics_process(false)
@@ -358,8 +368,26 @@ func test_survival_from_title_to_defeat() -> void:
 	equal(g.sim.phase, MatchSim.Phase.OVER, "la partie se termine")
 	check(Records.best(1) >= g.sim.survival.wave, "record enregistré")
 	await tree.process_frame
+	equal(g._choice, 0, "le menu de fin commence sur Recommencer")
+	await _tap(KEY_SPACE)
+	var again := main.screen as GameScreen
+	check(again != null and again != g and again.sim.survival != null, "recommencer relance une survie")
+	again.set_physics_process(false)
+	var second := again.log_file.path
+	n = 0
+	while again.sim.phase != MatchSim.Phase.OVER and n < 60000:
+		again.tick()
+		n += 1
+	var quits := []
+	again.on_quit = func() -> void: quits.append(1)
 	await _tap(KEY_K)
-	equal((main.screen as LobbyScreen).mode, "survie", "retour au salon de survie")
+	equal(quits.size(), 1, "Protection reste le retour")
+	again.on_quit = Callable()
+	await _tap(KEY_S)
+	equal(again._choice, 1, "bas choisit Salon")
+	await _tap(KEY_SPACE)
+	equal((main.screen as LobbyScreen).mode, "survie", "retour au salon de survie par le menu")
+	DirAccess.remove_absolute(second)
 	var path := g.log_file.path if is_instance_valid(g) else ""
 	main.queue_free()
 	await tree.process_frame

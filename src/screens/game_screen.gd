@@ -143,12 +143,15 @@ func on_press(device: String, mask: int) -> void:
 	if _help:
 		_help.on_press(device, mask)
 	elif sim.phase == MatchSim.Phase.OVER:
-		if mask & Intent.JUMP:
-			var again := GameScreen.new(players, _points, main.take_seed(), sim.options)
-			again.on_quit = on_quit
-			main.go(again)
-		elif mask & Intent.PROTECT:
+		var lines := end_lines()
+		if mask & Intent.PROTECT:
 			_to_lobby()
+		elif mask & (Intent.UP | Intent.DOWN):
+			_choice = posmod(_choice + (1 if mask & Intent.DOWN else -1), lines.size())
+			Sound.play("menu")
+		elif mask & Intent.JUMP:
+			Sound.play("valider")
+			lines[_choice][1].call()
 	elif paused:
 		var lines := pause_lines()
 		if mask & Intent.PROTECT:
@@ -169,8 +172,15 @@ func _to_lobby() -> void:
 	main.go(LobbyScreen.new("survie" if sim.survival else "versus"))
 
 
+func _again() -> void:
+	var again := GameScreen.new(players, _points, main.take_seed(), sim.options)
+	again.on_quit = on_quit
+	main.go(again)
+
+
 func _resume() -> void:
 	paused = false
+	_choice = 0   # le menu de fin part toujours de sa première ligne
 	for p: Dictionary in players:   # l'appui du menu ne doit pas compter
 		main.hub.sample(p.device)
 
@@ -194,22 +204,31 @@ func pause_lines() -> Array:
 	return out
 
 
+## Menu de fin de partie : [texte, action]
+func end_lines() -> Array:
+	return [["Recommencer" if sim.survival else "Revanche", _again], ["Menu" if on_quit.is_valid() else "Salon", _to_lobby]]
+
+
+func _draw_end_lines(top: float) -> void:
+	var lines := end_lines()
+	for i in lines.size():
+		UI.text(_overlay, Vector2(192, top + i * 15), ("›  %s  ‹" if i == _choice else "%s") % lines[i][0], 11, UI.INK if i == _choice else UI.DIM, 0)
+
+
 func _draw_overlay() -> void:
 	if _bug_notice > 0.0:
 		UI.text(_overlay, Vector2(380, 210), "Bug marqué : %s, tick %d" % [log_file.path.get_file(), log_file.last_mark], 7, UI.GOLD, 1)
 	if sim.phase == MatchSim.Phase.OVER and sim.survival:
 		UI.panel(_overlay, Rect2(82, 50, 220, 116), UI.GOLD)
-		UI.text(_overlay, Vector2(192, 76), "TOMBÉS À LA VAGUE %d" % sim.survival.wave, 14, UI.GOLD, 0)
-		UI.text(_overlay, Vector2(192, 92), "Nouveau record !" if _record else "Record à %d : vague %d" % [players.size(), Records.best(players.size())], 9, UI.INK, 0)
+		UI.text(_overlay, Vector2(192, 76), "VAGUE %d" % sim.survival.wave, 16, UI.GOLD, 0)
+		UI.text(_overlay, Vector2(192, 92), "Nouveau record !" if _record else "Record : %d" % Records.best(players.size()), 9, UI.INK, 0)
 		for i in players.size():
 			UI.text(_overlay, Vector2(192 + (i - (players.size() - 1) * 0.5) * 50, 112), "J%d : %d" % [i + 1, sim.kills[i]], 10, view.color(i), 0)
-		UI.text(_overlay, Vector2(192, 136), "Saut : recommencer", 10, UI.INK, 0)
-		UI.text(_overlay, Vector2(192, 152), "Protection : retour au salon", 10, UI.DIM, 0)
+		_draw_end_lines(136)
 	elif sim.phase == MatchSim.Phase.OVER:
 		UI.panel(_overlay, Rect2(92, 60, 200, 96), view.winner_color())
 		UI.text(_overlay, Vector2(192, 90), view.winner_name() + " gagne !", 16, view.winner_color(), 0)
-		UI.text(_overlay, Vector2(192, 118), "Saut : revanche", 10, UI.INK, 0)
-		UI.text(_overlay, Vector2(192, 134), "Protection : retour au salon", 10, UI.DIM, 0)
+		_draw_end_lines(120)
 	elif paused:
 		_overlay.draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, 0.55))
 		UI.text(_overlay, Vector2(192, 80), "PAUSE", 24, UI.GOLD, 0)

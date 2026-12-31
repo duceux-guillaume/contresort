@@ -7,7 +7,8 @@
 # ./contresort.sh banc [duels]     bots contre bots, tous les bonus deux à deux (120 duels par opposition)
 # ./contresort.sh web              prépare export/contresort-web.zip, à déposer sur itch.io
 # ./contresort.sh dessiner-sons    synthétise les sons manquants (--tout : refait tout ; ffmpeg requis)
-# ./contresort.sh dessiner-skins   dessine les images de skin manquantes (--tout : refait tout)
+# ./contresort.sh exporter-skins   skins/mage.aseprite vers les images du jeu, après une retouche dans Aseprite
+# ./contresort.sh dessiner-skins   redessine skins/mage.aseprite de zéro (--tout : même s'il existe, tes retouches sont perdues)
 set -euo pipefail
 ici="$(cd "$(dirname "$0")" && pwd)"
 if [[ -n "${GODOT:-}" ]]; then g=("$GODOT")
@@ -27,6 +28,9 @@ verifier() {
   if grep -rnE --include='*.gd' '[[:space:]]+$|^ +[^ ]' "$ici/src" "$ici/tests" "$ici/tools"; then echo "ECHEC : espaces en fin de ligne ou en indentation"; code=1; fi
   if ((code == 0)); then echo "Analyse statique : aucun avertissement"; fi
   return $code
+}
+exporter_skins() {
+  aseprite -b --script-param source="$ici/skins/mage.aseprite" --script-param pieces="$ici/skins/pieces" --script "$ici/tools/exporter_skins.lua"
 }
 cmd="${1:-jouer}"; shift || true
 case "$cmd" in
@@ -65,6 +69,12 @@ case "$cmd" in
     "${g[@]}" --headless -s res://tools/gen_audio.gd -- "$@"
     shopt -s nullglob
     for f in "$ici"/assets/musique/*.wav; do ffmpeg -v error -y -i "$f" -c:a libvorbis -q:a 5 "${f%.wav}.ogg" && rm "$f"; done ;;
-  dessiner-skins) exec "${g[@]}" --headless -s res://tools/gen_skins.gd -- "$@" ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  exporter-skins) exporter_skins ;;
+  dessiner-skins)
+    if [[ -f "$ici/skins/mage.aseprite" && "${1:-}" != "--tout" ]]; then
+      echo "skins/mage.aseprite existe déjà : --tout pour le remplacer et perdre ses retouches"; exit 1
+    fi
+    aseprite -b --script-param sortie="$ici/skins/mage.aseprite" --script "$ici/tools/dessiner_mage.lua"
+    exporter_skins ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac

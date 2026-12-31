@@ -11,7 +11,7 @@ const EVENTS := {
 	"saut_mural": ["saut_mural", -4.0, 0.08], "atterrit": ["atterrit", -5.0, 0.1], "dash": ["dash", -2.0, 0.08],
 	"rebord": ["rebord", -3.0, 0.06], "plongeon": ["plongeon", -1.0, 0.06], "glissade": ["glissade", -2.0, 0.06],
 	"choc": ["choc", -1.0, 0.1], "othisi": ["othisi", 0.0, 0.06], "pagos": ["pagos", 0.0, 0.04], "degel": ["degel", -3.0, 0.05],
-	"recharge": ["recharge", -4.0, 0.0], "aigis_brise": ["aigis_brise", 0.0, 0.03], "evasion": ["echange", 0.0, 0.03], "assomme": ["assomme", 1.0, 0.06], "bonus_perdu": ["perte", -2.0, 0.04],
+	"recharge": ["recharge", -4.0, 0.0], "aigis_brise": ["aigis_brise", 0.0, 0.03], "evasion": ["echange", 0.0, 0.03], "vol": ["echange", 0.0, 0.05], "assomme": ["assomme", 1.0, 0.06], "bonus_perdu": ["perte", -2.0, 0.04],
 	"portail": ["portail", -2.0, 0.05], "rebond": ["rebond", -2.0, 0.1], "coffre": ["coffre", -3.0, 0.0],
 	"coffre_ouvert": ["coffre_ouvert", 0.0, 0.0], "manche": ["manche", -3.0, 0.0], "debut": ["debut", -1.0, 0.0],
 	"fin_manche": ["fin_manche", -2.0, 0.0], "victoire": ["victoire", 0.0, 0.0],
@@ -19,7 +19,7 @@ const EVENTS := {
 	"vise": ["ennemi_vise", -3.0, 0.04], "touche": ["chef_touche", 0.0, 0.06],
 	"chef": ["chef", 0.0, 0.0], "vague": ["vague", -1.0, 0.0], "vague_finie": ["vague_finie", 0.0, 0.0],
 	"ressort": ["ressort", -2.0, 0.06], "fissure": ["fissure", -5.0, 0.1], "casse": ["casse", -3.0, 0.08],
-	"retour": ["releve", 0.0, 0.0], "defaite": ["defaite", 0.0, 0.0],
+	"retour": ["releve", 0.0, 0.0], "levitation": ["levitation", -2.0, 0.0], "defaite": ["defaite", 0.0, 0.0],
 }
 
 static var me: Sound

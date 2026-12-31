@@ -187,8 +187,14 @@ func _react(e: Dictionary) -> void:
 			if e.chef:
 				fx.jolt(5.0)
 		"retour":
-			fx.burst(e.pos, 20, color(e.joueur), 1.8, 0.6)
-			fx.ring(e.pos, 24, color(e.joueur))
+			fx.burst(e.pos, 46, color(e.joueur), 3.0, 0.7)
+			fx.burst(e.pos, 20, Color.WHITE, 1.8, 0.6)
+			fx.ring(e.pos, 40, color(e.joueur))
+			fx.ring(e.pos, 22, Color.WHITE)
+			fx.jolt(2.0)
+		"levitation":
+			fx.ring(e.pos, 26, color(e.joueur))
+			fx.burst(e.pos, 16, Color.WHITE, 0.8, 0.8, Vector2.UP)
 		"choc":
 			fx.burst(e.pos, 8, Color("fff2c0"), 1.4, 0.25)
 			_squash[e.joueur] = Vector2(0.7, 1.15)
@@ -219,6 +225,10 @@ func _react(e: Dictionary) -> void:
 			fx.ring(e.pos, 26, Mods.color("phygi"))
 			fx.ring(e.pos, 14, Color.WHITE)
 			fx.jolt(3.0)
+		"vol":
+			fx.burst(e.pos, 18, Mods.color(e.bonus), 2.0, 0.5)
+			fx.ring(e.pos, 18, color(e.joueur))
+			fx.pop(e.pos - Vector2(0, 26), e.bonus)
 		"bonus_perdu":
 			for b: String in e.bonus:
 				fx.lose(e.pos - Vector2(0, 20), b)
@@ -372,10 +382,9 @@ func _update_night() -> void:
 			l.append(Vector3(w.center().x, w.center().y, 46.0 if w.lethal_ready() else 32.0))
 	for s in sim.spells:
 		l.append(Vector3(s.pos.x, s.pos.y, 78.0 if s.lethal else 40.0))
-	if sim.can_revive():
-		for w: Wizard in sim.wizards.slice(0, sim.players):
-			if not w.alive:   # un allié à terre se voit même la nuit
-				l.append(Vector3(w.center().x, w.center().y - 6.0, 34.0))
+	for w: Wizard in sim.wizards.slice(0, sim.players):
+		if not w.alive and (sim.can_revive() or w.rising):   # un allié à terre se voit même la nuit
+			l.append(Vector3(w.center().x, w.center().y - 6.0, 34.0))
 	for r in fx.lights():
 		l.append(r)
 	for c in sim.chests:
@@ -406,16 +415,59 @@ func _draw_daze(p: Vector2) -> void:
 		_actors.draw_rect(Rect2(q - Vector2(0, 1), Vector2(1, 3)), UI.GOLD)
 
 
-## Allié à terre : une croix à sa couleur, et un anneau qui se remplit tant qu'on reste à côté.
+## Ce corps est-il en train d'être relevé ?
+func _floats(w: Wizard) -> bool:
+	return not w.alive and w.index < sim.players and w.revive_t > 0
+
+
+## Hauteur du corps : il s'élève doucement, flotte, et oscille un peu.
+func _lift(w: Wizard) -> float:
+	var k := float(w.revive_t) / sim.t.revive_ticks
+	return -sim.lift_room(w) * smoothstep(0.0, 0.5, k) + sin(clock * 3.0) * 1.2 * smoothstep(0.1, 0.4, k) * (1.0 - smoothstep(0.85, 1.0, k))
+
+
+## Réanimation, la même par un allié ou en fin de vague : cercle de runes au sol, colonne de lumière, étincelles en spirale.
+func _draw_rising(w: Wizard) -> void:
+	var c := color(w.index)
+	var k := float(w.revive_t) / sim.t.revive_ticks
+	var foot := w.foot()
+	var open := smoothstep(0.0, 0.12, k)
+	var body := foot + Vector2(0, _lift(w) - 8.0)
+	var wide := 15.0
+	var disc := func(a: float, r: float) -> Vector2: return foot + Vector2(cos(a) * r, sin(a) * r * 0.28 - 0.5)
+	# Colonne : large et pâle, puis étroite et vive.
+	for beam: Array in [[wide, 0.14], [wide * 0.55, 0.1]]:
+		var half: float = beam[0] * open
+		var top := body.y - 26.0
+		var glow := Color(c.lightened(0.3), beam[1] * (0.6 + k) * (0.85 + 0.15 * sin(clock * 9.0)))
+		_lights.draw_polygon(PackedVector2Array([Vector2(foot.x - half, foot.y), Vector2(foot.x + half, foot.y), Vector2(foot.x + half * 0.7, top), Vector2(foot.x - half * 0.7, top)]),
+			PackedColorArray([glow, glow, Color(glow, 0.0), Color(glow, 0.0)]))
+	# Cercle au sol, runes qui tournent. Avec un allié, le trait blanc sert de jauge : il doit savoir combien de temps rester.
+	for i in 32:
+		var a := TAU * i / 32.0
+		var done := not w.rising and i < k * 32.0
+		_lights.draw_line(disc.call(a - PI / 2, wide * open), disc.call(a + TAU / 32.0 - PI / 2, wide * open), Color.WHITE if done else Color(c, 0.5), 1.5 if done else 1.0)
+	for i in 6:
+		var a := clock * 1.2 + TAU * i / 6.0
+		var at: Vector2 = disc.call(a, wide * 0.68 * open)
+		_lights.draw_line(at, at - Vector2(0, 2.0 + 2.0 * absf(sin(clock * 3.0 + i))), Color(c.lightened(0.5), 0.9), 1.0)
+	# Étincelles qui montent en spirale autour du corps, de plus en plus vite.
+	for i in 14:
+		var u := fposmod(i / 14.0 + clock * (0.35 + k * 0.5), 1.0)
+		var a := i * 2.4 + clock * (3.0 + k * 4.0)
+		var at := Vector2(foot.x + cos(a) * (12.0 - u * 6.0), lerpf(foot.y, body.y - 14.0, u) + sin(a) * 2.0)
+		var size := 2.0 if sin(a) > 0.0 else 1.0   # plus grosses devant
+		_lights.draw_rect(Rect2(at.round(), Vector2(size, size)), Color(Color.WHITE if i % 3 == 0 else c.lightened(0.3), open * sin(u * PI)))
+	UI.glow(_lights, body, 20.0 + k * 10.0 + sin(clock * 5.0) * 1.5, Color(c, 0.14 + k * 0.14))   # discret : le corps doit rester lisible
+
+
+## Allié à terre : une croix à sa couleur.
 func _draw_fallen(w: Wizard) -> void:
 	var at := w.foot() + Vector2(0, -22 + sin(clock * 4.0) * 1.5)
-	var k := float(w.revive_t) / sim.t.revive_ticks
 	_actors.draw_circle(at, 7.0, Color(0.04, 0.03, 0.1, 0.8))
 	for arm: Rect2 in [Rect2(-1, -3, 2, 6), Rect2(-3, -1, 6, 2)]:
 		_actors.draw_rect(Rect2(at + arm.position, arm.size), color(w.index))
 	_actors.draw_arc(at, 7.0, 0, TAU, 24, Color(1, 1, 1, 0.25), 1.0)
-	if k > 0.0:
-		_actors.draw_arc(at, 7.0, -PI / 2, -PI / 2 + TAU * k, 24, Color("8dffb0"), 2.0)
 
 
 func _draw_actors() -> void:
@@ -430,6 +482,13 @@ func _draw_actors() -> void:
 		var a := anim_of(w.index, mv[0])
 		var f := SkinLib.frame_at(a, (sim.tick - mv[1]) / 60.0)
 		var tint := Color.WHITE if w.alive else Color(0.65, 0.6, 0.75)
+		var lift := Vector2.ZERO
+		if _floats(w):
+			var k := float(w.revive_t) / sim.t.revive_ticks
+			a = anim_of(w.index, "releve")
+			f = mini(int(k * a.frames), a.frames - 1)
+			lift.y = _lift(w)
+			tint = tint.lerp(Color(1.15, 1.15, 1.2), k)
 		if w.alive and not w.is_visible():
 			tint.a = 0.05   # un frémissement, pour qui regarde bien
 		var rival := w.index >= skins.size()
@@ -444,7 +503,7 @@ func _draw_actors() -> void:
 			if tint.a == 0.0:
 				continue
 		for p in _copies(w.foot()):
-			UI.sprite(_actors, a, f, p, w.facing, _squash.get(w.index, Vector2.ONE), tint)
+			UI.sprite(_actors, a, f, p + lift, w.facing, _squash.get(w.index, Vector2.ONE), tint)
 			if w.frozen_t > 0:
 				_draw_ice(p, 11, 17, w.frozen_t)
 			elif w.stun_t > 0 and w.is_visible():
@@ -462,7 +521,7 @@ func _draw_actors() -> void:
 				var k := 1.0 - float(w.lethal_cd) / sim.lethal_cooldown(w.index)
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12, 2)), Color(0, 0, 0, 0.6))
 				_actors.draw_rect(Rect2(p + Vector2(-6, 2), Vector2(12 * k, 2)), color(w.index))
-		if not w.alive and not rival and sim.can_revive() and not sim.locked:
+		if not w.alive and not rival and sim.can_revive() and not sim.locked and not _floats(w):
 			_draw_fallen(w)
 		if show_hitboxes:
 			_actors.draw_rect(Rect2(w.x, w.y, w.width, w.height), Color.LIME, false, 1.0)
@@ -477,6 +536,8 @@ func _draw_actors() -> void:
 
 func _draw_lights() -> void:
 	for w in sim.wizards:
+		if _floats(w):
+			_draw_rising(w)
 		if not w.alive or w.spawn_t > 0:
 			continue
 		var c := color(w.index)

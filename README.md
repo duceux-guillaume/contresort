@@ -26,11 +26,15 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
   et la sonne ; un mur ou une chute l'assomme plus longtemps que le gel. Il chasse aussi Skia, Hermes et Ikaros, qui
   durent sinon jusqu'à la mort. S'il touche, le sort mortel est rechargé aussitôt.
 - **Survie** (1 à 4 joueurs) : vagues sans fin, chef toutes les 5 vagues, nouvelle arène toutes les 3. Rester à côté
-  d'un allié tombé le relève, et tout le monde revient à la fin de la vague. Les alliés ne se blessent pas. Les adversaires sont de vrais mages, avec les mêmes règles que les
+  d'un allié tombé le relève en 3 s : son corps lévite, puis reprend vie sur place. À la fin de la vague, tous les morts se
+  relèvent ainsi, sans aide. Les adversaires sont de vrais mages, avec les mêmes règles que les
   joueurs : profils dans `src/sim/rivals.gd`, vagues dans `src/sim/survival.gd`, essais dans Test > Adversaires.
   Chacun annonce son tir en levant sa baguette. Peu d'entre eux attaquent en même temps.
 - **Versus** : dernier debout, mêlée (retours sans fin, au nombre d'éliminations) ou équipes (Soleil contre Lune, avec
-  réanimation et tir allié au choix). Test > Combats de bots montre chaque mode, logs dans `logs/bots`.
+  réanimation). Test > Combats de bots montre chaque mode, logs dans `logs/bots`.
+- **Règles** : écran entre le salon et le combat (`src/screens/rules_screen.gd`). Coffres, arènes, force de l'aide à la visée,
+  liste des modificateurs, et entre alliés : tir allié, vol de sort (bousculer un allié prend son sort de coffre), réanimation.
+  On n'écrase jamais un allié : sa tête sert de tremplin.
 - **Bots** : trois niveaux au salon (facile, moyen, difficile). Cerveau et réglages dans `src/sim/bot.gd`, carte des sauts
   dans `src/sim/nav.gd`. Un bot appuie sur les mêmes boutons qu'un joueur et voit l'écran avec du retard.
 - **Coffres et arènes modifiées** : catalogue dans `src/sim/mods.gd`, à essayer dans Test > Modificateurs, icônes dans
@@ -42,7 +46,7 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 - **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.
   Un fichier du même nom dans `assets/sons` ou `assets/musique` remplace un son.
 - **Réglages de gameplay** : `src/sim/tuning.gd`, tout est là.
-- **Skins** : `skins/LISEZMOI.md`.
+- **Skins** : tout est dessiné dans `skins/mage.aseprite`, puis `./contresort.sh exporter-skins`. Voir `skins/LISEZMOI.md`.
 - **Logs de combat** : `logs/` (un rejeu n'est exact qu'avec la version du jeu qui l'a enregistré), les 20 derniers et tous ceux où un bug a été signalé.
 - **Architecture** : `src/sim` est la simulation, déterministe et sans affichage ; `src/view` la dessine sans la modifier ;
   `src/io` gère commandes, log et rejeu ; `src/screens` contient les écrans.

@@ -3,7 +3,8 @@ class_name Main extends Node2D
 var hub := InputHub.new()
 var screen: Screen
 var lobby_players: Array = []   ## composition du dernier salon
-var lobby_options := {"regle": "dernier", "points": 5, "cible": 10, "coffres": true, "arenes": true, "reanimer": true, "tir_allie": false}
+var lobby_options := {"regle": "dernier", "points": 5, "cible": 10, "coffres": true, "arenes": true, "reanimer": true, "tir_allie": true, "vol_sort": true,
+	"visee": 2, "sans": []}
 var next_seed := randi()      ## le prochain match : son arène se prépare dès le salon
 var sound := Sound.new()
 

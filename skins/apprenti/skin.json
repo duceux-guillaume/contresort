@@ -23,6 +23,7 @@
 		"fige": {"fps": 1, "boucle": true},
 		"repousse": {"fps": 12, "boucle": true},
 		"mort": {"fps": 14, "boucle": false},
-		"victoire": {"fps": 12, "boucle": true}
+		"victoire": {"fps": 12, "boucle": true},
+		"releve": {"fps": 3, "boucle": false}
 	}
 }

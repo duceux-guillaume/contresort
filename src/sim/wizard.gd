@@ -16,6 +16,7 @@ var cast_t := 0
 var pushed := false    ## projeté par Othisi : un mur ou une chute l'assomme
 var drop := 0.0        ## hauteur de chute depuis la poussée
 var revive_t := 0      ## tombé : progrès de la réanimation
+var rising := false    ## fin de vague : il se relève sans aide
 var down_t := 0        ## tombé : depuis combien de ticks
 var ground := Vector2i.ZERO   ## dernier appui (coin gauche des pieds)
 var cast_dir := Vector2i.ZERO
@@ -48,6 +49,7 @@ var shield_cd := 0
 
 var guard_t := 0      ## courte couverture après un blocage ou un renvoi
 var guard_perfect := false
+var steal_cd := 0     ## vient de voler un sort ou de s'en faire voler un
 var bump_cd := 0      ## évite de répéter le bruit d'un choc
 var portal_cd := 0
 var invuln_t := 0
@@ -261,6 +263,7 @@ func _timers(sim: MatchSim) -> void:
 	parry_anim = maxi(parry_anim - 1, 0)
 	guard_t = maxi(guard_t - 1, 0)
 	bump_cd = maxi(bump_cd - 1, 0)
+	steal_cd = maxi(steal_cd - 1, 0)
 	portal_cd = maxi(portal_cd - 1, 0)
 	invuln_t = maxi(invuln_t - 1, 0)
 	reveal_t = maxi(reveal_t - 1, 0)
@@ -520,11 +523,14 @@ func _cast(sim: MatchSim, d: Vector2i) -> void:
 func aim(sim: MatchSim, wanted: Vector2) -> Vector2:
 	var best := INF
 	var out := wanted
+	var cone := sim.t.assist_cone * sim.assist(index)
+	if cone <= 0.0:
+		return wanted
 	var through := spell_mod == "logchi" and lethal_ready()
 	for target in sim.targets(index, low):
 		for d in Arena.paths(chest(), target):
 			var a := absf(rad_to_deg(wanted.angle_to(d)))
-			if a > sim.t.assist_cone or d.length() > sim.t.assist_range or d.length() < 1.0:
+			if a > cone or d.length() > sim.t.assist_range or d.length() < 1.0:
 				continue
 			var score := d.length() + a * 3.0
 			if score < best and (through or sim.arena.ray_clear(chest(), d)):
@@ -658,6 +664,7 @@ func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 	cast_t = 0
 	pushed = false
 	revive_t = 0
+	rising = false
 	down_t = 0
 	sim.count_kill(by, index)
 	ledge = 0

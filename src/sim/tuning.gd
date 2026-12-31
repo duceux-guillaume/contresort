@@ -66,6 +66,7 @@ var assist_range := 230.0
 var homing_turn := 2.2         ## degrés par tick, en vol
 var homing_cone := 55.0
 var homing_range := 150.0
+var assist_levels := [0.0, 0.5, 1.0, 1.6]   ## aide choisie dans les règles : aucune, légère, normale, forte
 
 # --- Aspida (protection) / Nemesis (renvoi parfait) ---
 var shield_ticks := 16
@@ -82,6 +83,8 @@ var guard_grace := 8           ## la protection couvre encore les tirs groupés 
 # --- Contacts entre mages ---
 var bump_speed := 1.9
 var bump_lock := 6
+var steal_cooldown := 60      ## un sort volé ne se reprend pas dans la même bousculade
+var steal_speed := 0.8         ## élan minimal vers l'allié
 var body_parry_window := 7     ## contre parfait d'un dash ou d'un écrasement
 var repel_speed := 3.2
 var repel_stun := 12
@@ -133,7 +136,8 @@ var fragile_ticks := 40        ## temps avant qu'une dalle fissurée cède
 var fragile_back := 420        ## puis avant qu'elle se reforme
 
 # --- Réanimation (survie, équipes) ---
-var revive_ticks := 100        ## debout à côté d'un allié tombé
+var revive_ticks := 180        ## 3 s : debout à côté d'un allié tombé, ou seul en fin de vague
+var revive_lift := 16.0        ## hauteur de lévitation du corps
 var revive_reach := 18.0
 var revive_grace := 75
 
