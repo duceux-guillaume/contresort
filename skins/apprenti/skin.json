@@ -1,6 +1,6 @@
 {
 	"nom": "L'Apprenti",
-	"pieces": {"cape": "longue", "corps": "costume", "tete": "court", "chapeau": "pointu", "baguette": "droite"},
+	"pieces": {"cape": "longue", "corps": "costume", "visage": "profil", "tete": "court", "chapeau": "pointu", "baguette": "droite"},
 	"palette": {},
 	"teinte": {"cape": "joueur", "chapeau": "joueur"},
 	"animations": {

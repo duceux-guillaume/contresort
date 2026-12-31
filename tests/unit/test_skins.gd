@@ -21,6 +21,14 @@ func test_every_skin_has_every_animation() -> void:
 		check(not f.strip("corps/costume", move).is_invisible(), move + " est dessiné")
 
 
+func test_face_and_sleeve_are_shared() -> void:
+	for id in SkinLib.ids():
+		equal(SkinLib.find_layer(id, "visage"), "visage/profil", id + " : visage commun")
+		equal(SkinLib.find_layer(id, "bras"), "bras/armure" if SkinLib.find_layer(id, "corps") == "corps/armure" else "bras/manche", id + " : manche")
+	for n in SkinLib.VARIANTS:
+		equal(SkinLib.find_layer(SkinLib.rival("gardien", n), "bras"), "bras/armure", "épaulière du gardien")
+
+
 func test_unreadable_file_is_reported() -> void:
 	var data := FileAccess.get_file_as_bytes(SkinLib.DRAWINGS)
 	for n: int in [0, 50, 5000, data.size() - 1]:

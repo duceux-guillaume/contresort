@@ -25,6 +25,8 @@ local MOVES = {
 local PIECES = {
 	{ "cape", { "longue", "courte", "dechiree", "echarpe" } },
 	{ "corps", { "costume", "robe", "manteau", "armure" } },
+	{ "visage", { "profil" } },                -- un seul pour tous les mages
+	{ "bras", { "manche", "armure" } },        -- le bras proche, qui passe devant le visage
 	{ "cape_devant", { "longue", "courte", "dechiree", "echarpe" } },
 	{ "tete", { "court", "long", "barbe", "masque" } },
 	{ "chapeau", { "pointu", "capuche", "haut", "crete", "melon", "couronne", "casquette", "cornes", "turban", "sorciere" } },
@@ -491,10 +493,16 @@ function draw.corps(piece, p)
 		line(V(waist.x - 1, waist.y), V(waist.x + 1, waist.y), C.SUIT_D)
 		dot(knee2.x, knee2.y, C.TIP)
 	end
-	-- Tête de profil : crâne, oreille, œil, nez, mâchoire.
+end
+
+function draw.visage(piece, p)
+	-- De profil : crâne, oreille, œil, nez, mâchoire.
 	stamp(p, -2, -2, { ".sss.", "sssss", "sdssss", "sssss", ".dss." })
 	if p.shut then headdot(p, 1, 0, C.SKIN_D); headdot(p, 2, 0, C.SKIN_D)
 	else headdot(p, 1, -1, C.EYE); headdot(p, 1, 0, C.EYE) end
+end
+
+function draw.bras(piece, p)
 	arm(p, p.arm, C.SUIT_L, C.SKIN)
 	if piece == "armure" then
 		local s = p.shoulder
@@ -683,7 +691,18 @@ for _, g in ipairs(PIECES) do
 	end
 	group.isExpanded = false
 end
-spr:deleteLayer(first)
+-- Fond vert, pour voir les gris. Le jeu ne lit que les groupes.
+first.name = "fond"
+first.isContinuous = true
+local green = Image(S, S, ColorMode.RGB)
+green:clear(Color { r = 0x66, g = 0xbb, b = 0x77, a = 255 })
+local all = {}
+for i = 1, total do spr:newCel(first, i, green, Point(0, 0)); all[i] = i end
+app.layer = first
+app.range.layers = { first }
+app.range.frames = all
+app.command.LinkCels()
+first.isEditable = false
 local pal = Palette(16)
 for i, name in ipairs({ "SKIN", "SKIN_D", "EYE", "SUIT", "SUIT_L", "SUIT_D", "BOOT", "BOOT_D", "HAIR", "HAIR_L", "WOOD", "TIP", "G1", "G2", "G3", "G4" }) do
 	pal:setColor(i - 1, Color(C[name]))

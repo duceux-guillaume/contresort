@@ -27,7 +27,9 @@ La cape s'arrête au-dessus des bottes. Cape et chapeau sont en gris, le jeu leu
 2. Choisis ses pièces dans `pieces` : le nom d'un calque du groupe de cette couche, ou `""` pour ne rien mettre.
 3. Pour dessiner une pièce à toi, ajoute un calque dans le groupe de `mage.aseprite` : tous les skins peuvent s'en servir.
 
-- **Couches**, de l'arrière vers l'avant : `cape`, `corps`, `cape_devant` (col et épaule, suit la cape choisie), `tete` (cheveux, barbe, masque), `chapeau`, `baguette`.
+- **Couches**, de l'arrière vers l'avant : `cape`, `corps`, `visage` (`profil`, commun à tous), `bras` (le bras proche), `cape_devant` (col et épaule, suit la cape choisie), `tete` (cheveux, barbe, masque), `chapeau`, `baguette`.
+- **Bras** : il suit le corps choisi si le groupe `bras` a un calque du même nom (`armure`), sinon c'est `manche`, commun à tous.
+  Ajoute par exemple un calque `robe` dans `bras` pour donner sa propre manche à la robe.
 - **Animations** : repos, course, saut, chute, mur, rebord, baisse, glissade, dash, dash_haut, dash_bas, vise (adversaires), mortel, nuisance, protection, renvoi, fige, repousse, mort, victoire, releve (jouée selon l'avancée de la réanimation).
 - **Format** : cases de 32×32, mage tourné vers la droite, pieds en bas de la ligne 29.
   La hitbox (8×14, de x=12 à 19 et de y=16 à 29 ; 8×6 baissé, y=24 à 29) ne dépend jamais du skin.

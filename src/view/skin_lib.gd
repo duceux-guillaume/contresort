@@ -6,7 +6,7 @@ const FRAME := 32
 const ROOT := "res://skins"
 const DRAWINGS := ROOT + "/mage.aseprite"
 const DEFAULT := "apprenti"
-const LAYERS := ["cape", "corps", "cape_devant", "tete", "chapeau", "baguette"]
+const LAYERS := ["cape", "corps", "visage", "bras", "cape_devant", "tete", "chapeau", "baguette"]
 const ANIMS := ["repos", "course", "saut", "chute", "mur", "rebord", "baisse", "glissade", "dash", "dash_haut", "dash_bas", "vise", "mortel", "nuisance",
 	"protection", "renvoi", "fige", "repousse", "mort", "victoire", "releve"]
 const ANIM_LABELS := {"repos": "Repos", "course": "Course", "saut": "Saut", "chute": "Chute",
@@ -153,6 +153,10 @@ static func find_layer(id: String, layer: String) -> String:
 	while id != "" and not seen.has(id):
 		seen[id] = true
 		var piece := piece_of(id, layer)
+		if layer == "bras" and piece == "?":   # la manche du corps choisi si elle est dessinée, sinon la manche commune
+			piece = find_layer(id, "corps").get_slice("/", 1)
+			if not drawings().layers.has("bras/" + piece):
+				piece = "manche"
 		if piece == "":
 			return ""
 		if drawings().layers.has(layer + "/" + piece):
