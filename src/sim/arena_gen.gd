@@ -152,7 +152,7 @@ static func fits(a: Arena, x: int, y: int) -> bool:
 
 
 static func standable(a: Arena, x: int, y: int) -> bool:
-	return fits(a, x, y) and a.solid(x, y + 1) and a.kind(x, y + 1) != Arena.SPRING
+	return fits(a, x, y) and a.solid(x, y + 1)
 
 
 static func standables(a: Arena) -> Array[Vector2i]:

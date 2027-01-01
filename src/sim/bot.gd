@@ -64,6 +64,7 @@ var _idle := 0
 var _idle_at := Vector2.ZERO
 
 var _me: Wizard
+var _nav: Nav
 var _threats := {}             ## sorts déjà jugés : une seule décision par sort
 var _sight := {}               ## cible -> depuis combien de temps la ligne est dégagée
 var _duck := 0
@@ -90,7 +91,12 @@ func decide(sim: MatchSim) -> int:
 	if me != _me:
 		_reset(me)
 	_coop = sim.survival != null and index < sim.players
-	var nav := sim.navigation()
+	var nav := sim.navigation(me.has("hermes"))
+	if nav != _nav:   # autre carte : les cases et les gestes prévus n'ont plus de sens
+		_nav = nav
+		_move = []
+		_cell = -1
+		_think_t = 0
 	if not me.alive or me.spawn_t > 0 or sim.phase == MatchSim.Phase.INTRO:
 		_last = 0
 		return 0
@@ -179,7 +185,7 @@ func _think(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> void:
 	var here := nav.node_of(me)
 	_body = _fallen(sim, me)
 	var notes := {"patrouille": 0.4 * p.patrol + 0.15}
-	var chest := _best_chest(sim, me)
+	var chest := _best_chest(sim, me, nav)
 	if chest >= 0:
 		notes.coffre = p.chest * (1.0 - Arena.delta(me.foot(), nav.foot_of(chest)).length() / 320.0)
 	if _body >= 0:
@@ -240,14 +246,14 @@ func _fallen(sim: MatchSim, me: Wizard) -> int:
 	return out
 
 
-func _best_chest(sim: MatchSim, me: Wizard) -> int:
+func _best_chest(sim: MatchSim, me: Wizard, nav: Nav) -> int:
 	if index >= sim.players:
 		return -1
 	var best := INF
 	var out := -1
 	for c in sim.chests:
 		var l := Arena.delta(me.foot(), c.pos).length()
-		var n := sim.nav.node_near(c.pos)
+		var n := nav.node_near(c.pos)
 		if l < best and n >= 0:
 			best = l
 			out = n
@@ -444,29 +450,19 @@ func _one_wall(a: Arena, from: Vector2, d: Vector2) -> bool:
 	return walls <= 1
 
 
-## Echo : une des 8 directions touche-t-elle un rival caché après rebond ?
+## Echo : une des 8 directions touche-t-elle un mur d'où un rival est en vue ? Le sort y repart droit sur lui.
 func _bank_shot(sim: MatchSim, me: Wizard, now: Dictionary) -> Vector2:
 	var foes: Array = now.w.filter(func(o: Dictionary) -> bool: return _hostile(sim, o) and not o.dash)
 	for o in 8:
 		var dir := Vector2.from_angle(o * PI / 4.0)
 		var at := me.chest()
-		var left: int = sim.t.echo_bounces
-		for k in 80:
+		for k in 50:
 			var next := Arena.wrap(at + dir * 4.0)
 			if sim.arena.solid_at(next):
-				left -= 1
-				if left < 0:
-					break
-				var hx := sim.arena.solid_at(at + Vector2(dir.x * 5.0, 0))
-				var hy := sim.arena.solid_at(at + Vector2(0, dir.y * 5.0))
-				if hx or not hy:
-					dir.x = -dir.x
-				if hy or not hx:
-					dir.y = -dir.y
-				continue
+				if foes.any(func(f: Dictionary) -> bool: return sim.arena.ray_clear(at, Arena.delta(at, f.at))):
+					return dir
+				break
 			at = next
-			if left < sim.t.echo_bounces and foes.any(func(f: Dictionary) -> bool: return Arena.delta(at, f.at).length() < 14.0):
-				return Vector2.from_angle(o * PI / 4.0)
 	return Vector2.ZERO
 
 
@@ -496,11 +492,6 @@ func _slam(sim: MatchSim, me: Wizard, now: Dictionary) -> int:
 func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	if _pounce > 0:
 		return _pouncing(sim, me, now)
-	if me.has("hermes") and _cell >= 0:
-		var wing := _fly(sim, me, nav)
-		if wing >= 0:
-			_move = []
-			return wing
 	if not _move.is_empty():
 		return _continue(me, nav)
 	var here := nav.node_of(me)
@@ -536,20 +527,6 @@ func _travel(sim: MatchSim, me: Wizard, nav: Nav, now: Dictionary) -> int:
 	_k = 0
 	_left = false
 	return Nav.control(l[2], l[3], me, 0)
-
-
-## Hermes : tout droit vers un but en vue et plus haut, un coup d'ailes à la fois. Ailleurs, planer ferait de lui
-## une cible facile. -1 : suivre la carte des sauts.
-func _fly(sim: MatchSim, me: Wizard, nav: Nav) -> int:
-	var d := Arena.delta(me.foot(), nav.foot_of(_cell))
-	if d.y > -20.0 or not sim.arena.ray_clear(me.center(), d + Vector2(0, -4)):
-		return -1
-	var out := 0
-	if absf(d.x) > 4.0:
-		out = Intent.RIGHT if d.x > 0.0 else Intent.LEFT
-	if me.vy > -0.5 and _last & Intent.JUMP == 0:
-		out |= Intent.JUMP
-	return out
 
 
 func _continue(me: Wizard, nav: Nav) -> int:

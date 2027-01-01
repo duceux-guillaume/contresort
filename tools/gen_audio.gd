@@ -184,7 +184,6 @@ func _arena_effects() -> void:
 	_sfx("battement", [{"dur": 0.2, "noise": 1.0, "cut": 0.22, "vol": 1.0, "att": 0.05, "pow": 1.6}, {"dur": 0.16, "f0": 190, "f1": 330, "vol": 0.25, "att": 0.03}], 0.4)
 	_sfx("seisme", [{"dur": 0.6, "noise": 1.0, "cut": 0.1, "vol": 1.6, "pow": 2.5}, {"dur": 0.5, "f0": 105, "f1": 30, "vol": 1.0}, {"dur": 0.12, "noise": 1.0, "cut": 0.4, "vol": 0.6, "pow": 3.0}], 0.85)
 	_sfx("extinction", [{"dur": 0.45, "f0": 900, "f1": 180, "vib": 0.06, "vol": 0.35, "att": 0.02}, {"dur": 0.4, "noise": 1.0, "cut": 0.5, "vol": 0.5, "att": 0.05, "pow": 1.5}], 0.4)
-	_sfx("ressort", [{"dur": 0.35, "f0": 170, "f1": 620, "vib": 0.18, "vol": 0.6}, {"dur": 0.1, "noise": 1.0, "cut": 0.2, "vol": 0.5}], 0.5)
 	_sfx("fissure", [{"dur": 0.06, "noise": 1.0, "cut": 0.5, "vol": 0.8, "pow": 4.0}, {"dur": 0.05, "noise": 1.0, "cut": 0.6, "vol": 0.6, "at": 0.08}], 0.35)
 	_sfx("casse", [{"dur": 0.3, "noise": 1.0, "cut": 0.2, "vol": 1.2, "pow": 2.5}, {"dur": 0.2, "f0": 150, "f1": 60, "vol": 0.6}], 0.5)
 

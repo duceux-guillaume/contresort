@@ -5,7 +5,7 @@ class_name Mods
 const ALL := {
 	"ekrixi": {"type": "sort", "nom": "Ekrixi", "texte": "explose ; l'onde passe les murs", "couleur": "ff7a3c"},
 	"logchi": {"type": "sort", "nom": "Logchi", "texte": "traverse un mur", "couleur": "c8d4ff"},
-	"echo": {"type": "sort", "nom": "Echo", "texte": "3 rebonds", "couleur": "7dffb0"},
+	"echo": {"type": "sort", "nom": "Echo", "texte": "3 rebonds qui cherchent un rival", "couleur": "7dffb0"},
 	"triaina": {"type": "sort", "nom": "Triaina", "texte": "3 tirs coup sur coup, perce Aigis", "couleur": "ffd76a"},
 	"kynigos": {"type": "sort", "nom": "Kynigos", "texte": "lent, mais contourne les murs", "couleur": "ff6fa8"},
 	"skia": {"type": "joueur", "nom": "Skia", "texte": "invisible, révélé par un tir ou un dash", "couleur": "9b8cff"},

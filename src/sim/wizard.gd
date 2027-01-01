@@ -15,6 +15,7 @@ var max_lives := 1
 var windup := 0       ## adversaires : ticks de geste avant que le sort ne parte
 var cast_t := 0
 var pushed := false    ## projeté par Othisi : un mur ou une chute l'assomme
+var push_t := 0       ## ticks depuis la poussée
 var drop := 0.0        ## hauteur de chute depuis la poussée
 var revive_t := 0      ## tombé : progrès de la réanimation
 var rising := false    ## fin de vague : il se relève sans aide
@@ -41,6 +42,7 @@ var dash_t := 0
 var dash_cd := 0
 var can_dash := true
 var dash_dir := Vector2.RIGHT
+var rush_t := 0       ## élan d'un dash au sol qui vient de finir
 var stun_immune := 0
 var freeze_immune := 0
 var lethal_cd := 0
@@ -199,7 +201,8 @@ func step(sim: MatchSim, mask: int) -> void:
 		dive = false
 		sliding = false
 		stand(sim.arena)
-		if stun_t > 1 or on_ground or not pushed:   # projeté en l'air, il ne se reprend qu'au sol
+		push_t += 1
+		if stun_t > 1 or on_ground or not pushed or push_t >= t.fall_stun:   # projeté en l'air, il se reprend au sol, ou au bout d'un moment
 			stun_t -= 1
 		if stun_t == 0:
 			stun_immune = t.stun_immunity
@@ -221,13 +224,14 @@ func step(sim: MatchSim, mask: int) -> void:
 		ledge = 0   # délogé par un choc
 	if d.x != 0 and dash_t == 0 and ledge == 0:
 		facing = d.x
-	if sliding and jump_buf > 0 and on_ground:
-		# Saut pendant la glissade : l'élan est conservé.
+	if jump_buf > 0 and (on_ground or coyote > 0) and (dash_t > 0 or rush_t > 0) and absf(dash_dir.x) > 0.5 and d.x != -int(signf(dash_dir.x)):
+		# Saut pendant un dash au sol, ou juste après : l'élan est conservé.
 		dash_t = 0
+		rush_t = 0
 		sliding = false
-		vx = dash_dir.x * t.slide_speed * t.slide_jump
+		vx = signf(dash_dir.x) * t.dash_jump
 		stand(sim.arena)
-		move_lock = 12
+		move_lock = 6
 	if pressed & Intent.DASH and dash_cd <= 0 and can_dash:
 		_start_dash(sim, d)
 	if pressed & Intent.PROTECT and shield_age < 0 and shield_cd <= 0 and dash_t == 0:
@@ -262,6 +266,7 @@ func step(sim: MatchSim, mask: int) -> void:
 				vy = t.dive_speed
 			else:
 				vy *= t.dash_up_exit if dash_dir.y < -0.9 else t.dash_exit
+			rush_t = t.dash_jump_grace if on_ground else 0
 			sliding = false
 		return
 	if ledge != 0:
@@ -302,6 +307,7 @@ func _timers(sim: MatchSim) -> void:
 	invuln_t = maxi(invuln_t - 1, 0)
 	reveal_t = maxi(reveal_t - 1, 0)
 	flap_cd = maxi(flap_cd - 1, 0)
+	rush_t = maxi(rush_t - 1, 0)
 	if lethal_cd > 0:
 		lethal_cd -= 1
 		if lethal_cd == 0 and alive:
@@ -435,6 +441,8 @@ func _walk_and_jump(sim: MatchSim, mask: int, d: Vector2i) -> void:
 			if low:
 				rate = t.crouch_friction
 			rate *= _grip(sim)
+		elif d.x != 0 and vx * d.x > absf(target):
+			rate = t.air_drag
 		vx = move_toward(vx, target, rate * boost)
 	if jump_held and not (mask & Intent.JUMP):
 		jump_held = false
@@ -507,14 +515,6 @@ func _move(sim: MatchSim) -> void:
 
 	var was := on_ground
 	on_ground = vy >= 0.0 and a.rect_hits(x, y + 1, WIDTH, height)
-	if on_ground and alive and dash_t == 0 and a.floor_kind(foot()) == Arena.SPRING:
-		vy = -sim.t.spring_speed
-		on_ground = false
-		dive = false
-		can_dash = true
-		jump_held = false
-		stand(a)
-		sim.emit("ressort", {"joueur": index, "pos": foot()})
 	if on_ground:
 		ground = Vector2i(x, y + height)
 		if not was and alive:
@@ -667,6 +667,7 @@ func _let_go() -> void:
 func _daze(sim: MatchSim) -> void:
 	if stun_t == 0:
 		pushed = stun_immune == 0
+		push_t = 0
 		drop = 0.0
 		stun_t = sim.t.push_stun if pushed else sim.t.push_stun_short
 
@@ -815,4 +816,4 @@ func kill(sim: MatchSim, by: int, cause: String, dir: Vector2) -> void:
 
 func state() -> Array:
 	return [team, kind, lives, cast_t, ward_cd, spawn_t, height, ledge, dive, sliding, x, y, rx, ry, vx, vy, alive, facing, lethal_cd, nuisance_cd, shield_age, shield_cd,
-		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, pushed, revive_t, salvo_left, salvo_t, aigis_salvo, reveal_t, flap_cd, charges, mods]
+		dash_t, dash_cd, frozen_t, stun_t, guard_t, portal_cd, invuln_t, stun_immune, pushed, push_t, rush_t, revive_t, salvo_left, salvo_t, aigis_salvo, reveal_t, flap_cd, charges, mods]

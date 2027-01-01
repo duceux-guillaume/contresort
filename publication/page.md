@@ -50,7 +50,7 @@ Contresort est un jeu de duels de mages sur les toits d'une ville, la nuit, sous
 - **Survie** : des vagues de sorciers de plus en plus retors, seul ou jusqu'à quatre. Reste auprès d'un allié tombé pour le ramener à la vie.
 - **Badges** : trois par joueur à la fin de chaque partie, selon ta façon de jouer. 39 à collectionner.
 - **15 modificateurs** à trouver dans les coffres ou à subir dans l'arène : sorts qui explosent, rebondissent ou contournent les murs, invisibilité, ailes, dash sismique, obscurité, portails, temps ralenti...
-- Des arènes toujours nouvelles, avec glace, dalles fragiles et auvents qui font rebondir.
+- Des arènes toujours nouvelles, avec glace et dalles fragiles.
 - Chaque règle se modifie avant la partie.
 
 **Commandes**

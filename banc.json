@@ -1,14 +1,14 @@
 {
 	"table": {
 		"aigis+seismos+phygi|echo+aigis+phygi": [
-			2,
-			1,
+			3,
+			0,
 			1
 		],
 		"aigis+seismos+phygi|echo+aigis+seismos": [
-			4,
-			0,
-			0
+			2,
+			1,
+			1
 		],
 		"aigis+seismos+phygi|echo+hermes+aigis": [
 			2,
@@ -16,8 +16,8 @@
 			0
 		],
 		"aigis+seismos+phygi|echo+hermes+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|echo+hermes+seismos": [
@@ -31,33 +31,33 @@
 			0
 		],
 		"aigis+seismos+phygi|echo+skia+aigis": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"aigis+seismos+phygi|echo+skia+hermes": [
-			4,
-			1,
+			5,
+			0,
 			0
 		],
 		"aigis+seismos+phygi|echo+skia+phygi": [
-			6,
+			5,
 			0,
-			0
+			1
 		],
 		"aigis+seismos+phygi|echo+skia+seismos": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+aigis+phygi": [
-			4,
-			0,
+			1,
+			3,
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+aigis+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+hermes+aigis": [
@@ -76,8 +76,8 @@
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+seismos+phygi": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+skia+aigis": [
@@ -86,18 +86,18 @@
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+skia+hermes": [
-			0,
 			1,
+			0,
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|ekrixi+skia+seismos": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|hermes+aigis+phygi": [
@@ -106,38 +106,38 @@
 			0
 		],
 		"aigis+seismos+phygi|hermes+aigis+seismos": [
+			2,
+			0,
+			0
+		],
+		"aigis+seismos+phygi|hermes+seismos+phygi": [
+			4,
+			1,
+			0
+		],
+		"aigis+seismos+phygi|kynigos+aigis+phygi": [
 			0,
 			2,
 			0
 		],
-		"aigis+seismos+phygi|hermes+seismos+phygi": [
+		"aigis+seismos+phygi|kynigos+aigis+seismos": [
+			5,
+			1,
+			0
+		],
+		"aigis+seismos+phygi|kynigos+hermes+aigis": [
 			3,
 			2,
 			0
 		],
-		"aigis+seismos+phygi|kynigos+aigis+phygi": [
-			2,
-			0,
-			0
-		],
-		"aigis+seismos+phygi|kynigos+aigis+seismos": [
-			4,
-			2,
-			0
-		],
-		"aigis+seismos+phygi|kynigos+hermes+aigis": [
-			5,
-			0,
-			0
-		],
 		"aigis+seismos+phygi|kynigos+hermes+phygi": [
-			0,
 			2,
+			0,
 			0
 		],
 		"aigis+seismos+phygi|kynigos+hermes+seismos": [
-			5,
-			0,
+			4,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|kynigos+seismos+phygi": [
@@ -146,13 +146,13 @@
 			0
 		],
 		"aigis+seismos+phygi|kynigos+skia+aigis": [
-			1,
-			2,
+			3,
+			0,
 			0
 		],
 		"aigis+seismos+phygi|kynigos+skia+hermes": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|kynigos+skia+phygi": [
@@ -166,38 +166,38 @@
 			0
 		],
 		"aigis+seismos+phygi|logchi+aigis+phygi": [
-			5,
-			3,
+			6,
+			2,
 			0
 		],
 		"aigis+seismos+phygi|logchi+aigis+seismos": [
+			0,
+			6,
+			0
+		],
+		"aigis+seismos+phygi|logchi+hermes+aigis": [
 			5,
 			1,
 			0
 		],
-		"aigis+seismos+phygi|logchi+hermes+aigis": [
-			3,
-			3,
-			0
-		],
 		"aigis+seismos+phygi|logchi+hermes+phygi": [
-			5,
-			2,
-			0
-		],
-		"aigis+seismos+phygi|logchi+hermes+seismos": [
 			7,
 			0,
 			0
 		],
-		"aigis+seismos+phygi|logchi+seismos+phygi": [
-			3,
+		"aigis+seismos+phygi|logchi+hermes+seismos": [
 			5,
+			2,
+			0
+		],
+		"aigis+seismos+phygi|logchi+seismos+phygi": [
+			6,
+			2,
 			0
 		],
 		"aigis+seismos+phygi|logchi+skia+aigis": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"aigis+seismos+phygi|logchi+skia+hermes": [
@@ -211,23 +211,23 @@
 			0
 		],
 		"aigis+seismos+phygi|logchi+skia+seismos": [
+			3,
+			1,
+			0
+		],
+		"aigis+seismos+phygi|skia+aigis+phygi": [
+			4,
+			1,
+			0
+		],
+		"aigis+seismos+phygi|skia+aigis+seismos": [
 			4,
 			0,
 			0
 		],
-		"aigis+seismos+phygi|skia+aigis+phygi": [
-			1,
-			4,
-			0
-		],
-		"aigis+seismos+phygi|skia+aigis+seismos": [
-			3,
-			1,
-			0
-		],
 		"aigis+seismos+phygi|skia+hermes+aigis": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"aigis+seismos+phygi|skia+hermes+phygi": [
@@ -241,13 +241,13 @@
 			0
 		],
 		"aigis+seismos+phygi|skia+seismos+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|triaina+aigis+phygi": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|triaina+aigis+seismos": [
@@ -261,8 +261,8 @@
 			0
 		],
 		"aigis+seismos+phygi|triaina+hermes+phygi": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"aigis+seismos+phygi|triaina+hermes+seismos": [
@@ -276,13 +276,13 @@
 			0
 		],
 		"aigis+seismos+phygi|triaina+skia+aigis": [
-			2,
 			0,
+			2,
 			0
 		],
 		"aigis+seismos+phygi|triaina+skia+hermes": [
-			5,
-			2,
+			6,
+			1,
 			0
 		],
 		"aigis+seismos+phygi|triaina+skia+phygi": [
@@ -296,63 +296,63 @@
 			0
 		],
 		"aigis|echo": [
-			88,
-			28,
-			4
-		],
-		"aigis|ekrixi": [
-			69,
-			45,
+			81,
+			33,
 			6
 		],
-		"aigis|hermes": [
-			100,
-			18,
-			2
+		"aigis|ekrixi": [
+			71,
+			46,
+			3
 		],
-		"aigis|kynigos": [
-			88,
-			31,
+		"aigis|hermes": [
+			87,
+			32,
 			1
 		],
+		"aigis|kynigos": [
+			92,
+			26,
+			2
+		],
 		"aigis|logchi": [
-			84,
-			36,
-			0
+			86,
+			33,
+			1
 		],
 		"aigis|phygi": [
-			74,
+			72,
 			46,
-			0
+			2
 		],
 		"aigis|seismos": [
-			77,
-			43,
+			75,
+			45,
 			0
 		],
 		"aigis|skia": [
-			82,
-			38,
-			0
-		],
-		"aigis|triaina": [
-			71,
-			47,
-			2
-		],
-		"echo+aigis+phygi|echo+aigis+seismos": [
-			4,
-			2,
+			89,
+			30,
 			1
 		],
-		"echo+aigis+phygi|echo+hermes+aigis": [
-			3,
+		"aigis|triaina": [
+			79,
+			41,
+			0
+		],
+		"echo+aigis+phygi|echo+aigis+seismos": [
+			6,
 			1,
 			0
 		],
+		"echo+aigis+phygi|echo+hermes+aigis": [
+			4,
+			0,
+			0
+		],
 		"echo+aigis+phygi|echo+hermes+phygi": [
-			4,
-			4,
+			6,
+			2,
 			0
 		],
 		"echo+aigis+phygi|echo+hermes+seismos": [
@@ -361,18 +361,18 @@
 			0
 		],
 		"echo+aigis+phygi|echo+seismos+phygi": [
-			3,
-			3,
+			4,
+			2,
 			0
 		],
 		"echo+aigis+phygi|echo+skia+aigis": [
-			5,
-			1,
+			4,
+			2,
 			1
 		],
 		"echo+aigis+phygi|echo+skia+hermes": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"echo+aigis+phygi|echo+skia+phygi": [
@@ -381,18 +381,18 @@
 			0
 		],
 		"echo+aigis+phygi|echo+skia+seismos": [
-			2,
+			3,
+			1,
+			1
+		],
+		"echo+aigis+phygi|ekrixi+aigis+phygi": [
+			1,
 			3,
 			0
 		],
-		"echo+aigis+phygi|ekrixi+aigis+phygi": [
-			0,
-			4,
-			0
-		],
 		"echo+aigis+phygi|ekrixi+aigis+seismos": [
-			2,
-			4,
+			3,
+			3,
 			0
 		],
 		"echo+aigis+phygi|ekrixi+hermes+aigis": [
@@ -401,33 +401,33 @@
 			0
 		],
 		"echo+aigis+phygi|ekrixi+hermes+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+aigis+phygi|ekrixi+hermes+seismos": [
-			3,
-			0,
-			0
-		],
-		"echo+aigis+phygi|ekrixi+seismos+phygi": [
-			3,
-			0,
-			0
-		],
-		"echo+aigis+phygi|ekrixi+skia+aigis": [
 			2,
-			7,
-			0
-		],
-		"echo+aigis+phygi|ekrixi+skia+hermes": [
-			4,
 			1,
 			0
 		],
-		"echo+aigis+phygi|ekrixi+skia+phygi": [
-			3,
+		"echo+aigis+phygi|ekrixi+seismos+phygi": [
+			2,
+			1,
+			0
+		],
+		"echo+aigis+phygi|ekrixi+skia+aigis": [
+			4,
+			5,
+			0
+		],
+		"echo+aigis+phygi|ekrixi+skia+hermes": [
+			5,
 			0,
+			0
+		],
+		"echo+aigis+phygi|ekrixi+skia+phygi": [
+			1,
+			2,
 			0
 		],
 		"echo+aigis+phygi|ekrixi+skia+seismos": [
@@ -436,8 +436,8 @@
 			0
 		],
 		"echo+aigis+phygi|hermes+aigis+phygi": [
-			2,
-			3,
+			4,
+			1,
 			0
 		],
 		"echo+aigis+phygi|hermes+aigis+seismos": [
@@ -446,53 +446,53 @@
 			0
 		],
 		"echo+aigis+phygi|hermes+seismos+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+aigis+phygi|kynigos+aigis+phygi": [
-			3,
-			3,
+			4,
+			2,
 			0
 		],
 		"echo+aigis+phygi|kynigos+aigis+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+aigis+phygi|kynigos+hermes+aigis": [
-			3,
-			0,
-			0
+			1,
+			1,
+			1
 		],
 		"echo+aigis+phygi|kynigos+hermes+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+aigis+phygi|kynigos+hermes+seismos": [
-			5,
-			2,
+			7,
+			0,
 			0
 		],
 		"echo+aigis+phygi|kynigos+seismos+phygi": [
-			5,
-			1,
+			3,
+			3,
 			0
 		],
 		"echo+aigis+phygi|kynigos+skia+aigis": [
-			3,
-			2,
+			5,
+			0,
 			0
 		],
 		"echo+aigis+phygi|kynigos+skia+hermes": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"echo+aigis+phygi|kynigos+skia+phygi": [
-			4,
-			3,
+			6,
+			1,
 			0
 		],
 		"echo+aigis+phygi|kynigos+skia+seismos": [
@@ -501,18 +501,18 @@
 			0
 		],
 		"echo+aigis+phygi|logchi+aigis+phygi": [
-			2,
-			3,
+			0,
+			5,
 			0
 		],
 		"echo+aigis+phygi|logchi+aigis+seismos": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"echo+aigis+phygi|logchi+hermes+aigis": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+aigis+phygi|logchi+hermes+phygi": [
@@ -541,29 +541,29 @@
 			0
 		],
 		"echo+aigis+phygi|logchi+skia+phygi": [
-			2,
 			4,
+			2,
 			0
 		],
 		"echo+aigis+phygi|logchi+skia+seismos": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"echo+aigis+phygi|skia+aigis+phygi": [
-			3,
-			6,
-			0
+			0,
+			8,
+			1
 		],
 		"echo+aigis+phygi|skia+aigis+seismos": [
-			1,
-			5,
+			4,
+			2,
 			0
 		],
 		"echo+aigis+phygi|skia+hermes+aigis": [
 			2,
-			0,
-			1
+			1,
+			0
 		],
 		"echo+aigis+phygi|skia+hermes+phygi": [
 			0,
@@ -571,9 +571,9 @@
 			0
 		],
 		"echo+aigis+phygi|skia+hermes+seismos": [
-			3,
+			2,
 			0,
-			0
+			1
 		],
 		"echo+aigis+phygi|triaina+aigis+phygi": [
 			5,
@@ -587,8 +587,8 @@
 		],
 		"echo+aigis+phygi|triaina+hermes+aigis": [
 			1,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+aigis+phygi|triaina+hermes+phygi": [
 			2,
@@ -596,13 +596,13 @@
 			0
 		],
 		"echo+aigis+phygi|triaina+hermes+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"echo+aigis+phygi|triaina+seismos+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+aigis+phygi|triaina+skia+aigis": [
@@ -616,29 +616,29 @@
 			0
 		],
 		"echo+aigis+phygi|triaina+skia+phygi": [
-			3,
-			3,
-			0
+			5,
+			0,
+			1
 		],
 		"echo+aigis+phygi|triaina+skia+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+aigis+seismos|echo+hermes+aigis": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"echo+aigis+seismos|echo+hermes+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"echo+aigis+seismos|echo+hermes+seismos": [
 			5,
-			2,
-			0
+			0,
+			2
 		],
 		"echo+aigis+seismos|echo+seismos+phygi": [
 			1,
@@ -651,33 +651,33 @@
 			0
 		],
 		"echo+aigis+seismos|echo+skia+hermes": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"echo+aigis+seismos|echo+skia+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+aigis+seismos|echo+skia+seismos": [
 			1,
-			1,
-			0
+			0,
+			1
 		],
 		"echo+aigis+seismos|ekrixi+aigis+phygi": [
-			1,
-			6,
-			0
-		],
-		"echo+aigis+seismos|ekrixi+hermes+aigis": [
-			5,
+			4,
 			3,
 			0
 		],
-		"echo+aigis+seismos|ekrixi+hermes+phygi": [
-			4,
+		"echo+aigis+seismos|ekrixi+hermes+aigis": [
+			7,
 			1,
+			0
+		],
+		"echo+aigis+seismos|ekrixi+hermes+phygi": [
+			5,
+			0,
 			0
 		],
 		"echo+aigis+seismos|ekrixi+hermes+seismos": [
@@ -686,48 +686,48 @@
 			0
 		],
 		"echo+aigis+seismos|ekrixi+seismos+phygi": [
-			2,
-			1,
-			2
+			4,
+			0,
+			1
 		],
 		"echo+aigis+seismos|ekrixi+skia+aigis": [
+			6,
+			2,
+			0
+		],
+		"echo+aigis+seismos|ekrixi+skia+hermes": [
+			2,
+			2,
+			0
+		],
+		"echo+aigis+seismos|ekrixi+skia+phygi": [
+			6,
+			2,
+			0
+		],
+		"echo+aigis+seismos|ekrixi+skia+seismos": [
+			3,
+			4,
+			1
+		],
+		"echo+aigis+seismos|hermes+aigis+phygi": [
 			3,
 			5,
 			0
 		],
-		"echo+aigis+seismos|ekrixi+skia+hermes": [
-			3,
-			1,
-			0
-		],
-		"echo+aigis+seismos|ekrixi+skia+phygi": [
-			4,
-			4,
-			0
-		],
-		"echo+aigis+seismos|ekrixi+skia+seismos": [
-			2,
-			6,
-			0
-		],
-		"echo+aigis+seismos|hermes+aigis+phygi": [
-			4,
-			4,
-			0
-		],
 		"echo+aigis+seismos|hermes+aigis+seismos": [
-			2,
 			3,
+			2,
 			0
 		],
 		"echo+aigis+seismos|hermes+seismos+phygi": [
-			2,
-			3,
-			1
+			5,
+			1,
+			0
 		],
 		"echo+aigis+seismos|kynigos+aigis+phygi": [
-			1,
 			0,
+			1,
 			0
 		],
 		"echo+aigis+seismos|kynigos+aigis+seismos": [
@@ -736,8 +736,8 @@
 			0
 		],
 		"echo+aigis+seismos|kynigos+hermes+aigis": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+aigis+seismos|kynigos+hermes+phygi": [
@@ -756,14 +756,14 @@
 			0
 		],
 		"echo+aigis+seismos|kynigos+skia+aigis": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"echo+aigis+seismos|kynigos+skia+hermes": [
-			2,
+			3,
 			1,
-			1
+			0
 		],
 		"echo+aigis+seismos|kynigos+skia+phygi": [
 			2,
@@ -771,8 +771,8 @@
 			0
 		],
 		"echo+aigis+seismos|kynigos+skia+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+aigis+seismos|logchi+aigis+phygi": [
@@ -781,9 +781,9 @@
 			0
 		],
 		"echo+aigis+seismos|logchi+aigis+seismos": [
-			5,
-			1,
-			2
+			2,
+			6,
+			0
 		],
 		"echo+aigis+seismos|logchi+hermes+aigis": [
 			2,
@@ -796,8 +796,8 @@
 			0
 		],
 		"echo+aigis+seismos|logchi+hermes+seismos": [
-			5,
-			1,
+			4,
+			2,
 			0
 		],
 		"echo+aigis+seismos|logchi+seismos+phygi": [
@@ -806,13 +806,13 @@
 			0
 		],
 		"echo+aigis+seismos|logchi+skia+aigis": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"echo+aigis+seismos|logchi+skia+hermes": [
-			4,
-			2,
+			6,
+			0,
 			0
 		],
 		"echo+aigis+seismos|logchi+skia+phygi": [
@@ -826,13 +826,13 @@
 			0
 		],
 		"echo+aigis+seismos|skia+aigis+phygi": [
-			0,
-			4,
+			3,
+			1,
 			0
 		],
 		"echo+aigis+seismos|skia+aigis+seismos": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"echo+aigis+seismos|skia+hermes+aigis": [
@@ -841,19 +841,19 @@
 			0
 		],
 		"echo+aigis+seismos|skia+hermes+phygi": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+aigis+seismos|skia+hermes+seismos": [
-			1,
-			1,
-			1
+			3,
+			0,
+			0
 		],
 		"echo+aigis+seismos|skia+seismos+phygi": [
-			1,
-			5,
-			0
+			2,
+			3,
+			1
 		],
 		"echo+aigis+seismos|triaina+aigis+phygi": [
 			2,
@@ -881,14 +881,14 @@
 			0
 		],
 		"echo+aigis+seismos|triaina+seismos+phygi": [
-			4,
+			5,
 			2,
-			1
+			0
 		],
 		"echo+aigis+seismos|triaina+skia+aigis": [
 			1,
-			3,
-			1
+			4,
+			0
 		],
 		"echo+aigis+seismos|triaina+skia+hermes": [
 			1,
@@ -896,9 +896,9 @@
 			0
 		],
 		"echo+aigis+seismos|triaina+skia+phygi": [
-			2,
 			1,
-			0
+			1,
+			1
 		],
 		"echo+aigis+seismos|triaina+skia+seismos": [
 			1,
@@ -906,23 +906,23 @@
 			0
 		],
 		"echo+hermes+aigis|echo+hermes+phygi": [
-			2,
 			4,
+			2,
 			0
 		],
 		"echo+hermes+aigis|echo+hermes+seismos": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"echo+hermes+aigis|echo+seismos+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+hermes+aigis|echo+skia+aigis": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"echo+hermes+aigis|echo+skia+hermes": [
@@ -931,9 +931,9 @@
 			0
 		],
 		"echo+hermes+aigis|echo+skia+phygi": [
-			3,
 			0,
-			0
+			2,
+			1
 		],
 		"echo+hermes+aigis|echo+skia+seismos": [
 			2,
@@ -942,12 +942,12 @@
 		],
 		"echo+hermes+aigis|ekrixi+aigis+phygi": [
 			1,
-			4,
-			0
+			3,
+			1
 		],
 		"echo+hermes+aigis|ekrixi+aigis+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"echo+hermes+aigis|ekrixi+hermes+aigis": [
@@ -956,19 +956,19 @@
 			0
 		],
 		"echo+hermes+aigis|ekrixi+hermes+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+hermes+aigis|ekrixi+hermes+seismos": [
-			1,
-			3,
+			4,
+			0,
 			1
 		],
 		"echo+hermes+aigis|ekrixi+seismos+phygi": [
-			2,
 			1,
-			0
+			1,
+			1
 		],
 		"echo+hermes+aigis|ekrixi+skia+aigis": [
 			0,
@@ -976,18 +976,18 @@
 			0
 		],
 		"echo+hermes+aigis|ekrixi+skia+hermes": [
-			3,
-			6,
-			0
+			0,
+			8,
+			1
 		],
 		"echo+hermes+aigis|ekrixi+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"echo+hermes+aigis|hermes+aigis+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+hermes+aigis|hermes+aigis+seismos": [
@@ -996,19 +996,19 @@
 			1
 		],
 		"echo+hermes+aigis|hermes+seismos+phygi": [
-			2,
-			7,
+			5,
+			4,
 			0
 		],
 		"echo+hermes+aigis|kynigos+aigis+phygi": [
-			1,
 			2,
-			1
+			2,
+			0
 		],
 		"echo+hermes+aigis|kynigos+aigis+seismos": [
 			6,
-			3,
-			0
+			2,
+			1
 		],
 		"echo+hermes+aigis|kynigos+hermes+aigis": [
 			1,
@@ -1016,13 +1016,13 @@
 			0
 		],
 		"echo+hermes+aigis|kynigos+hermes+phygi": [
-			4,
-			2,
+			3,
+			3,
 			0
 		],
 		"echo+hermes+aigis|kynigos+hermes+seismos": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"echo+hermes+aigis|kynigos+seismos+phygi": [
@@ -1036,33 +1036,33 @@
 			0
 		],
 		"echo+hermes+aigis|kynigos+skia+hermes": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+hermes+aigis|kynigos+skia+phygi": [
-			1,
-			2,
+			3,
+			0,
 			0
 		],
 		"echo+hermes+aigis|kynigos+skia+seismos": [
 			0,
+			2,
+			0
+		],
+		"echo+hermes+aigis|logchi+aigis+phygi": [
+			2,
 			1,
 			1
 		],
-		"echo+hermes+aigis|logchi+aigis+phygi": [
-			1,
-			3,
-			0
-		],
 		"echo+hermes+aigis|logchi+aigis+seismos": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"echo+hermes+aigis|logchi+hermes+aigis": [
-			2,
 			5,
+			2,
 			0
 		],
 		"echo+hermes+aigis|logchi+hermes+phygi": [
@@ -1071,13 +1071,13 @@
 			0
 		],
 		"echo+hermes+aigis|logchi+hermes+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"echo+hermes+aigis|logchi+seismos+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+hermes+aigis|logchi+skia+aigis": [
@@ -1091,8 +1091,8 @@
 			0
 		],
 		"echo+hermes+aigis|logchi+skia+phygi": [
-			4,
 			2,
+			4,
 			0
 		],
 		"echo+hermes+aigis|logchi+skia+seismos": [
@@ -1106,48 +1106,48 @@
 			0
 		],
 		"echo+hermes+aigis|skia+aigis+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+hermes+aigis|skia+hermes+aigis": [
-			5,
-			2,
+			1,
+			6,
 			0
 		],
 		"echo+hermes+aigis|skia+hermes+phygi": [
-			2,
 			0,
+			2,
 			0
 		],
 		"echo+hermes+aigis|skia+hermes+seismos": [
 			2,
-			2,
-			1
-		],
-		"echo+hermes+aigis|skia+seismos+phygi": [
-			3,
 			3,
 			0
 		],
-		"echo+hermes+aigis|triaina+aigis+phygi": [
-			0,
+		"echo+hermes+aigis|skia+seismos+phygi": [
 			5,
+			1,
+			0
+		],
+		"echo+hermes+aigis|triaina+aigis+phygi": [
+			1,
+			4,
 			0
 		],
 		"echo+hermes+aigis|triaina+aigis+seismos": [
 			3,
-			4,
-			0
+			3,
+			1
 		],
 		"echo+hermes+aigis|triaina+hermes+aigis": [
-			1,
+			0,
 			2,
-			0
+			1
 		],
 		"echo+hermes+aigis|triaina+hermes+phygi": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+hermes+aigis|triaina+hermes+seismos": [
@@ -1156,18 +1156,18 @@
 			0
 		],
 		"echo+hermes+aigis|triaina+seismos+phygi": [
-			2,
 			4,
+			2,
 			0
 		],
 		"echo+hermes+aigis|triaina+skia+aigis": [
-			0,
-			6,
-			0
-		],
-		"echo+hermes+aigis|triaina+skia+hermes": [
 			3,
 			1,
+			2
+		],
+		"echo+hermes+aigis|triaina+skia+hermes": [
+			2,
+			2,
 			0
 		],
 		"echo+hermes+aigis|triaina+skia+phygi": [
@@ -1181,28 +1181,28 @@
 			0
 		],
 		"echo+hermes+phygi|echo+hermes+seismos": [
+			1,
+			1,
+			0
+		],
+		"echo+hermes+phygi|echo+seismos+phygi": [
 			0,
 			2,
 			0
 		],
-		"echo+hermes+phygi|echo+seismos+phygi": [
-			1,
-			1,
-			0
-		],
 		"echo+hermes+phygi|echo+skia+aigis": [
+			1,
 			2,
-			2,
-			0
+			1
 		],
 		"echo+hermes+phygi|echo+skia+hermes": [
-			3,
-			2,
+			5,
+			0,
 			0
 		],
 		"echo+hermes+phygi|echo+skia+phygi": [
-			2,
-			6,
+			1,
+			7,
 			1
 		],
 		"echo+hermes+phygi|echo+skia+seismos": [
@@ -1216,33 +1216,33 @@
 			0
 		],
 		"echo+hermes+phygi|ekrixi+aigis+seismos": [
-			1,
-			4,
-			0
-		],
-		"echo+hermes+phygi|ekrixi+hermes+aigis": [
 			0,
-			1,
-			0
-		],
-		"echo+hermes+phygi|ekrixi+hermes+phygi": [
-			3,
-			2,
-			1
-		],
-		"echo+hermes+phygi|ekrixi+hermes+seismos": [
-			2,
-			0,
-			1
-		],
-		"echo+hermes+phygi|ekrixi+seismos+phygi": [
-			1,
 			5,
 			0
 		],
-		"echo+hermes+phygi|ekrixi+skia+aigis": [
+		"echo+hermes+phygi|ekrixi+hermes+aigis": [
 			1,
+			0,
+			0
+		],
+		"echo+hermes+phygi|ekrixi+hermes+phygi": [
+			2,
 			4,
+			0
+		],
+		"echo+hermes+phygi|ekrixi+hermes+seismos": [
+			2,
+			1,
+			0
+		],
+		"echo+hermes+phygi|ekrixi+seismos+phygi": [
+			3,
+			3,
+			0
+		],
+		"echo+hermes+phygi|ekrixi+skia+aigis": [
+			3,
+			2,
 			0
 		],
 		"echo+hermes+phygi|ekrixi+skia+hermes": [
@@ -1251,8 +1251,8 @@
 			0
 		],
 		"echo+hermes+phygi|ekrixi+skia+phygi": [
-			0,
-			5,
+			2,
+			3,
 			0
 		],
 		"echo+hermes+phygi|ekrixi+skia+seismos": [
@@ -1261,8 +1261,8 @@
 			0
 		],
 		"echo+hermes+phygi|hermes+aigis+phygi": [
-			2,
-			5,
+			1,
+			6,
 			0
 		],
 		"echo+hermes+phygi|hermes+seismos+phygi": [
@@ -1281,14 +1281,14 @@
 			0
 		],
 		"echo+hermes+phygi|kynigos+hermes+aigis": [
-			2,
+			3,
 			1,
-			1
+			0
 		],
 		"echo+hermes+phygi|kynigos+hermes+phygi": [
 			1,
-			1,
-			1
+			2,
+			0
 		],
 		"echo+hermes+phygi|kynigos+hermes+seismos": [
 			1,
@@ -1301,23 +1301,23 @@
 			0
 		],
 		"echo+hermes+phygi|kynigos+skia+aigis": [
-			2,
-			7,
+			1,
+			8,
 			0
 		],
 		"echo+hermes+phygi|kynigos+skia+hermes": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"echo+hermes+phygi|kynigos+skia+phygi": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"echo+hermes+phygi|kynigos+skia+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+hermes+phygi|logchi+aigis+phygi": [
@@ -1326,8 +1326,8 @@
 			0
 		],
 		"echo+hermes+phygi|logchi+aigis+seismos": [
-			0,
-			4,
+			1,
+			3,
 			1
 		],
 		"echo+hermes+phygi|logchi+hermes+aigis": [
@@ -1336,14 +1336,14 @@
 			0
 		],
 		"echo+hermes+phygi|logchi+hermes+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"echo+hermes+phygi|logchi+hermes+seismos": [
-			5,
-			2,
-			1
+			4,
+			4,
+			0
 		],
 		"echo+hermes+phygi|logchi+seismos+phygi": [
 			0,
@@ -1356,18 +1356,18 @@
 			0
 		],
 		"echo+hermes+phygi|logchi+skia+hermes": [
-			8,
-			2,
+			9,
+			1,
 			0
 		],
 		"echo+hermes+phygi|logchi+skia+seismos": [
 			3,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+hermes+phygi|skia+aigis+phygi": [
-			0,
-			6,
+			1,
+			5,
 			0
 		],
 		"echo+hermes+phygi|skia+aigis+seismos": [
@@ -1376,9 +1376,9 @@
 			0
 		],
 		"echo+hermes+phygi|skia+hermes+aigis": [
-			1,
-			7,
-			0
+			2,
+			5,
+			1
 		],
 		"echo+hermes+phygi|skia+hermes+phygi": [
 			1,
@@ -1386,23 +1386,23 @@
 			0
 		],
 		"echo+hermes+phygi|skia+hermes+seismos": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"echo+hermes+phygi|skia+seismos+phygi": [
-			3,
-			2,
+			1,
+			4,
 			0
 		],
 		"echo+hermes+phygi|triaina+aigis+phygi": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+hermes+phygi|triaina+aigis+seismos": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"echo+hermes+phygi|triaina+hermes+aigis": [
@@ -1411,23 +1411,23 @@
 			0
 		],
 		"echo+hermes+phygi|triaina+hermes+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+hermes+phygi|triaina+hermes+seismos": [
-			2,
-			3,
+			4,
+			1,
 			0
 		],
 		"echo+hermes+phygi|triaina+seismos+phygi": [
-			1,
-			7,
+			5,
+			3,
 			0
 		],
 		"echo+hermes+phygi|triaina+skia+aigis": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+hermes+phygi|triaina+skia+hermes": [
@@ -1436,38 +1436,38 @@
 			1
 		],
 		"echo+hermes+phygi|triaina+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"echo+hermes+phygi|triaina+skia+seismos": [
-			2,
-			2,
-			1
+			1,
+			4,
+			0
 		],
 		"echo+hermes+seismos|echo+seismos+phygi": [
-			1,
-			10,
+			3,
+			8,
 			0
 		],
 		"echo+hermes+seismos|echo+skia+aigis": [
-			1,
-			6,
+			0,
+			7,
 			0
 		],
 		"echo+hermes+seismos|echo+skia+hermes": [
 			2,
-			3,
-			1
+			4,
+			0
 		],
 		"echo+hermes+seismos|echo+skia+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+hermes+seismos|echo+skia+seismos": [
-			3,
-			0,
+			1,
+			2,
 			1
 		],
 		"echo+hermes+seismos|ekrixi+aigis+phygi": [
@@ -1481,13 +1481,13 @@
 			0
 		],
 		"echo+hermes+seismos|ekrixi+hermes+aigis": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"echo+hermes+seismos|ekrixi+hermes+phygi": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"echo+hermes+seismos|ekrixi+hermes+seismos": [
@@ -1496,33 +1496,33 @@
 			0
 		],
 		"echo+hermes+seismos|ekrixi+seismos+phygi": [
+			1,
 			2,
-			2,
-			0
+			1
 		],
 		"echo+hermes+seismos|ekrixi+skia+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"echo+hermes+seismos|ekrixi+skia+hermes": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+hermes+seismos|ekrixi+skia+phygi": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"echo+hermes+seismos|ekrixi+skia+seismos": [
+			1,
 			2,
-			2,
-			0
+			1
 		],
 		"echo+hermes+seismos|hermes+aigis+phygi": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"echo+hermes+seismos|hermes+aigis+seismos": [
@@ -1531,28 +1531,28 @@
 			0
 		],
 		"echo+hermes+seismos|hermes+seismos+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+hermes+seismos|kynigos+aigis+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"echo+hermes+seismos|kynigos+aigis+seismos": [
-			3,
-			8,
+			1,
+			10,
 			0
 		],
 		"echo+hermes+seismos|kynigos+hermes+aigis": [
-			1,
 			0,
-			1
+			2,
+			0
 		],
 		"echo+hermes+seismos|kynigos+hermes+phygi": [
-			3,
-			2,
+			1,
+			4,
 			0
 		],
 		"echo+hermes+seismos|kynigos+hermes+seismos": [
@@ -1561,14 +1561,14 @@
 			0
 		],
 		"echo+hermes+seismos|kynigos+seismos+phygi": [
-			1,
-			2,
+			3,
+			0,
 			0
 		],
 		"echo+hermes+seismos|kynigos+skia+aigis": [
-			0,
-			4,
-			1
+			2,
+			3,
+			0
 		],
 		"echo+hermes+seismos|kynigos+skia+hermes": [
 			0,
@@ -1576,8 +1576,8 @@
 			1
 		],
 		"echo+hermes+seismos|kynigos+skia+phygi": [
-			1,
 			3,
+			1,
 			0
 		],
 		"echo+hermes+seismos|kynigos+skia+seismos": [
@@ -1586,14 +1586,14 @@
 			0
 		],
 		"echo+hermes+seismos|logchi+aigis+phygi": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"echo+hermes+seismos|logchi+aigis+seismos": [
 			2,
-			4,
-			1
+			5,
+			0
 		],
 		"echo+hermes+seismos|logchi+hermes+aigis": [
 			1,
@@ -1601,9 +1601,9 @@
 			0
 		],
 		"echo+hermes+seismos|logchi+hermes+phygi": [
-			4,
 			2,
-			1
+			5,
+			0
 		],
 		"echo+hermes+seismos|logchi+hermes+seismos": [
 			0,
@@ -1612,37 +1612,37 @@
 		],
 		"echo+hermes+seismos|logchi+seismos+phygi": [
 			0,
-			6,
-			0
+			5,
+			1
 		],
 		"echo+hermes+seismos|logchi+skia+aigis": [
 			1,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+hermes+seismos|logchi+skia+hermes": [
-			2,
 			1,
+			2,
 			0
 		],
 		"echo+hermes+seismos|logchi+skia+phygi": [
+			2,
+			1,
+			0
+		],
+		"echo+hermes+seismos|logchi+skia+seismos": [
+			1,
+			3,
+			0
+		],
+		"echo+hermes+seismos|skia+aigis+phygi": [
 			1,
 			2,
 			0
 		],
-		"echo+hermes+seismos|logchi+skia+seismos": [
-			0,
-			4,
-			0
-		],
-		"echo+hermes+seismos|skia+aigis+phygi": [
-			0,
-			3,
-			0
-		],
 		"echo+hermes+seismos|skia+aigis+seismos": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"echo+hermes+seismos|skia+hermes+aigis": [
@@ -1656,9 +1656,9 @@
 			0
 		],
 		"echo+hermes+seismos|skia+hermes+seismos": [
+			2,
 			0,
-			3,
-			0
+			1
 		],
 		"echo+hermes+seismos|skia+seismos+phygi": [
 			1,
@@ -1666,14 +1666,14 @@
 			0
 		],
 		"echo+hermes+seismos|triaina+aigis+phygi": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"echo+hermes+seismos|triaina+aigis+seismos": [
 			0,
-			4,
-			0
+			3,
+			1
 		],
 		"echo+hermes+seismos|triaina+hermes+aigis": [
 			1,
@@ -1682,33 +1682,33 @@
 		],
 		"echo+hermes+seismos|triaina+hermes+phygi": [
 			1,
-			1,
-			2
+			3,
+			0
 		],
 		"echo+hermes+seismos|triaina+hermes+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+hermes+seismos|triaina+seismos+phygi": [
+			1,
 			0,
-			2,
-			0
+			1
 		],
 		"echo+hermes+seismos|triaina+skia+aigis": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+hermes+seismos|triaina+skia+hermes": [
 			1,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+hermes+seismos|triaina+skia+phygi": [
 			1,
-			4,
-			0
+			3,
+			1
 		],
 		"echo+hermes+seismos|triaina+skia+seismos": [
 			1,
@@ -1716,13 +1716,13 @@
 			0
 		],
 		"echo+seismos+phygi|echo+skia+aigis": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"echo+seismos+phygi|echo+skia+hermes": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"echo+seismos+phygi|echo+skia+phygi": [
@@ -1731,19 +1731,19 @@
 			0
 		],
 		"echo+seismos+phygi|echo+skia+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+seismos+phygi|ekrixi+aigis+phygi": [
 			0,
-			3,
-			1
+			4,
+			0
 		],
 		"echo+seismos+phygi|ekrixi+aigis+seismos": [
-			2,
+			0,
 			3,
-			0
+			2
 		],
 		"echo+seismos+phygi|ekrixi+hermes+aigis": [
 			1,
@@ -1751,8 +1751,8 @@
 			0
 		],
 		"echo+seismos+phygi|ekrixi+hermes+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+seismos+phygi|ekrixi+hermes+seismos": [
@@ -1761,13 +1761,13 @@
 			0
 		],
 		"echo+seismos+phygi|ekrixi+seismos+phygi": [
-			4,
-			3,
+			5,
+			2,
 			0
 		],
 		"echo+seismos+phygi|ekrixi+skia+aigis": [
-			4,
-			1,
+			2,
+			3,
 			0
 		],
 		"echo+seismos+phygi|ekrixi+skia+hermes": [
@@ -1776,9 +1776,9 @@
 			0
 		],
 		"echo+seismos+phygi|ekrixi+skia+phygi": [
-			3,
-			4,
-			0
+			0,
+			6,
+			1
 		],
 		"echo+seismos+phygi|ekrixi+skia+seismos": [
 			2,
@@ -1787,37 +1787,37 @@
 		],
 		"echo+seismos+phygi|hermes+aigis+phygi": [
 			0,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+seismos+phygi|hermes+aigis+seismos": [
-			1,
-			6,
-			0
+			2,
+			4,
+			1
 		],
 		"echo+seismos+phygi|hermes+seismos+phygi": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"echo+seismos+phygi|kynigos+aigis+phygi": [
-			1,
-			2,
-			0
-		],
-		"echo+seismos+phygi|kynigos+aigis+seismos": [
-			1,
-			4,
-			0
-		],
-		"echo+seismos+phygi|kynigos+hermes+phygi": [
-			2,
+			0,
 			3,
 			0
 		],
-		"echo+seismos+phygi|kynigos+hermes+seismos": [
+		"echo+seismos+phygi|kynigos+aigis+seismos": [
+			4,
 			1,
+			0
+		],
+		"echo+seismos+phygi|kynigos+hermes+phygi": [
+			4,
+			1,
+			0
+		],
+		"echo+seismos+phygi|kynigos+hermes+seismos": [
 			2,
+			1,
 			0
 		],
 		"echo+seismos+phygi|kynigos+seismos+phygi": [
@@ -1826,13 +1826,13 @@
 			0
 		],
 		"echo+seismos+phygi|kynigos+skia+aigis": [
-			3,
-			0,
+			1,
+			2,
 			0
 		],
 		"echo+seismos+phygi|kynigos+skia+hermes": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"echo+seismos+phygi|kynigos+skia+phygi": [
@@ -1846,28 +1846,28 @@
 			0
 		],
 		"echo+seismos+phygi|logchi+aigis+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"echo+seismos+phygi|logchi+aigis+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+seismos+phygi|logchi+hermes+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"echo+seismos+phygi|logchi+hermes+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"echo+seismos+phygi|logchi+hermes+seismos": [
-			5,
-			2,
+			6,
+			1,
 			0
 		],
 		"echo+seismos+phygi|logchi+seismos+phygi": [
@@ -1876,23 +1876,23 @@
 			0
 		],
 		"echo+seismos+phygi|logchi+skia+aigis": [
-			2,
+			1,
 			8,
-			0
+			1
 		],
 		"echo+seismos+phygi|logchi+skia+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"echo+seismos+phygi|logchi+skia+seismos": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"echo+seismos+phygi|skia+aigis+phygi": [
-			0,
-			4,
+			1,
+			3,
 			0
 		],
 		"echo+seismos+phygi|skia+aigis+seismos": [
@@ -1901,23 +1901,23 @@
 			0
 		],
 		"echo+seismos+phygi|skia+hermes+aigis": [
+			0,
 			2,
-			1,
-			0
+			1
 		],
 		"echo+seismos+phygi|skia+hermes+phygi": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"echo+seismos+phygi|skia+hermes+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"echo+seismos+phygi|skia+seismos+phygi": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+seismos+phygi|triaina+aigis+phygi": [
@@ -1926,14 +1926,14 @@
 			0
 		],
 		"echo+seismos+phygi|triaina+aigis+seismos": [
-			0,
-			4,
+			2,
+			2,
 			0
 		],
 		"echo+seismos+phygi|triaina+hermes+aigis": [
-			2,
+			1,
 			4,
-			0
+			1
 		],
 		"echo+seismos+phygi|triaina+hermes+phygi": [
 			3,
@@ -1941,49 +1941,49 @@
 			0
 		],
 		"echo+seismos+phygi|triaina+hermes+seismos": [
-			3,
-			3,
+			5,
+			1,
 			0
 		],
 		"echo+seismos+phygi|triaina+seismos+phygi": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+seismos+phygi|triaina+skia+aigis": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+seismos+phygi|triaina+skia+hermes": [
-			6,
-			0,
+			4,
+			2,
 			0
 		],
 		"echo+seismos+phygi|triaina+skia+phygi": [
-			2,
-			3,
+			4,
+			1,
 			0
 		],
 		"echo+seismos+phygi|triaina+skia+seismos": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+skia+aigis|echo+skia+hermes": [
 			4,
-			1,
-			0
+			0,
+			1
 		],
 		"echo+skia+aigis|echo+skia+phygi": [
-			4,
-			2,
+			3,
+			3,
 			1
 		],
 		"echo+skia+aigis|echo+skia+seismos": [
-			5,
+			4,
 			2,
-			0
+			1
 		],
 		"echo+skia+aigis|ekrixi+aigis+phygi": [
 			0,
@@ -1991,13 +1991,13 @@
 			0
 		],
 		"echo+skia+aigis|ekrixi+aigis+seismos": [
-			3,
-			4,
+			2,
+			5,
 			0
 		],
 		"echo+skia+aigis|ekrixi+hermes+aigis": [
-			2,
 			5,
+			2,
 			0
 		],
 		"echo+skia+aigis|ekrixi+hermes+phygi": [
@@ -2006,18 +2006,18 @@
 			0
 		],
 		"echo+skia+aigis|ekrixi+hermes+seismos": [
-			5,
-			1,
+			3,
+			3,
 			0
 		],
 		"echo+skia+aigis|ekrixi+seismos+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"echo+skia+aigis|ekrixi+skia+aigis": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+skia+aigis|ekrixi+skia+hermes": [
@@ -2026,8 +2026,8 @@
 			0
 		],
 		"echo+skia+aigis|ekrixi+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			1
 		],
 		"echo+skia+aigis|ekrixi+skia+seismos": [
@@ -2036,18 +2036,18 @@
 			1
 		],
 		"echo+skia+aigis|hermes+aigis+phygi": [
+			4,
 			3,
-			3,
-			1
+			0
 		],
 		"echo+skia+aigis|hermes+seismos+phygi": [
-			3,
 			5,
+			3,
 			0
 		],
 		"echo+skia+aigis|kynigos+aigis+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"echo+skia+aigis|kynigos+aigis+seismos": [
@@ -2056,13 +2056,13 @@
 			0
 		],
 		"echo+skia+aigis|kynigos+hermes+aigis": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"echo+skia+aigis|kynigos+hermes+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"echo+skia+aigis|kynigos+hermes+seismos": [
@@ -2081,8 +2081,8 @@
 			0
 		],
 		"echo+skia+aigis|kynigos+skia+hermes": [
-			0,
 			3,
+			0,
 			1
 		],
 		"echo+skia+aigis|kynigos+skia+phygi": [
@@ -2091,19 +2091,19 @@
 			0
 		],
 		"echo+skia+aigis|kynigos+skia+seismos": [
-			5,
-			2,
+			6,
+			1,
 			1
 		],
 		"echo+skia+aigis|logchi+aigis+phygi": [
-			3,
-			2,
+			1,
+			4,
 			0
 		],
 		"echo+skia+aigis|logchi+aigis+seismos": [
-			1,
+			0,
 			2,
-			0
+			1
 		],
 		"echo+skia+aigis|logchi+hermes+aigis": [
 			2,
@@ -2111,8 +2111,8 @@
 			0
 		],
 		"echo+skia+aigis|logchi+hermes+phygi": [
-			5,
-			1,
+			3,
+			3,
 			0
 		],
 		"echo+skia+aigis|logchi+hermes+seismos": [
@@ -2131,9 +2131,9 @@
 			1
 		],
 		"echo+skia+aigis|logchi+skia+hermes": [
-			1,
+			2,
 			0,
-			1
+			0
 		],
 		"echo+skia+aigis|logchi+skia+phygi": [
 			2,
@@ -2141,34 +2141,34 @@
 			0
 		],
 		"echo+skia+aigis|logchi+skia+seismos": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"echo+skia+aigis|skia+aigis+phygi": [
 			2,
-			3,
-			2
+			4,
+			1
 		],
 		"echo+skia+aigis|skia+aigis+seismos": [
+			0,
 			2,
-			1,
-			0
+			1
 		],
 		"echo+skia+aigis|skia+hermes+aigis": [
 			1,
-			1,
-			2
-		],
-		"echo+skia+aigis|skia+hermes+phygi": [
-			0,
-			0,
+			2,
 			1
 		],
-		"echo+skia+aigis|skia+hermes+seismos": [
-			2,
+		"echo+skia+aigis|skia+hermes+phygi": [
 			1,
-			3
+			0,
+			0
+		],
+		"echo+skia+aigis|skia+hermes+seismos": [
+			4,
+			0,
+			2
 		],
 		"echo+skia+aigis|skia+seismos+phygi": [
 			0,
@@ -2181,18 +2181,18 @@
 			0
 		],
 		"echo+skia+aigis|triaina+aigis+seismos": [
-			2,
-			5,
+			1,
+			6,
 			0
 		],
 		"echo+skia+aigis|triaina+hermes+aigis": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"echo+skia+aigis|triaina+hermes+phygi": [
-			1,
-			2,
+			3,
+			0,
 			0
 		],
 		"echo+skia+aigis|triaina+hermes+seismos": [
@@ -2201,13 +2201,13 @@
 			0
 		],
 		"echo+skia+aigis|triaina+seismos+phygi": [
-			3,
-			3,
+			4,
+			2,
 			0
 		],
 		"echo+skia+aigis|triaina+skia+aigis": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+skia+aigis|triaina+skia+hermes": [
@@ -2221,19 +2221,19 @@
 			1
 		],
 		"echo+skia+aigis|triaina+skia+seismos": [
-			3,
-			0,
-			0
-		],
-		"echo+skia+hermes|echo+skia+phygi": [
 			1,
 			1,
 			1
 		],
-		"echo+skia+hermes|echo+skia+seismos": [
-			2,
+		"echo+skia+hermes|echo+skia+phygi": [
+			1,
 			2,
 			0
+		],
+		"echo+skia+hermes|echo+skia+seismos": [
+			0,
+			3,
+			1
 		],
 		"echo+skia+hermes|ekrixi+aigis+phygi": [
 			1,
@@ -2241,23 +2241,23 @@
 			0
 		],
 		"echo+skia+hermes|ekrixi+aigis+seismos": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"echo+skia+hermes|ekrixi+hermes+aigis": [
-			0,
-			5,
-			0
+			1,
+			3,
+			1
 		],
 		"echo+skia+hermes|ekrixi+hermes+phygi": [
 			2,
-			1,
-			0
+			0,
+			1
 		],
 		"echo+skia+hermes|ekrixi+hermes+seismos": [
-			2,
 			3,
+			2,
 			0
 		],
 		"echo+skia+hermes|ekrixi+seismos+phygi": [
@@ -2266,38 +2266,38 @@
 			0
 		],
 		"echo+skia+hermes|ekrixi+skia+aigis": [
-			0,
-			4,
-			2
+			1,
+			2,
+			3
 		],
 		"echo+skia+hermes|ekrixi+skia+hermes": [
-			0,
-			3,
-			1
+			2,
+			2,
+			0
 		],
 		"echo+skia+hermes|ekrixi+skia+phygi": [
-			1,
-			2,
-			1
+			0,
+			4,
+			0
 		],
 		"echo+skia+hermes|ekrixi+skia+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"echo+skia+hermes|hermes+aigis+phygi": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"echo+skia+hermes|hermes+aigis+seismos": [
-			3,
-			3,
+			2,
+			4,
 			0
 		],
 		"echo+skia+hermes|hermes+seismos+phygi": [
-			1,
-			5,
+			0,
+			6,
 			0
 		],
 		"echo+skia+hermes|kynigos+aigis+phygi": [
@@ -2306,8 +2306,8 @@
 			0
 		],
 		"echo+skia+hermes|kynigos+aigis+seismos": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"echo+skia+hermes|kynigos+hermes+aigis": [
@@ -2316,29 +2316,29 @@
 			0
 		],
 		"echo+skia+hermes|kynigos+hermes+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"echo+skia+hermes|kynigos+hermes+seismos": [
-			6,
-			1,
+			4,
+			3,
 			0
 		],
 		"echo+skia+hermes|kynigos+seismos+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"echo+skia+hermes|kynigos+skia+aigis": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+skia+hermes|kynigos+skia+hermes": [
-			4,
-			2,
-			0
+			0,
+			5,
+			1
 		],
 		"echo+skia+hermes|kynigos+skia+phygi": [
 			0,
@@ -2347,12 +2347,12 @@
 		],
 		"echo+skia+hermes|kynigos+skia+seismos": [
 			3,
-			1,
-			1
+			0,
+			2
 		],
 		"echo+skia+hermes|logchi+aigis+phygi": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"echo+skia+hermes|logchi+aigis+seismos": [
@@ -2366,59 +2366,59 @@
 			0
 		],
 		"echo+skia+hermes|logchi+hermes+phygi": [
-			4,
 			1,
-			0
+			3,
+			1
 		],
 		"echo+skia+hermes|logchi+hermes+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+skia+hermes|logchi+seismos+phygi": [
-			0,
 			2,
+			0,
 			0
 		],
 		"echo+skia+hermes|logchi+skia+aigis": [
 			0,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+skia+hermes|logchi+skia+hermes": [
+			2,
 			1,
-			3,
-			0
+			1
 		],
 		"echo+skia+hermes|logchi+skia+phygi": [
-			0,
 			1,
+			0,
 			1
 		],
 		"echo+skia+hermes|logchi+skia+seismos": [
+			2,
 			3,
-			1,
-			1
+			0
 		],
 		"echo+skia+hermes|skia+aigis+phygi": [
-			2,
+			1,
 			5,
-			0
+			1
 		],
 		"echo+skia+hermes|skia+aigis+seismos": [
 			0,
-			3,
-			0
+			2,
+			1
 		],
 		"echo+skia+hermes|skia+hermes+aigis": [
-			0,
-			4,
+			1,
+			3,
 			0
 		],
 		"echo+skia+hermes|skia+hermes+phygi": [
 			0,
-			4,
-			0
+			2,
+			2
 		],
 		"echo+skia+hermes|skia+hermes+seismos": [
 			2,
@@ -2436,18 +2436,18 @@
 			0
 		],
 		"echo+skia+hermes|triaina+aigis+seismos": [
-			0,
-			4,
+			2,
+			2,
 			0
 		],
 		"echo+skia+hermes|triaina+hermes+aigis": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"echo+skia+hermes|triaina+hermes+phygi": [
-			2,
-			2,
+			0,
+			4,
 			0
 		],
 		"echo+skia+hermes|triaina+hermes+seismos": [
@@ -2456,34 +2456,34 @@
 			0
 		],
 		"echo+skia+hermes|triaina+seismos+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+skia+hermes|triaina+skia+aigis": [
-			1,
 			0,
+			1,
 			0
 		],
 		"echo+skia+hermes|triaina+skia+hermes": [
-			3,
-			3,
+			4,
+			2,
 			0
 		],
 		"echo+skia+hermes|triaina+skia+phygi": [
 			0,
-			3,
-			0
+			2,
+			1
 		],
 		"echo+skia+hermes|triaina+skia+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"echo+skia+phygi|echo+skia+seismos": [
-			2,
-			2,
-			0
+			0,
+			3,
+			1
 		],
 		"echo+skia+phygi|ekrixi+aigis+phygi": [
 			0,
@@ -2501,33 +2501,33 @@
 			0
 		],
 		"echo+skia+phygi|ekrixi+hermes+phygi": [
-			3,
 			2,
+			3,
 			1
 		],
 		"echo+skia+phygi|ekrixi+hermes+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"echo+skia+phygi|ekrixi+seismos+phygi": [
-			1,
-			3,
-			0
-		],
-		"echo+skia+phygi|ekrixi+skia+aigis": [
-			1,
+			2,
 			2,
 			0
 		],
-		"echo+skia+phygi|ekrixi+skia+hermes": [
+		"echo+skia+phygi|ekrixi+skia+aigis": [
+			2,
 			1,
-			4,
 			0
 		],
+		"echo+skia+phygi|ekrixi+skia+hermes": [
+			2,
+			2,
+			1
+		],
 		"echo+skia+phygi|ekrixi+skia+phygi": [
-			0,
 			1,
+			0,
 			1
 		],
 		"echo+skia+phygi|ekrixi+skia+seismos": [
@@ -2541,39 +2541,39 @@
 			0
 		],
 		"echo+skia+phygi|hermes+aigis+seismos": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"echo+skia+phygi|hermes+seismos+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+skia+phygi|kynigos+aigis+phygi": [
-			0,
-			6,
+			1,
+			5,
 			0
 		],
 		"echo+skia+phygi|kynigos+aigis+seismos": [
-			0,
-			3,
-			0
+			1,
+			1,
+			1
 		],
 		"echo+skia+phygi|kynigos+hermes+aigis": [
+			1,
 			2,
-			2,
-			0
+			1
 		],
 		"echo+skia+phygi|kynigos+hermes+phygi": [
-			1,
 			3,
+			1,
 			0
 		],
 		"echo+skia+phygi|kynigos+hermes+seismos": [
 			6,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+skia+phygi|kynigos+seismos+phygi": [
 			3,
@@ -2581,9 +2581,9 @@
 			0
 		],
 		"echo+skia+phygi|kynigos+skia+aigis": [
-			0,
+			1,
 			2,
-			1
+			0
 		],
 		"echo+skia+phygi|kynigos+skia+hermes": [
 			1,
@@ -2591,43 +2591,43 @@
 			2
 		],
 		"echo+skia+phygi|kynigos+skia+phygi": [
-			1,
 			3,
+			1,
 			0
 		],
 		"echo+skia+phygi|kynigos+skia+seismos": [
-			3,
-			2,
-			0
+			4,
+			0,
+			1
 		],
 		"echo+skia+phygi|logchi+aigis+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"echo+skia+phygi|logchi+aigis+seismos": [
-			1,
 			3,
+			1,
 			0
 		],
 		"echo+skia+phygi|logchi+hermes+aigis": [
-			2,
 			4,
+			2,
 			0
 		],
 		"echo+skia+phygi|logchi+hermes+phygi": [
-			2,
-			2,
+			4,
+			0,
 			1
 		],
 		"echo+skia+phygi|logchi+hermes+seismos": [
-			4,
-			2,
+			6,
+			0,
 			0
 		],
 		"echo+skia+phygi|logchi+seismos+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"echo+skia+phygi|logchi+skia+aigis": [
@@ -2641,59 +2641,59 @@
 			0
 		],
 		"echo+skia+phygi|logchi+skia+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+skia+phygi|logchi+skia+seismos": [
-			3,
 			5,
-			0
+			2,
+			1
 		],
 		"echo+skia+phygi|skia+aigis+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+skia+phygi|skia+aigis+seismos": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"echo+skia+phygi|skia+hermes+aigis": [
 			3,
-			0,
-			1
+			1,
+			0
 		],
 		"echo+skia+phygi|skia+hermes+phygi": [
-			2,
 			1,
-			1
+			3,
+			0
 		],
 		"echo+skia+phygi|skia+hermes+seismos": [
-			1,
-			1,
-			1
+			3,
+			0,
+			0
 		],
 		"echo+skia+phygi|skia+seismos+phygi": [
-			0,
-			4,
+			2,
+			2,
 			0
 		],
 		"echo+skia+phygi|triaina+aigis+phygi": [
-			1,
-			5,
-			1
+			3,
+			4,
+			0
 		],
 		"echo+skia+phygi|triaina+aigis+seismos": [
-			0,
 			4,
+			0,
 			0
 		],
 		"echo+skia+phygi|triaina+hermes+aigis": [
 			2,
-			2,
-			1
+			3,
+			0
 		],
 		"echo+skia+phygi|triaina+hermes+phygi": [
 			1,
@@ -2701,34 +2701,34 @@
 			0
 		],
 		"echo+skia+phygi|triaina+hermes+seismos": [
-			2,
-			0,
-			0
-		],
-		"echo+skia+phygi|triaina+seismos+phygi": [
-			2,
-			3,
-			0
-		],
-		"echo+skia+phygi|triaina+skia+aigis": [
 			1,
-			3,
+			0,
 			1
 		],
-		"echo+skia+phygi|triaina+skia+hermes": [
+		"echo+skia+phygi|triaina+seismos+phygi": [
 			4,
 			1,
 			0
 		],
-		"echo+skia+phygi|triaina+skia+phygi": [
-			1,
+		"echo+skia+phygi|triaina+skia+aigis": [
 			2,
-			2
+			2,
+			1
+		],
+		"echo+skia+phygi|triaina+skia+hermes": [
+			3,
+			1,
+			1
+		],
+		"echo+skia+phygi|triaina+skia+phygi": [
+			3,
+			1,
+			1
 		],
 		"echo+skia+phygi|triaina+skia+seismos": [
 			1,
-			1,
-			0
+			0,
+			1
 		],
 		"echo+skia+seismos|ekrixi+aigis+phygi": [
 			1,
@@ -2751,29 +2751,29 @@
 			0
 		],
 		"echo+skia+seismos|ekrixi+hermes+seismos": [
-			1,
-			3,
+			4,
+			0,
 			0
 		],
 		"echo+skia+seismos|ekrixi+seismos+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"echo+skia+seismos|ekrixi+skia+aigis": [
+			0,
+			4,
+			0
+		],
+		"echo+skia+seismos|ekrixi+skia+hermes": [
+			3,
+			3,
+			3
+		],
+		"echo+skia+seismos|ekrixi+skia+phygi": [
 			1,
 			2,
 			1
-		],
-		"echo+skia+seismos|ekrixi+skia+hermes": [
-			1,
-			7,
-			1
-		],
-		"echo+skia+seismos|ekrixi+skia+phygi": [
-			3,
-			1,
-			0
 		],
 		"echo+skia+seismos|ekrixi+skia+seismos": [
 			2,
@@ -2786,14 +2786,14 @@
 			0
 		],
 		"echo+skia+seismos|hermes+aigis+seismos": [
-			2,
-			2,
+			0,
+			4,
 			0
 		],
 		"echo+skia+seismos|hermes+seismos+phygi": [
 			3,
-			4,
-			0
+			3,
+			1
 		],
 		"echo+skia+seismos|kynigos+aigis+phygi": [
 			0,
@@ -2801,8 +2801,8 @@
 			0
 		],
 		"echo+skia+seismos|kynigos+aigis+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"echo+skia+seismos|kynigos+hermes+aigis": [
@@ -2816,19 +2816,19 @@
 			0
 		],
 		"echo+skia+seismos|kynigos+hermes+seismos": [
-			0,
-			3,
-			2
+			1,
+			4,
+			0
 		],
 		"echo+skia+seismos|kynigos+seismos+phygi": [
 			2,
-			3,
-			1
+			4,
+			0
 		],
 		"echo+skia+seismos|kynigos+skia+aigis": [
-			0,
-			3,
-			3
+			1,
+			4,
+			1
 		],
 		"echo+skia+seismos|kynigos+skia+hermes": [
 			2,
@@ -2836,14 +2836,14 @@
 			0
 		],
 		"echo+skia+seismos|kynigos+skia+phygi": [
-			0,
-			4,
-			1
+			1,
+			2,
+			2
 		],
 		"echo+skia+seismos|kynigos+skia+seismos": [
 			0,
-			1,
-			1
+			2,
+			0
 		],
 		"echo+skia+seismos|logchi+aigis+phygi": [
 			1,
@@ -2857,17 +2857,17 @@
 		],
 		"echo+skia+seismos|logchi+hermes+aigis": [
 			0,
-			2,
-			0
+			1,
+			1
 		],
 		"echo+skia+seismos|logchi+hermes+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"echo+skia+seismos|logchi+hermes+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"echo+skia+seismos|logchi+seismos+phygi": [
@@ -2876,43 +2876,43 @@
 			0
 		],
 		"echo+skia+seismos|logchi+skia+aigis": [
-			1,
 			0,
+			1,
 			0
 		],
 		"echo+skia+seismos|logchi+skia+hermes": [
 			0,
-			1,
-			0
+			0,
+			1
 		],
 		"echo+skia+seismos|logchi+skia+phygi": [
 			1,
-			3,
-			0
+			2,
+			1
 		],
 		"echo+skia+seismos|logchi+skia+seismos": [
-			3,
 			5,
+			3,
 			0
 		],
 		"echo+skia+seismos|skia+aigis+phygi": [
 			1,
-			3,
-			1
+			4,
+			0
 		],
 		"echo+skia+seismos|skia+aigis+seismos": [
 			1,
-			7,
-			0
+			5,
+			2
 		],
 		"echo+skia+seismos|skia+hermes+aigis": [
 			1,
-			3,
-			0
+			2,
+			1
 		],
 		"echo+skia+seismos|skia+hermes+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"echo+skia+seismos|skia+hermes+seismos": [
@@ -2921,13 +2921,13 @@
 			0
 		],
 		"echo+skia+seismos|skia+seismos+phygi": [
-			1,
-			4,
+			0,
+			5,
 			1
 		],
 		"echo+skia+seismos|triaina+aigis+phygi": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"echo+skia+seismos|triaina+aigis+seismos": [
@@ -2941,8 +2941,8 @@
 			0
 		],
 		"echo+skia+seismos|triaina+hermes+phygi": [
-			2,
-			9,
+			7,
+			4,
 			0
 		],
 		"echo+skia+seismos|triaina+hermes+seismos": [
@@ -2961,59 +2961,59 @@
 			0
 		],
 		"echo+skia+seismos|triaina+skia+hermes": [
-			1,
 			3,
-			1
+			2,
+			0
 		],
 		"echo+skia+seismos|triaina+skia+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"echo+skia+seismos|triaina+skia+seismos": [
-			1,
 			2,
-			1
+			2,
+			0
 		],
 		"echo|ekrixi": [
-			56,
-			57,
-			7
+			68,
+			42,
+			10
 		],
 		"echo|hermes": [
-			58,
-			56,
-			6
-		],
-		"echo|kynigos": [
-			43,
-			66,
+			67,
+			42,
 			11
 		],
+		"echo|kynigos": [
+			54,
+			49,
+			17
+		],
 		"echo|logchi": [
-			50,
-			63,
-			7
+			62,
+			47,
+			11
 		],
 		"echo|phygi": [
-			30,
-			87,
-			3
+			36,
+			82,
+			2
 		],
 		"echo|seismos": [
-			46,
-			67,
-			7
+			56,
+			55,
+			9
 		],
 		"echo|skia": [
 			49,
-			66,
-			5
+			62,
+			9
 		],
 		"echo|triaina": [
-			48,
-			68,
-			4
+			53,
+			58,
+			9
 		],
 		"ekrixi+aigis+phygi|ekrixi+aigis+seismos": [
 			2,
@@ -3021,13 +3021,13 @@
 			0
 		],
 		"ekrixi+aigis+phygi|ekrixi+hermes+aigis": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"ekrixi+aigis+phygi|ekrixi+hermes+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+aigis+phygi|ekrixi+hermes+seismos": [
@@ -3037,12 +3037,12 @@
 		],
 		"ekrixi+aigis+phygi|ekrixi+seismos+phygi": [
 			3,
-			2,
-			0
+			1,
+			1
 		],
 		"ekrixi+aigis+phygi|ekrixi+skia+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"ekrixi+aigis+phygi|ekrixi+skia+hermes": [
@@ -3062,8 +3062,8 @@
 		],
 		"ekrixi+aigis+phygi|hermes+aigis+phygi": [
 			1,
-			1,
-			0
+			0,
+			1
 		],
 		"ekrixi+aigis+phygi|hermes+aigis+seismos": [
 			0,
@@ -3076,8 +3076,8 @@
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+aigis+phygi": [
-			3,
 			1,
+			3,
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+aigis+seismos": [
@@ -3086,8 +3086,8 @@
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+hermes+aigis": [
-			5,
-			0,
+			2,
+			3,
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+hermes+phygi": [
@@ -3096,23 +3096,23 @@
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+hermes+seismos": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+seismos+phygi": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+skia+aigis": [
-			4,
-			0,
-			1
+			2,
+			3,
+			0
 		],
 		"ekrixi+aigis+phygi|kynigos+skia+hermes": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+skia+phygi": [
@@ -3121,13 +3121,13 @@
 			0
 		],
 		"ekrixi+aigis+phygi|kynigos+skia+seismos": [
-			6,
+			7,
 			0,
-			1
+			0
 		],
 		"ekrixi+aigis+phygi|logchi+aigis+phygi": [
-			3,
 			2,
+			3,
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+aigis+seismos": [
@@ -3141,8 +3141,8 @@
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+hermes+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+hermes+seismos": [
@@ -3151,18 +3151,18 @@
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+seismos+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+skia+aigis": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+skia+hermes": [
-			11,
-			1,
+			8,
+			4,
 			0
 		],
 		"ekrixi+aigis+phygi|logchi+skia+seismos": [
@@ -3171,8 +3171,8 @@
 			0
 		],
 		"ekrixi+aigis+phygi|skia+aigis+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"ekrixi+aigis+phygi|skia+aigis+seismos": [
@@ -3181,28 +3181,28 @@
 			0
 		],
 		"ekrixi+aigis+phygi|skia+hermes+aigis": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+phygi|skia+hermes+phygi": [
-			6,
-			3,
+			7,
+			2,
 			0
 		],
 		"ekrixi+aigis+phygi|skia+hermes+seismos": [
-			8,
-			0,
+			7,
+			1,
 			0
 		],
 		"ekrixi+aigis+phygi|skia+seismos+phygi": [
-			1,
 			0,
+			1,
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+aigis+phygi": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+aigis+seismos": [
@@ -3216,8 +3216,8 @@
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+hermes+phygi": [
-			2,
-			3,
+			5,
+			0,
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+hermes+seismos": [
@@ -3226,13 +3226,13 @@
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+seismos+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+skia+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+skia+hermes": [
@@ -3241,8 +3241,8 @@
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+skia+phygi": [
-			5,
-			1,
+			6,
+			0,
 			0
 		],
 		"ekrixi+aigis+phygi|triaina+skia+seismos": [
@@ -3251,89 +3251,89 @@
 			0
 		],
 		"ekrixi+aigis+seismos|ekrixi+hermes+aigis": [
-			4,
-			2,
+			3,
+			3,
 			0
 		],
 		"ekrixi+aigis+seismos|ekrixi+hermes+phygi": [
+			1,
 			3,
-			2,
-			0
+			1
 		],
 		"ekrixi+aigis+seismos|ekrixi+hermes+seismos": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|ekrixi+seismos+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|ekrixi+skia+aigis": [
-			4,
-			1,
+			2,
+			3,
 			0
 		],
 		"ekrixi+aigis+seismos|ekrixi+skia+hermes": [
-			1,
+			2,
+			2,
+			0
+		],
+		"ekrixi+aigis+seismos|ekrixi+skia+phygi": [
+			4,
 			2,
 			1
 		],
-		"ekrixi+aigis+seismos|ekrixi+skia+phygi": [
-			5,
-			2,
-			0
-		],
 		"ekrixi+aigis+seismos|ekrixi+skia+seismos": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|hermes+aigis+phygi": [
-			2,
 			0,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|hermes+aigis+seismos": [
-			2,
-			3,
-			0
-		],
-		"ekrixi+aigis+seismos|hermes+seismos+phygi": [
 			4,
-			0,
-			0
-		],
-		"ekrixi+aigis+seismos|kynigos+aigis+phygi": [
-			0,
-			3,
-			0
-		],
-		"ekrixi+aigis+seismos|kynigos+aigis+seismos": [
-			0,
-			2,
-			0
-		],
-		"ekrixi+aigis+seismos|kynigos+hermes+aigis": [
-			2,
-			0,
-			0
-		],
-		"ekrixi+aigis+seismos|kynigos+hermes+phygi": [
-			5,
 			1,
 			0
 		],
-		"ekrixi+aigis+seismos|kynigos+hermes+seismos": [
-			3,
+		"ekrixi+aigis+seismos|hermes+seismos+phygi": [
+			2,
+			1,
+			1
+		],
+		"ekrixi+aigis+seismos|kynigos+aigis+phygi": [
+			2,
+			1,
+			0
+		],
+		"ekrixi+aigis+seismos|kynigos+aigis+seismos": [
+			1,
+			1,
+			0
+		],
+		"ekrixi+aigis+seismos|kynigos+hermes+aigis": [
+			1,
+			1,
+			0
+		],
+		"ekrixi+aigis+seismos|kynigos+hermes+phygi": [
+			6,
 			0,
 			0
 		],
-		"ekrixi+aigis+seismos|kynigos+seismos+phygi": [
+		"ekrixi+aigis+seismos|kynigos+hermes+seismos": [
 			2,
-			0,
+			1,
 			0
+		],
+		"ekrixi+aigis+seismos|kynigos+seismos+phygi": [
+			1,
+			0,
+			1
 		],
 		"ekrixi+aigis+seismos|kynigos+skia+aigis": [
 			1,
@@ -3341,23 +3341,23 @@
 			0
 		],
 		"ekrixi+aigis+seismos|kynigos+skia+hermes": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+aigis+seismos|kynigos+skia+phygi": [
-			4,
-			4,
+			7,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|kynigos+skia+seismos": [
-			3,
-			3,
+			5,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+aigis+phygi": [
-			5,
-			2,
+			6,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+aigis+seismos": [
@@ -3371,13 +3371,13 @@
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+hermes+phygi": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+hermes+seismos": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+seismos+phygi": [
@@ -3396,23 +3396,23 @@
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+skia+phygi": [
-			7,
-			1,
+			3,
+			5,
 			0
 		],
 		"ekrixi+aigis+seismos|logchi+skia+seismos": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|skia+aigis+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|skia+hermes+aigis": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|skia+hermes+phygi": [
@@ -3421,8 +3421,8 @@
 			0
 		],
 		"ekrixi+aigis+seismos|skia+hermes+seismos": [
-			6,
-			2,
+			7,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|skia+seismos+phygi": [
@@ -3436,18 +3436,18 @@
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+aigis+seismos": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+hermes+aigis": [
-			1,
-			2,
+			3,
+			0,
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+hermes+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+hermes+seismos": [
@@ -3456,8 +3456,8 @@
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+seismos+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+skia+aigis": [
@@ -3466,8 +3466,8 @@
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+skia+hermes": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+skia+phygi": [
@@ -3476,28 +3476,28 @@
 			0
 		],
 		"ekrixi+aigis+seismos|triaina+skia+seismos": [
-			3,
 			1,
+			3,
 			0
 		],
 		"ekrixi+hermes+aigis|ekrixi+hermes+phygi": [
+			2,
 			4,
-			3,
-			0
+			1
 		],
 		"ekrixi+hermes+aigis|ekrixi+hermes+seismos": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"ekrixi+hermes+aigis|ekrixi+seismos+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"ekrixi+hermes+aigis|ekrixi+skia+aigis": [
-			4,
-			1,
+			5,
+			0,
 			0
 		],
 		"ekrixi+hermes+aigis|ekrixi+skia+hermes": [
@@ -3506,8 +3506,8 @@
 			0
 		],
 		"ekrixi+hermes+aigis|ekrixi+skia+phygi": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"ekrixi+hermes+aigis|ekrixi+skia+seismos": [
@@ -3516,13 +3516,13 @@
 			0
 		],
 		"ekrixi+hermes+aigis|hermes+aigis+phygi": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+hermes+aigis|hermes+aigis+seismos": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"ekrixi+hermes+aigis|hermes+seismos+phygi": [
@@ -3531,18 +3531,18 @@
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+aigis+phygi": [
-			3,
-			4,
+			1,
+			6,
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+aigis+seismos": [
-			2,
 			1,
-			0
+			1,
+			1
 		],
 		"ekrixi+hermes+aigis|kynigos+hermes+aigis": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+hermes+phygi": [
@@ -3551,14 +3551,14 @@
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+hermes+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+seismos+phygi": [
-			3,
-			3,
-			0
+			5,
+			0,
+			1
 		],
 		"ekrixi+hermes+aigis|kynigos+skia+aigis": [
 			2,
@@ -3566,19 +3566,19 @@
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+skia+hermes": [
-			1,
 			0,
+			1,
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+skia+phygi": [
-			2,
 			0,
+			2,
 			0
 		],
 		"ekrixi+hermes+aigis|kynigos+skia+seismos": [
 			2,
-			3,
-			1
+			4,
+			0
 		],
 		"ekrixi+hermes+aigis|logchi+aigis+phygi": [
 			1,
@@ -3586,18 +3586,18 @@
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+aigis+seismos": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+hermes+aigis": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+hermes+phygi": [
-			3,
 			2,
+			3,
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+hermes+seismos": [
@@ -3606,13 +3606,13 @@
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+seismos+phygi": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+skia+aigis": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+hermes+aigis|logchi+skia+hermes": [
@@ -3622,27 +3622,27 @@
 		],
 		"ekrixi+hermes+aigis|logchi+skia+phygi": [
 			1,
+			0,
+			1
+		],
+		"ekrixi+hermes+aigis|logchi+skia+seismos": [
+			2,
 			1,
 			0
 		],
-		"ekrixi+hermes+aigis|logchi+skia+seismos": [
-			0,
-			3,
-			0
-		],
 		"ekrixi+hermes+aigis|skia+aigis+phygi": [
-			0,
-			3,
-			0
-		],
-		"ekrixi+hermes+aigis|skia+aigis+seismos": [
 			1,
 			2,
 			0
 		],
+		"ekrixi+hermes+aigis|skia+aigis+seismos": [
+			2,
+			1,
+			0
+		],
 		"ekrixi+hermes+aigis|skia+hermes+aigis": [
-			7,
-			3,
+			6,
+			4,
 			0
 		],
 		"ekrixi+hermes+aigis|skia+hermes+phygi": [
@@ -3661,8 +3661,8 @@
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+aigis+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+aigis+seismos": [
@@ -3672,8 +3672,8 @@
 		],
 		"ekrixi+hermes+aigis|triaina+hermes+aigis": [
 			5,
-			4,
-			1
+			5,
+			0
 		],
 		"ekrixi+hermes+aigis|triaina+hermes+phygi": [
 			2,
@@ -3681,8 +3681,8 @@
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+hermes+seismos": [
-			4,
 			2,
+			4,
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+seismos+phygi": [
@@ -3691,18 +3691,18 @@
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+skia+aigis": [
-			3,
-			3,
+			0,
+			6,
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+skia+hermes": [
-			2,
-			3,
+			0,
+			5,
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+skia+phygi": [
-			1,
-			6,
+			3,
+			4,
 			0
 		],
 		"ekrixi+hermes+aigis|triaina+skia+seismos": [
@@ -3711,9 +3711,9 @@
 			0
 		],
 		"ekrixi+hermes+phygi|ekrixi+hermes+seismos": [
-			2,
-			3,
-			1
+			1,
+			5,
+			0
 		],
 		"ekrixi+hermes+phygi|ekrixi+seismos+phygi": [
 			1,
@@ -3721,18 +3721,18 @@
 			0
 		],
 		"ekrixi+hermes+phygi|ekrixi+skia+aigis": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"ekrixi+hermes+phygi|ekrixi+skia+hermes": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"ekrixi+hermes+phygi|ekrixi+skia+phygi": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"ekrixi+hermes+phygi|ekrixi+skia+seismos": [
@@ -3751,34 +3751,34 @@
 			0
 		],
 		"ekrixi+hermes+phygi|hermes+seismos+phygi": [
-			2,
 			3,
+			2,
 			0
 		],
 		"ekrixi+hermes+phygi|kynigos+aigis+phygi": [
-			1,
-			4,
-			0
+			2,
+			2,
+			1
 		],
 		"ekrixi+hermes+phygi|kynigos+aigis+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+phygi|kynigos+hermes+aigis": [
-			2,
+			3,
 			1,
-			1
+			0
 		],
 		"ekrixi+hermes+phygi|kynigos+hermes+phygi": [
-			3,
-			4,
+			6,
+			1,
 			0
 		],
 		"ekrixi+hermes+phygi|kynigos+hermes+seismos": [
 			3,
-			1,
-			0
+			0,
+			1
 		],
 		"ekrixi+hermes+phygi|kynigos+seismos+phygi": [
 			2,
@@ -3786,14 +3786,14 @@
 			0
 		],
 		"ekrixi+hermes+phygi|kynigos+skia+aigis": [
-			3,
 			2,
+			3,
 			0
 		],
 		"ekrixi+hermes+phygi|kynigos+skia+hermes": [
-			2,
 			1,
-			0
+			1,
+			1
 		],
 		"ekrixi+hermes+phygi|kynigos+skia+phygi": [
 			1,
@@ -3801,18 +3801,18 @@
 			0
 		],
 		"ekrixi+hermes+phygi|kynigos+skia+seismos": [
-			0,
-			2,
+			1,
+			1,
 			1
 		],
 		"ekrixi+hermes+phygi|logchi+aigis+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+aigis+seismos": [
-			3,
-			3,
+			1,
+			5,
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+hermes+aigis": [
@@ -3826,23 +3826,23 @@
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+hermes+seismos": [
-			4,
-			0,
+			1,
+			3,
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+seismos+phygi": [
-			3,
-			3,
+			2,
+			4,
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+skia+aigis": [
+			4,
 			2,
-			3,
-			1
+			0
 		],
 		"ekrixi+hermes+phygi|logchi+skia+hermes": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+skia+phygi": [
@@ -3851,8 +3851,8 @@
 			0
 		],
 		"ekrixi+hermes+phygi|logchi+skia+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+phygi|skia+aigis+phygi": [
@@ -3861,28 +3861,28 @@
 			0
 		],
 		"ekrixi+hermes+phygi|skia+aigis+seismos": [
-			2,
-			4,
+			5,
+			1,
 			0
 		],
 		"ekrixi+hermes+phygi|skia+hermes+aigis": [
-			2,
-			4,
+			3,
+			3,
 			1
 		],
 		"ekrixi+hermes+phygi|skia+hermes+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"ekrixi+hermes+phygi|skia+hermes+seismos": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"ekrixi+hermes+phygi|skia+seismos+phygi": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"ekrixi+hermes+phygi|triaina+aigis+phygi": [
@@ -3891,8 +3891,8 @@
 			0
 		],
 		"ekrixi+hermes+phygi|triaina+aigis+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+hermes+phygi|triaina+hermes+aigis": [
@@ -3901,13 +3901,13 @@
 			0
 		],
 		"ekrixi+hermes+phygi|triaina+hermes+phygi": [
-			3,
-			0,
-			0
+			1,
+			1,
+			1
 		],
 		"ekrixi+hermes+phygi|triaina+hermes+seismos": [
-			7,
-			4,
+			6,
+			5,
 			0
 		],
 		"ekrixi+hermes+phygi|triaina+seismos+phygi": [
@@ -3936,8 +3936,8 @@
 			0
 		],
 		"ekrixi+hermes+seismos|ekrixi+seismos+phygi": [
-			6,
-			1,
+			5,
+			2,
 			0
 		],
 		"ekrixi+hermes+seismos|ekrixi+skia+aigis": [
@@ -3946,8 +3946,8 @@
 			0
 		],
 		"ekrixi+hermes+seismos|ekrixi+skia+hermes": [
-			2,
 			1,
+			2,
 			0
 		],
 		"ekrixi+hermes+seismos|ekrixi+skia+seismos": [
@@ -3956,63 +3956,63 @@
 			0
 		],
 		"ekrixi+hermes+seismos|hermes+aigis+phygi": [
-			3,
 			2,
+			3,
 			0
 		],
 		"ekrixi+hermes+seismos|hermes+aigis+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"ekrixi+hermes+seismos|hermes+seismos+phygi": [
-			3,
 			1,
+			3,
 			0
 		],
 		"ekrixi+hermes+seismos|kynigos+aigis+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|kynigos+aigis+seismos": [
-			2,
-			2,
-			0
-		],
-		"ekrixi+hermes+seismos|kynigos+hermes+aigis": [
-			1,
+			0,
 			4,
 			0
 		],
+		"ekrixi+hermes+seismos|kynigos+hermes+aigis": [
+			2,
+			3,
+			0
+		],
 		"ekrixi+hermes+seismos|kynigos+hermes+phygi": [
-			1,
+			2,
 			0,
-			1
+			0
 		],
 		"ekrixi+hermes+seismos|kynigos+hermes+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|kynigos+seismos+phygi": [
 			4,
-			2,
-			0
+			1,
+			1
 		],
 		"ekrixi+hermes+seismos|kynigos+skia+aigis": [
-			0,
-			7,
-			0
-		],
-		"ekrixi+hermes+seismos|kynigos+skia+hermes": [
-			5,
+			3,
 			4,
 			0
 		],
-		"ekrixi+hermes+seismos|kynigos+skia+phygi": [
+		"ekrixi+hermes+seismos|kynigos+skia+hermes": [
+			6,
 			3,
+			0
+		],
+		"ekrixi+hermes+seismos|kynigos+skia+phygi": [
 			2,
+			3,
 			0
 		],
 		"ekrixi+hermes+seismos|kynigos+skia+seismos": [
@@ -4031,13 +4031,13 @@
 			0
 		],
 		"ekrixi+hermes+seismos|logchi+hermes+aigis": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"ekrixi+hermes+seismos|logchi+hermes+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"ekrixi+hermes+seismos|logchi+hermes+seismos": [
@@ -4051,13 +4051,13 @@
 			0
 		],
 		"ekrixi+hermes+seismos|logchi+skia+aigis": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|logchi+skia+hermes": [
-			3,
-			0,
+			1,
+			2,
 			0
 		],
 		"ekrixi+hermes+seismos|logchi+skia+phygi": [
@@ -4072,27 +4072,27 @@
 		],
 		"ekrixi+hermes+seismos|skia+aigis+phygi": [
 			2,
-			2,
-			1
+			3,
+			0
 		],
 		"ekrixi+hermes+seismos|skia+aigis+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|skia+hermes+aigis": [
-			0,
-			5,
-			0
+			3,
+			1,
+			1
 		],
 		"ekrixi+hermes+seismos|skia+hermes+phygi": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"ekrixi+hermes+seismos|skia+hermes+seismos": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|skia+seismos+phygi": [
@@ -4101,18 +4101,18 @@
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+aigis+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+aigis+seismos": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+hermes+aigis": [
-			4,
-			1,
+			2,
+			3,
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+hermes+phygi": [
@@ -4126,18 +4126,18 @@
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+seismos+phygi": [
-			5,
-			1,
+			3,
+			3,
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+skia+aigis": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+skia+hermes": [
-			1,
 			2,
+			1,
 			2
 		],
 		"ekrixi+hermes+seismos|triaina+skia+phygi": [
@@ -4146,9 +4146,9 @@
 			0
 		],
 		"ekrixi+hermes+seismos|triaina+skia+seismos": [
-			2,
-			3,
-			2
+			1,
+			6,
+			0
 		],
 		"ekrixi+seismos+phygi|ekrixi+skia+aigis": [
 			0,
@@ -4156,13 +4156,13 @@
 			0
 		],
 		"ekrixi+seismos+phygi|ekrixi+skia+hermes": [
-			3,
 			2,
+			3,
 			0
 		],
 		"ekrixi+seismos+phygi|ekrixi+skia+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"ekrixi+seismos+phygi|ekrixi+skia+seismos": [
@@ -4176,8 +4176,8 @@
 			0
 		],
 		"ekrixi+seismos+phygi|hermes+aigis+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"ekrixi+seismos+phygi|hermes+seismos+phygi": [
@@ -4196,8 +4196,8 @@
 			0
 		],
 		"ekrixi+seismos+phygi|kynigos+hermes+aigis": [
-			5,
-			1,
+			3,
+			3,
 			0
 		],
 		"ekrixi+seismos+phygi|kynigos+hermes+phygi": [
@@ -4206,8 +4206,8 @@
 			0
 		],
 		"ekrixi+seismos+phygi|kynigos+hermes+seismos": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+seismos+phygi|kynigos+seismos+phygi": [
@@ -4221,23 +4221,23 @@
 			0
 		],
 		"ekrixi+seismos+phygi|kynigos+skia+hermes": [
-			3,
+			2,
 			0,
-			0
+			1
 		],
 		"ekrixi+seismos+phygi|kynigos+skia+phygi": [
-			5,
-			2,
+			6,
+			1,
 			0
 		],
 		"ekrixi+seismos+phygi|kynigos+skia+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+aigis+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+aigis+seismos": [
@@ -4256,18 +4256,18 @@
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+hermes+seismos": [
-			4,
-			3,
+			6,
+			1,
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+seismos+phygi": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+skia+aigis": [
-			3,
 			0,
+			3,
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+skia+hermes": [
@@ -4276,8 +4276,8 @@
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+skia+phygi": [
-			4,
 			6,
+			4,
 			0
 		],
 		"ekrixi+seismos+phygi|logchi+skia+seismos": [
@@ -4291,8 +4291,8 @@
 			0
 		],
 		"ekrixi+seismos+phygi|skia+aigis+seismos": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"ekrixi+seismos+phygi|skia+hermes+aigis": [
@@ -4311,48 +4311,48 @@
 			0
 		],
 		"ekrixi+seismos+phygi|skia+seismos+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+aigis+phygi": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+aigis+seismos": [
-			1,
-			4,
-			0
+			2,
+			2,
+			1
 		],
 		"ekrixi+seismos+phygi|triaina+hermes+aigis": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+hermes+phygi": [
-			4,
+			3,
 			1,
-			0
+			1
 		],
 		"ekrixi+seismos+phygi|triaina+hermes+seismos": [
-			4,
 			2,
-			0
+			3,
+			1
 		],
 		"ekrixi+seismos+phygi|triaina+seismos+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+skia+aigis": [
-			3,
-			4,
+			5,
+			2,
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+skia+hermes": [
-			4,
-			1,
+			5,
+			0,
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+skia+phygi": [
@@ -4361,18 +4361,18 @@
 			0
 		],
 		"ekrixi+seismos+phygi|triaina+skia+seismos": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"ekrixi+skia+aigis|ekrixi+skia+hermes": [
-			3,
-			4,
+			6,
+			1,
 			1
 		],
 		"ekrixi+skia+aigis|ekrixi+skia+phygi": [
-			4,
-			1,
+			2,
+			3,
 			0
 		],
 		"ekrixi+skia+aigis|ekrixi+skia+seismos": [
@@ -4391,13 +4391,13 @@
 			0
 		],
 		"ekrixi+skia+aigis|hermes+seismos+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"ekrixi+skia+aigis|kynigos+aigis+phygi": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"ekrixi+skia+aigis|kynigos+aigis+seismos": [
@@ -4411,8 +4411,8 @@
 			0
 		],
 		"ekrixi+skia+aigis|kynigos+hermes+phygi": [
-			6,
-			1,
+			4,
+			3,
 			0
 		],
 		"ekrixi+skia+aigis|kynigos+hermes+seismos": [
@@ -4421,13 +4421,13 @@
 			0
 		],
 		"ekrixi+skia+aigis|kynigos+seismos+phygi": [
-			3,
-			3,
+			5,
+			1,
 			0
 		],
 		"ekrixi+skia+aigis|kynigos+skia+aigis": [
-			4,
-			1,
+			3,
+			2,
 			1
 		],
 		"ekrixi+skia+aigis|kynigos+skia+hermes": [
@@ -4437,32 +4437,32 @@
 		],
 		"ekrixi+skia+aigis|kynigos+skia+phygi": [
 			1,
-			1,
-			0
+			0,
+			1
 		],
 		"ekrixi+skia+aigis|kynigos+skia+seismos": [
 			3,
-			1,
-			0
+			0,
+			1
 		],
 		"ekrixi+skia+aigis|logchi+aigis+phygi": [
-			2,
 			3,
+			2,
 			0
 		],
 		"ekrixi+skia+aigis|logchi+aigis+seismos": [
-			4,
 			3,
+			4,
 			0
 		],
 		"ekrixi+skia+aigis|logchi+hermes+aigis": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+skia+aigis|logchi+hermes+phygi": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"ekrixi+skia+aigis|logchi+hermes+seismos": [
@@ -4482,8 +4482,8 @@
 		],
 		"ekrixi+skia+aigis|logchi+skia+hermes": [
 			2,
-			1,
-			0
+			0,
+			1
 		],
 		"ekrixi+skia+aigis|logchi+skia+phygi": [
 			1,
@@ -4491,9 +4491,9 @@
 			1
 		],
 		"ekrixi+skia+aigis|logchi+skia+seismos": [
-			1,
-			1,
-			1
+			3,
+			0,
+			0
 		],
 		"ekrixi+skia+aigis|skia+aigis+phygi": [
 			2,
@@ -4516,9 +4516,9 @@
 			0
 		],
 		"ekrixi+skia+aigis|skia+hermes+seismos": [
-			2,
-			1,
-			2
+			4,
+			0,
+			1
 		],
 		"ekrixi+skia+aigis|skia+seismos+phygi": [
 			1,
@@ -4531,13 +4531,13 @@
 			0
 		],
 		"ekrixi+skia+aigis|triaina+aigis+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"ekrixi+skia+aigis|triaina+hermes+aigis": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"ekrixi+skia+aigis|triaina+hermes+phygi": [
@@ -4551,13 +4551,13 @@
 			0
 		],
 		"ekrixi+skia+aigis|triaina+seismos+phygi": [
-			2,
 			1,
-			0
+			1,
+			1
 		],
 		"ekrixi+skia+aigis|triaina+skia+aigis": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"ekrixi+skia+aigis|triaina+skia+hermes": [
@@ -4566,44 +4566,44 @@
 			0
 		],
 		"ekrixi+skia+aigis|triaina+skia+phygi": [
+			1,
 			0,
-			2,
-			0
+			1
 		],
 		"ekrixi+skia+aigis|triaina+skia+seismos": [
 			4,
-			4,
-			2
+			3,
+			3
 		],
 		"ekrixi+skia+hermes|ekrixi+skia+phygi": [
-			2,
-			2,
-			0
-		],
-		"ekrixi+skia+hermes|ekrixi+skia+seismos": [
-			3,
 			1,
+			2,
 			1
 		],
+		"ekrixi+skia+hermes|ekrixi+skia+seismos": [
+			2,
+			3,
+			0
+		],
 		"ekrixi+skia+hermes|hermes+aigis+phygi": [
+			0,
+			7,
+			0
+		],
+		"ekrixi+skia+hermes|hermes+aigis+seismos": [
 			2,
 			5,
 			0
 		],
-		"ekrixi+skia+hermes|hermes+aigis+seismos": [
-			3,
-			4,
-			0
-		],
 		"ekrixi+skia+hermes|hermes+seismos+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+aigis+seismos": [
-			2,
 			4,
-			1
+			3,
+			0
 		],
 		"ekrixi+skia+hermes|kynigos+hermes+aigis": [
 			1,
@@ -4611,18 +4611,18 @@
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+hermes+phygi": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+hermes+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+seismos+phygi": [
-			4,
-			2,
+			3,
+			3,
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+skia+aigis": [
@@ -4631,13 +4631,13 @@
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+skia+hermes": [
-			2,
-			4,
+			5,
+			1,
 			1
 		],
 		"ekrixi+skia+hermes|kynigos+skia+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"ekrixi+skia+hermes|kynigos+skia+seismos": [
@@ -4651,18 +4651,18 @@
 			0
 		],
 		"ekrixi+skia+hermes|logchi+aigis+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+skia+hermes|logchi+hermes+aigis": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"ekrixi+skia+hermes|logchi+hermes+phygi": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"ekrixi+skia+hermes|logchi+hermes+seismos": [
@@ -4681,8 +4681,8 @@
 			1
 		],
 		"ekrixi+skia+hermes|logchi+skia+hermes": [
-			2,
-			1,
+			3,
+			0,
 			1
 		],
 		"ekrixi+skia+hermes|logchi+skia+phygi": [
@@ -4691,24 +4691,24 @@
 			0
 		],
 		"ekrixi+skia+hermes|logchi+skia+seismos": [
-			2,
-			2,
-			1
+			1,
+			4,
+			0
 		],
 		"ekrixi+skia+hermes|skia+aigis+phygi": [
 			2,
-			3,
-			1
+			4,
+			0
 		],
 		"ekrixi+skia+hermes|skia+aigis+seismos": [
 			3,
-			1,
-			0
+			0,
+			1
 		],
 		"ekrixi+skia+hermes|skia+hermes+phygi": [
+			2,
 			0,
-			3,
-			0
+			1
 		],
 		"ekrixi+skia+hermes|skia+hermes+seismos": [
 			1,
@@ -4716,8 +4716,8 @@
 			0
 		],
 		"ekrixi+skia+hermes|skia+seismos+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"ekrixi+skia+hermes|triaina+aigis+phygi": [
@@ -4731,38 +4731,38 @@
 			0
 		],
 		"ekrixi+skia+hermes|triaina+hermes+aigis": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"ekrixi+skia+hermes|triaina+hermes+phygi": [
 			1,
-			5,
-			0
-		],
-		"ekrixi+skia+hermes|triaina+hermes+seismos": [
-			1,
 			4,
 			1
 		],
+		"ekrixi+skia+hermes|triaina+hermes+seismos": [
+			3,
+			3,
+			0
+		],
 		"ekrixi+skia+hermes|triaina+seismos+phygi": [
-			2,
-			2,
-			1
+			1,
+			4,
+			0
 		],
 		"ekrixi+skia+hermes|triaina+skia+aigis": [
 			0,
-			2,
-			0
-		],
-		"ekrixi+skia+hermes|triaina+skia+hermes": [
-			1,
 			1,
 			1
 		],
+		"ekrixi+skia+hermes|triaina+skia+hermes": [
+			2,
+			1,
+			0
+		],
 		"ekrixi+skia+hermes|triaina+skia+phygi": [
-			3,
-			0,
+			2,
+			1,
 			1
 		],
 		"ekrixi+skia+hermes|triaina+skia+seismos": [
@@ -4771,8 +4771,8 @@
 			1
 		],
 		"ekrixi+skia+phygi|ekrixi+skia+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|hermes+aigis+phygi": [
@@ -4781,8 +4781,8 @@
 			0
 		],
 		"ekrixi+skia+phygi|hermes+aigis+seismos": [
-			4,
-			2,
+			3,
+			3,
 			0
 		],
 		"ekrixi+skia+phygi|hermes+seismos+phygi": [
@@ -4796,19 +4796,19 @@
 			0
 		],
 		"ekrixi+skia+phygi|kynigos+aigis+seismos": [
-			3,
-			4,
+			1,
+			6,
 			0
 		],
 		"ekrixi+skia+phygi|kynigos+hermes+aigis": [
-			0,
 			1,
+			0,
 			0
 		],
 		"ekrixi+skia+phygi|kynigos+hermes+phygi": [
-			5,
+			4,
 			1,
-			0
+			1
 		],
 		"ekrixi+skia+phygi|kynigos+hermes+seismos": [
 			0,
@@ -4821,13 +4821,13 @@
 			0
 		],
 		"ekrixi+skia+phygi|kynigos+skia+hermes": [
-			2,
+			3,
 			1,
-			3
+			2
 		],
 		"ekrixi+skia+phygi|kynigos+skia+phygi": [
-			4,
-			3,
+			6,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|kynigos+skia+seismos": [
@@ -4856,8 +4856,8 @@
 			0
 		],
 		"ekrixi+skia+phygi|logchi+hermes+seismos": [
-			4,
-			3,
+			5,
+			2,
 			0
 		],
 		"ekrixi+skia+phygi|logchi+seismos+phygi": [
@@ -4866,18 +4866,18 @@
 			0
 		],
 		"ekrixi+skia+phygi|logchi+skia+aigis": [
-			5,
+			4,
 			2,
-			0
+			1
 		],
 		"ekrixi+skia+phygi|logchi+skia+hermes": [
-			2,
-			3,
+			5,
+			0,
 			0
 		],
 		"ekrixi+skia+phygi|logchi+skia+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|logchi+skia+seismos": [
@@ -4887,22 +4887,22 @@
 		],
 		"ekrixi+skia+phygi|skia+aigis+phygi": [
 			2,
-			3,
-			0
-		],
-		"ekrixi+skia+phygi|skia+aigis+seismos": [
-			2,
 			2,
 			1
 		],
-		"ekrixi+skia+phygi|skia+hermes+aigis": [
-			0,
+		"ekrixi+skia+phygi|skia+aigis+seismos": [
+			1,
 			3,
-			2
+			1
+		],
+		"ekrixi+skia+phygi|skia+hermes+aigis": [
+			2,
+			3,
+			0
 		],
 		"ekrixi+skia+phygi|skia+hermes+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|skia+hermes+seismos": [
@@ -4911,14 +4911,14 @@
 			0
 		],
 		"ekrixi+skia+phygi|skia+seismos+phygi": [
-			1,
 			0,
+			1,
 			1
 		],
 		"ekrixi+skia+phygi|triaina+aigis+phygi": [
-			2,
-			2,
-			1
+			1,
+			4,
+			0
 		],
 		"ekrixi+skia+phygi|triaina+aigis+seismos": [
 			3,
@@ -4926,24 +4926,24 @@
 			0
 		],
 		"ekrixi+skia+phygi|triaina+hermes+aigis": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|triaina+hermes+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|triaina+hermes+seismos": [
-			3,
-			2,
+			5,
+			0,
 			0
 		],
 		"ekrixi+skia+phygi|triaina+seismos+phygi": [
+			3,
 			2,
-			2,
-			1
+			0
 		],
 		"ekrixi+skia+phygi|triaina+skia+aigis": [
 			2,
@@ -4951,14 +4951,14 @@
 			0
 		],
 		"ekrixi+skia+phygi|triaina+skia+hermes": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"ekrixi+skia+phygi|triaina+skia+phygi": [
 			2,
-			2,
-			0
+			1,
+			1
 		],
 		"ekrixi+skia+phygi|triaina+skia+seismos": [
 			2,
@@ -4971,18 +4971,18 @@
 			0
 		],
 		"ekrixi+skia+seismos|hermes+aigis+seismos": [
-			6,
-			3,
+			2,
+			7,
 			0
 		],
 		"ekrixi+skia+seismos|hermes+seismos+phygi": [
-			2,
 			3,
+			2,
 			0
 		],
 		"ekrixi+skia+seismos|kynigos+aigis+phygi": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"ekrixi+skia+seismos|kynigos+aigis+seismos": [
@@ -4991,18 +4991,18 @@
 			0
 		],
 		"ekrixi+skia+seismos|kynigos+hermes+aigis": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"ekrixi+skia+seismos|kynigos+hermes+phygi": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"ekrixi+skia+seismos|kynigos+hermes+seismos": [
-			4,
-			2,
+			1,
+			5,
 			0
 		],
 		"ekrixi+skia+seismos|kynigos+seismos+phygi": [
@@ -5017,13 +5017,13 @@
 		],
 		"ekrixi+skia+seismos|kynigos+skia+hermes": [
 			1,
-			1,
-			1
+			2,
+			0
 		],
 		"ekrixi+skia+seismos|kynigos+skia+phygi": [
-			3,
+			2,
 			1,
-			0
+			1
 		],
 		"ekrixi+skia+seismos|kynigos+skia+seismos": [
 			0,
@@ -5036,14 +5036,14 @@
 			0
 		],
 		"ekrixi+skia+seismos|logchi+aigis+seismos": [
-			1,
-			3,
+			0,
+			4,
 			0
 		],
 		"ekrixi+skia+seismos|logchi+hermes+aigis": [
 			0,
-			4,
-			1
+			5,
+			0
 		],
 		"ekrixi+skia+seismos|logchi+hermes+phygi": [
 			1,
@@ -5057,8 +5057,8 @@
 		],
 		"ekrixi+skia+seismos|logchi+skia+aigis": [
 			1,
-			3,
-			2
+			2,
+			3
 		],
 		"ekrixi+skia+seismos|logchi+skia+hermes": [
 			3,
@@ -5081,38 +5081,38 @@
 			1
 		],
 		"ekrixi+skia+seismos|skia+aigis+seismos": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"ekrixi+skia+seismos|skia+hermes+aigis": [
-			2,
 			1,
+			2,
 			1
 		],
 		"ekrixi+skia+seismos|skia+hermes+phygi": [
-			2,
 			1,
+			2,
 			1
 		],
 		"ekrixi+skia+seismos|skia+hermes+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"ekrixi+skia+seismos|skia+seismos+phygi": [
-			3,
-			3,
-			2
-		],
-		"ekrixi+skia+seismos|triaina+aigis+phygi": [
 			1,
 			4,
+			3
+		],
+		"ekrixi+skia+seismos|triaina+aigis+phygi": [
+			0,
+			5,
 			0
 		],
 		"ekrixi+skia+seismos|triaina+aigis+seismos": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"ekrixi+skia+seismos|triaina+hermes+aigis": [
@@ -5121,34 +5121,34 @@
 			0
 		],
 		"ekrixi+skia+seismos|triaina+hermes+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"ekrixi+skia+seismos|triaina+hermes+seismos": [
-			3,
-			4,
+			2,
+			5,
 			0
 		],
 		"ekrixi+skia+seismos|triaina+seismos+phygi": [
 			2,
-			2,
-			1
+			3,
+			0
 		],
 		"ekrixi+skia+seismos|triaina+skia+aigis": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"ekrixi+skia+seismos|triaina+skia+hermes": [
-			2,
 			3,
-			2
+			4,
+			0
 		],
 		"ekrixi+skia+seismos|triaina+skia+phygi": [
-			3,
-			0,
-			2
+			1,
+			4,
+			0
 		],
 		"ekrixi+skia+seismos|triaina+skia+seismos": [
 			3,
@@ -5156,39 +5156,39 @@
 			1
 		],
 		"ekrixi|hermes": [
-			62,
-			53,
+			61,
+			54,
 			5
 		],
 		"ekrixi|kynigos": [
-			51,
-			60,
-			9
+			45,
+			71,
+			4
 		],
 		"ekrixi|logchi": [
-			52,
-			65,
+			48,
+			69,
 			3
 		],
 		"ekrixi|phygi": [
-			53,
-			61,
-			6
+			52,
+			66,
+			2
 		],
 		"ekrixi|seismos": [
-			44,
-			70,
-			6
+			40,
+			77,
+			3
 		],
 		"ekrixi|skia": [
-			57,
-			60,
-			3
+			59,
+			56,
+			5
 		],
 		"ekrixi|triaina": [
 			53,
-			59,
-			8
+			63,
+			4
 		],
 		"hermes+aigis+phygi|hermes+aigis+seismos": [
 			3,
@@ -5196,8 +5196,8 @@
 			0
 		],
 		"hermes+aigis+phygi|hermes+seismos+phygi": [
-			5,
-			0,
+			4,
+			1,
 			0
 		],
 		"hermes+aigis+phygi|kynigos+aigis+phygi": [
@@ -5206,8 +5206,8 @@
 			0
 		],
 		"hermes+aigis+phygi|kynigos+aigis+seismos": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"hermes+aigis+phygi|kynigos+hermes+aigis": [
@@ -5221,8 +5221,8 @@
 			0
 		],
 		"hermes+aigis+phygi|kynigos+hermes+seismos": [
-			6,
-			1,
+			7,
+			0,
 			0
 		],
 		"hermes+aigis+phygi|kynigos+seismos+phygi": [
@@ -5231,18 +5231,18 @@
 			0
 		],
 		"hermes+aigis+phygi|kynigos+skia+aigis": [
-			1,
-			1,
-			0
-		],
-		"hermes+aigis+phygi|kynigos+skia+hermes": [
-			7,
+			2,
 			0,
 			0
 		],
-		"hermes+aigis+phygi|kynigos+skia+phygi": [
-			5,
+		"hermes+aigis+phygi|kynigos+skia+hermes": [
+			6,
 			1,
+			0
+		],
+		"hermes+aigis+phygi|kynigos+skia+phygi": [
+			4,
+			2,
 			0
 		],
 		"hermes+aigis+phygi|kynigos+skia+seismos": [
@@ -5271,8 +5271,8 @@
 			0
 		],
 		"hermes+aigis+phygi|logchi+hermes+seismos": [
-			6,
-			1,
+			5,
+			2,
 			0
 		],
 		"hermes+aigis+phygi|logchi+seismos+phygi": [
@@ -5281,8 +5281,8 @@
 			0
 		],
 		"hermes+aigis+phygi|logchi+skia+aigis": [
-			0,
 			3,
+			0,
 			0
 		],
 		"hermes+aigis+phygi|logchi+skia+hermes": [
@@ -5291,18 +5291,18 @@
 			0
 		],
 		"hermes+aigis+phygi|logchi+skia+phygi": [
-			3,
 			4,
+			3,
 			0
 		],
 		"hermes+aigis+phygi|logchi+skia+seismos": [
-			3,
-			2,
+			5,
+			0,
 			0
 		],
 		"hermes+aigis+phygi|skia+aigis+seismos": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"hermes+aigis+phygi|skia+hermes+aigis": [
@@ -5316,13 +5316,13 @@
 			0
 		],
 		"hermes+aigis+phygi|skia+hermes+seismos": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"hermes+aigis+phygi|skia+seismos+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"hermes+aigis+phygi|triaina+aigis+phygi": [
@@ -5331,13 +5331,13 @@
 			0
 		],
 		"hermes+aigis+phygi|triaina+aigis+seismos": [
-			1,
-			3,
+			0,
+			4,
 			0
 		],
 		"hermes+aigis+phygi|triaina+hermes+aigis": [
-			3,
-			4,
+			5,
+			2,
 			0
 		],
 		"hermes+aigis+phygi|triaina+hermes+phygi": [
@@ -5346,18 +5346,18 @@
 			0
 		],
 		"hermes+aigis+phygi|triaina+seismos+phygi": [
-			3,
 			2,
+			3,
 			0
 		],
 		"hermes+aigis+phygi|triaina+skia+aigis": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"hermes+aigis+phygi|triaina+skia+hermes": [
-			4,
 			1,
+			4,
 			0
 		],
 		"hermes+aigis+phygi|triaina+skia+phygi": [
@@ -5371,18 +5371,18 @@
 			0
 		],
 		"hermes+aigis+seismos|hermes+seismos+phygi": [
-			1,
 			0,
+			1,
 			0
 		],
 		"hermes+aigis+seismos|kynigos+aigis+phygi": [
-			1,
-			5,
+			3,
+			3,
 			0
 		],
 		"hermes+aigis+seismos|kynigos+aigis+seismos": [
-			3,
 			4,
+			3,
 			0
 		],
 		"hermes+aigis+seismos|kynigos+hermes+aigis": [
@@ -5401,8 +5401,8 @@
 			0
 		],
 		"hermes+aigis+seismos|kynigos+seismos+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"hermes+aigis+seismos|kynigos+skia+aigis": [
@@ -5411,8 +5411,8 @@
 			0
 		],
 		"hermes+aigis+seismos|kynigos+skia+hermes": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"hermes+aigis+seismos|kynigos+skia+phygi": [
@@ -5421,43 +5421,43 @@
 			0
 		],
 		"hermes+aigis+seismos|kynigos+skia+seismos": [
-			5,
-			1,
+			4,
+			2,
 			0
 		],
 		"hermes+aigis+seismos|logchi+aigis+phygi": [
-			5,
-			4,
+			2,
+			7,
 			0
 		],
 		"hermes+aigis+seismos|logchi+aigis+seismos": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"hermes+aigis+seismos|logchi+hermes+aigis": [
+			2,
+			0,
+			0
+		],
+		"hermes+aigis+seismos|logchi+hermes+phygi": [
+			3,
+			0,
+			0
+		],
+		"hermes+aigis+seismos|logchi+hermes+seismos": [
+			5,
+			1,
+			0
+		],
+		"hermes+aigis+seismos|logchi+seismos+phygi": [
 			0,
 			2,
 			0
 		],
-		"hermes+aigis+seismos|logchi+hermes+phygi": [
-			2,
-			1,
-			0
-		],
-		"hermes+aigis+seismos|logchi+hermes+seismos": [
-			3,
-			2,
-			1
-		],
-		"hermes+aigis+seismos|logchi+seismos+phygi": [
-			1,
-			1,
-			0
-		],
 		"hermes+aigis+seismos|logchi+skia+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"hermes+aigis+seismos|logchi+skia+hermes": [
@@ -5466,43 +5466,43 @@
 			0
 		],
 		"hermes+aigis+seismos|logchi+skia+phygi": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"hermes+aigis+seismos|logchi+skia+seismos": [
-			3,
 			2,
+			3,
 			0
 		],
 		"hermes+aigis+seismos|skia+aigis+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"hermes+aigis+seismos|skia+aigis+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"hermes+aigis+seismos|skia+hermes+aigis": [
-			2,
-			2,
-			0
-		],
-		"hermes+aigis+seismos|skia+hermes+phygi": [
 			3,
 			1,
 			0
 		],
+		"hermes+aigis+seismos|skia+hermes+phygi": [
+			2,
+			2,
+			0
+		],
 		"hermes+aigis+seismos|skia+hermes+seismos": [
-			3,
-			3,
+			4,
+			2,
 			0
 		],
 		"hermes+aigis+seismos|skia+seismos+phygi": [
-			5,
-			0,
+			2,
+			3,
 			0
 		],
 		"hermes+aigis+seismos|triaina+aigis+phygi": [
@@ -5511,13 +5511,13 @@
 			0
 		],
 		"hermes+aigis+seismos|triaina+aigis+seismos": [
-			1,
-			5,
+			3,
+			3,
 			0
 		],
 		"hermes+aigis+seismos|triaina+hermes+aigis": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"hermes+aigis+seismos|triaina+hermes+phygi": [
@@ -5526,8 +5526,8 @@
 			0
 		],
 		"hermes+aigis+seismos|triaina+hermes+seismos": [
-			2,
 			4,
+			2,
 			0
 		],
 		"hermes+aigis+seismos|triaina+seismos+phygi": [
@@ -5541,8 +5541,8 @@
 			0
 		],
 		"hermes+aigis+seismos|triaina+skia+hermes": [
-			5,
-			1,
+			3,
+			3,
 			0
 		],
 		"hermes+aigis+seismos|triaina+skia+phygi": [
@@ -5551,13 +5551,13 @@
 			0
 		],
 		"hermes+aigis+seismos|triaina+skia+seismos": [
-			5,
-			4,
+			6,
+			3,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+aigis+phygi": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+aigis+seismos": [
@@ -5566,8 +5566,8 @@
 			0
 		],
 		"hermes+seismos+phygi|kynigos+hermes+aigis": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+hermes+phygi": [
@@ -5576,33 +5576,33 @@
 			0
 		],
 		"hermes+seismos+phygi|kynigos+hermes+seismos": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+seismos+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+skia+aigis": [
-			3,
 			1,
+			3,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+skia+hermes": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|kynigos+skia+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|logchi+aigis+phygi": [
@@ -5611,28 +5611,28 @@
 			0
 		],
 		"hermes+seismos+phygi|logchi+aigis+seismos": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"hermes+seismos+phygi|logchi+hermes+aigis": [
-			1,
-			1,
-			0
-		],
-		"hermes+seismos+phygi|logchi+hermes+phygi": [
-			3,
 			0,
-			0
-		],
-		"hermes+seismos+phygi|logchi+hermes+seismos": [
-			1,
 			2,
 			0
 		],
-		"hermes+seismos+phygi|logchi+seismos+phygi": [
+		"hermes+seismos+phygi|logchi+hermes+phygi": [
+			2,
 			1,
-			4,
+			0
+		],
+		"hermes+seismos+phygi|logchi+hermes+seismos": [
+			2,
+			1,
+			0
+		],
+		"hermes+seismos+phygi|logchi+seismos+phygi": [
+			3,
+			2,
 			0
 		],
 		"hermes+seismos+phygi|logchi+skia+aigis": [
@@ -5641,8 +5641,8 @@
 			0
 		],
 		"hermes+seismos+phygi|logchi+skia+hermes": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"hermes+seismos+phygi|logchi+skia+phygi": [
@@ -5656,18 +5656,18 @@
 			0
 		],
 		"hermes+seismos+phygi|skia+aigis+phygi": [
-			0,
-			5,
+			4,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|skia+aigis+seismos": [
-			1,
-			6,
+			3,
+			4,
 			0
 		],
 		"hermes+seismos+phygi|skia+hermes+aigis": [
-			1,
-			5,
+			3,
+			3,
 			0
 		],
 		"hermes+seismos+phygi|skia+hermes+phygi": [
@@ -5676,8 +5676,8 @@
 			0
 		],
 		"hermes+seismos+phygi|skia+hermes+seismos": [
-			1,
-			2,
+			3,
+			0,
 			0
 		],
 		"hermes+seismos+phygi|skia+seismos+phygi": [
@@ -5686,18 +5686,18 @@
 			0
 		],
 		"hermes+seismos+phygi|triaina+aigis+phygi": [
-			0,
-			3,
-			0
-		],
-		"hermes+seismos+phygi|triaina+aigis+seismos": [
 			1,
 			2,
 			0
 		],
-		"hermes+seismos+phygi|triaina+hermes+aigis": [
-			1,
+		"hermes+seismos+phygi|triaina+aigis+seismos": [
+			0,
 			3,
+			0
+		],
+		"hermes+seismos+phygi|triaina+hermes+aigis": [
+			3,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|triaina+hermes+phygi": [
@@ -5706,19 +5706,19 @@
 			0
 		],
 		"hermes+seismos+phygi|triaina+hermes+seismos": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"hermes+seismos+phygi|triaina+seismos+phygi": [
-			3,
-			3,
+			1,
+			5,
 			0
 		],
 		"hermes+seismos+phygi|triaina+skia+aigis": [
 			0,
-			0,
-			1
+			1,
+			0
 		],
 		"hermes+seismos+phygi|triaina+skia+hermes": [
 			3,
@@ -5736,29 +5736,29 @@
 			0
 		],
 		"hermes|kynigos": [
-			51,
-			62,
-			7
+			58,
+			57,
+			5
 		],
 		"hermes|logchi": [
-			45,
-			69,
-			6
+			51,
+			67,
+			2
 		],
 		"hermes|phygi": [
-			27,
-			93,
+			32,
+			88,
 			0
 		],
 		"hermes|seismos": [
-			50,
-			68,
-			2
+			46,
+			71,
+			3
 		],
 		"hermes|skia": [
-			54,
-			64,
-			2
+			56,
+			61,
+			3
 		],
 		"hermes|triaina": [
 			51,
@@ -5771,18 +5771,18 @@
 			0
 		],
 		"kynigos+aigis+phygi|kynigos+hermes+aigis": [
-			4,
-			2,
-			0
-		],
-		"kynigos+aigis+phygi|kynigos+hermes+phygi": [
-			1,
+			6,
 			0,
 			0
 		],
+		"kynigos+aigis+phygi|kynigos+hermes+phygi": [
+			0,
+			0,
+			1
+		],
 		"kynigos+aigis+phygi|kynigos+hermes+seismos": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"kynigos+aigis+phygi|kynigos+seismos+phygi": [
@@ -5791,23 +5791,23 @@
 			0
 		],
 		"kynigos+aigis+phygi|kynigos+skia+aigis": [
+			4,
 			3,
-			3,
-			1
+			0
 		],
 		"kynigos+aigis+phygi|kynigos+skia+hermes": [
 			1,
-			2,
-			0
+			1,
+			1
 		],
 		"kynigos+aigis+phygi|kynigos+skia+phygi": [
-			7,
-			1,
+			6,
+			2,
 			0
 		],
 		"kynigos+aigis+phygi|kynigos+skia+seismos": [
-			6,
-			2,
+			5,
+			3,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+aigis+phygi": [
@@ -5816,38 +5816,38 @@
 			0
 		],
 		"kynigos+aigis+phygi|logchi+aigis+seismos": [
-			2,
-			4,
+			1,
+			5,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+hermes+aigis": [
-			4,
-			2,
+			5,
+			1,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+hermes+phygi": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+hermes+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+seismos+phygi": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+skia+aigis": [
-			0,
-			7,
+			3,
+			4,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+skia+hermes": [
-			5,
-			2,
+			4,
+			3,
 			0
 		],
 		"kynigos+aigis+phygi|logchi+skia+phygi": [
@@ -5856,33 +5856,33 @@
 			0
 		],
 		"kynigos+aigis+phygi|logchi+skia+seismos": [
-			4,
+			3,
 			1,
-			0
+			1
 		],
 		"kynigos+aigis+phygi|skia+aigis+phygi": [
-			3,
-			0,
+			1,
+			2,
 			0
 		],
 		"kynigos+aigis+phygi|skia+aigis+seismos": [
-			0,
-			4,
+			1,
+			3,
 			0
 		],
 		"kynigos+aigis+phygi|skia+hermes+aigis": [
-			4,
-			1,
+			2,
+			3,
 			0
 		],
 		"kynigos+aigis+phygi|skia+hermes+phygi": [
-			1,
 			4,
+			1,
 			0
 		],
 		"kynigos+aigis+phygi|skia+hermes+seismos": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"kynigos+aigis+phygi|skia+seismos+phygi": [
@@ -5891,23 +5891,23 @@
 			0
 		],
 		"kynigos+aigis+phygi|triaina+aigis+phygi": [
-			1,
 			0,
+			1,
 			0
 		],
 		"kynigos+aigis+phygi|triaina+aigis+seismos": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"kynigos+aigis+phygi|triaina+hermes+aigis": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"kynigos+aigis+phygi|triaina+hermes+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"kynigos+aigis+phygi|triaina+hermes+seismos": [
@@ -5916,14 +5916,14 @@
 			0
 		],
 		"kynigos+aigis+phygi|triaina+seismos+phygi": [
-			0,
-			3,
-			0
+			1,
+			1,
+			1
 		],
 		"kynigos+aigis+phygi|triaina+skia+aigis": [
 			2,
-			3,
-			0
+			2,
+			1
 		],
 		"kynigos+aigis+phygi|triaina+skia+hermes": [
 			2,
@@ -5946,13 +5946,13 @@
 			0
 		],
 		"kynigos+aigis+seismos|kynigos+hermes+phygi": [
-			3,
 			2,
-			1
+			4,
+			0
 		],
 		"kynigos+aigis+seismos|kynigos+hermes+seismos": [
-			6,
-			1,
+			4,
+			3,
 			0
 		],
 		"kynigos+aigis+seismos|kynigos+seismos+phygi": [
@@ -5966,43 +5966,43 @@
 			0
 		],
 		"kynigos+aigis+seismos|kynigos+skia+hermes": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"kynigos+aigis+seismos|kynigos+skia+phygi": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"kynigos+aigis+seismos|kynigos+skia+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+aigis+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+aigis+seismos": [
 			1,
-			0,
-			1
+			1,
+			0
 		],
 		"kynigos+aigis+seismos|logchi+hermes+aigis": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+hermes+phygi": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+hermes+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+seismos+phygi": [
@@ -6011,8 +6011,8 @@
 			0
 		],
 		"kynigos+aigis+seismos|logchi+skia+aigis": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+skia+hermes": [
@@ -6021,8 +6021,8 @@
 			0
 		],
 		"kynigos+aigis+seismos|logchi+skia+phygi": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"kynigos+aigis+seismos|logchi+skia+seismos": [
@@ -6036,14 +6036,14 @@
 			0
 		],
 		"kynigos+aigis+seismos|skia+aigis+seismos": [
-			5,
 			4,
+			5,
 			0
 		],
 		"kynigos+aigis+seismos|skia+hermes+aigis": [
 			2,
-			1,
-			1
+			2,
+			0
 		],
 		"kynigos+aigis+seismos|skia+hermes+phygi": [
 			2,
@@ -6051,14 +6051,14 @@
 			0
 		],
 		"kynigos+aigis+seismos|skia+hermes+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"kynigos+aigis+seismos|skia+seismos+phygi": [
-			1,
-			4,
-			0
+			2,
+			2,
+			1
 		],
 		"kynigos+aigis+seismos|triaina+aigis+phygi": [
 			2,
@@ -6071,13 +6071,13 @@
 			0
 		],
 		"kynigos+aigis+seismos|triaina+hermes+aigis": [
-			2,
 			1,
+			2,
 			0
 		],
 		"kynigos+aigis+seismos|triaina+hermes+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"kynigos+aigis+seismos|triaina+hermes+seismos": [
@@ -6086,18 +6086,18 @@
 			0
 		],
 		"kynigos+aigis+seismos|triaina+seismos+phygi": [
-			6,
-			1,
+			4,
+			3,
 			0
 		],
 		"kynigos+aigis+seismos|triaina+skia+aigis": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"kynigos+aigis+seismos|triaina+skia+hermes": [
-			2,
 			1,
+			2,
 			0
 		],
 		"kynigos+aigis+seismos|triaina+skia+phygi": [
@@ -6122,8 +6122,8 @@
 		],
 		"kynigos+hermes+aigis|kynigos+seismos+phygi": [
 			2,
-			4,
-			0
+			3,
+			1
 		],
 		"kynigos+hermes+aigis|kynigos+skia+aigis": [
 			3,
@@ -6131,9 +6131,9 @@
 			0
 		],
 		"kynigos+hermes+aigis|kynigos+skia+hermes": [
+			2,
 			3,
-			3,
-			0
+			1
 		],
 		"kynigos+hermes+aigis|kynigos+skia+phygi": [
 			3,
@@ -6141,13 +6141,13 @@
 			0
 		],
 		"kynigos+hermes+aigis|kynigos+skia+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"kynigos+hermes+aigis|logchi+aigis+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|logchi+aigis+seismos": [
@@ -6157,8 +6157,8 @@
 		],
 		"kynigos+hermes+aigis|logchi+hermes+aigis": [
 			2,
-			4,
-			1
+			5,
+			0
 		],
 		"kynigos+hermes+aigis|logchi+hermes+phygi": [
 			1,
@@ -6166,18 +6166,18 @@
 			0
 		],
 		"kynigos+hermes+aigis|logchi+hermes+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"kynigos+hermes+aigis|logchi+seismos+phygi": [
-			2,
 			4,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|logchi+skia+aigis": [
-			3,
-			4,
+			2,
+			5,
 			0
 		],
 		"kynigos+hermes+aigis|logchi+skia+hermes": [
@@ -6186,43 +6186,43 @@
 			0
 		],
 		"kynigos+hermes+aigis|logchi+skia+phygi": [
-			6,
-			1,
+			4,
+			3,
 			0
 		],
 		"kynigos+hermes+aigis|logchi+skia+seismos": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"kynigos+hermes+aigis|skia+aigis+phygi": [
-			3,
 			1,
+			3,
 			0
 		],
 		"kynigos+hermes+aigis|skia+aigis+seismos": [
-			1,
-			3,
+			0,
+			4,
 			0
 		],
 		"kynigos+hermes+aigis|skia+hermes+aigis": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|skia+hermes+phygi": [
+			4,
 			0,
-			3,
-			1
+			0
 		],
 		"kynigos+hermes+aigis|skia+hermes+seismos": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"kynigos+hermes+aigis|skia+seismos+phygi": [
-			2,
 			3,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+aigis+seismos": [
@@ -6231,48 +6231,48 @@
 			0
 		],
 		"kynigos+hermes+aigis|triaina+hermes+aigis": [
-			5,
-			0,
+			2,
+			3,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+hermes+phygi": [
-			5,
 			4,
+			5,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+hermes+seismos": [
-			1,
-			2,
-			1
+			4,
+			0,
+			0
 		],
 		"kynigos+hermes+aigis|triaina+seismos+phygi": [
-			3,
-			3,
+			4,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+skia+aigis": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+skia+hermes": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+skia+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"kynigos+hermes+aigis|triaina+skia+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"kynigos+hermes+phygi|kynigos+hermes+seismos": [
-			5,
-			2,
+			4,
+			3,
 			0
 		],
 		"kynigos+hermes+phygi|kynigos+seismos+phygi": [
@@ -6296,28 +6296,28 @@
 			0
 		],
 		"kynigos+hermes+phygi|kynigos+skia+seismos": [
-			1,
-			4,
-			0
-		],
-		"kynigos+hermes+phygi|logchi+aigis+phygi": [
-			0,
-			2,
-			0
-		],
-		"kynigos+hermes+phygi|logchi+aigis+seismos": [
 			3,
 			2,
 			0
 		],
-		"kynigos+hermes+phygi|logchi+hermes+aigis": [
+		"kynigos+hermes+phygi|logchi+aigis+phygi": [
 			1,
+			1,
+			0
+		],
+		"kynigos+hermes+phygi|logchi+aigis+seismos": [
+			0,
+			5,
+			0
+		],
+		"kynigos+hermes+phygi|logchi+hermes+aigis": [
 			2,
+			1,
 			0
 		],
 		"kynigos+hermes+phygi|logchi+hermes+phygi": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"kynigos+hermes+phygi|logchi+hermes+seismos": [
@@ -6336,19 +6336,19 @@
 			0
 		],
 		"kynigos+hermes+phygi|logchi+skia+hermes": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"kynigos+hermes+phygi|logchi+skia+phygi": [
-			3,
-			7,
-			0
+			5,
+			4,
+			1
 		],
 		"kynigos+hermes+phygi|logchi+skia+seismos": [
-			3,
 			1,
-			0
+			2,
+			1
 		],
 		"kynigos+hermes+phygi|skia+aigis+phygi": [
 			0,
@@ -6356,23 +6356,23 @@
 			0
 		],
 		"kynigos+hermes+phygi|skia+aigis+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"kynigos+hermes+phygi|skia+hermes+aigis": [
-			0,
-			5,
+			2,
+			3,
 			0
 		],
 		"kynigos+hermes+phygi|skia+hermes+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"kynigos+hermes+phygi|skia+hermes+seismos": [
-			1,
 			3,
+			1,
 			0
 		],
 		"kynigos+hermes+phygi|skia+seismos+phygi": [
@@ -6381,8 +6381,8 @@
 			0
 		],
 		"kynigos+hermes+phygi|triaina+aigis+phygi": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+hermes+aigis": [
@@ -6391,63 +6391,63 @@
 			0
 		],
 		"kynigos+hermes+phygi|triaina+hermes+phygi": [
-			2,
-			5,
+			3,
+			4,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+hermes+seismos": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+seismos+phygi": [
-			3,
-			5,
+			1,
+			7,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+skia+aigis": [
-			4,
 			2,
+			4,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+skia+hermes": [
-			2,
-			2,
+			0,
+			4,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+skia+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"kynigos+hermes+phygi|triaina+skia+seismos": [
+			3,
 			2,
-			4,
-			0
+			1
 		],
 		"kynigos+hermes+seismos|kynigos+seismos+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"kynigos+hermes+seismos|kynigos+skia+aigis": [
-			2,
-			4,
+			3,
+			3,
 			0
 		],
 		"kynigos+hermes+seismos|kynigos+skia+hermes": [
-			1,
 			2,
+			1,
 			0
 		],
 		"kynigos+hermes+seismos|kynigos+skia+phygi": [
-			3,
 			1,
+			3,
 			0
 		],
 		"kynigos+hermes+seismos|kynigos+skia+seismos": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"kynigos+hermes+seismos|logchi+aigis+phygi": [
@@ -6456,18 +6456,18 @@
 			0
 		],
 		"kynigos+hermes+seismos|logchi+aigis+seismos": [
-			0,
-			4,
+			1,
+			3,
 			0
 		],
 		"kynigos+hermes+seismos|logchi+hermes+aigis": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"kynigos+hermes+seismos|logchi+hermes+phygi": [
-			0,
-			6,
+			2,
+			4,
 			0
 		],
 		"kynigos+hermes+seismos|logchi+hermes+seismos": [
@@ -6486,13 +6486,13 @@
 			0
 		],
 		"kynigos+hermes+seismos|logchi+skia+hermes": [
-			2,
 			1,
+			2,
 			0
 		],
 		"kynigos+hermes+seismos|logchi+skia+phygi": [
-			1,
-			5,
+			2,
+			4,
 			0
 		],
 		"kynigos+hermes+seismos|logchi+skia+seismos": [
@@ -6506,8 +6506,8 @@
 			0
 		],
 		"kynigos+hermes+seismos|skia+aigis+seismos": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"kynigos+hermes+seismos|skia+hermes+aigis": [
@@ -6516,13 +6516,13 @@
 			0
 		],
 		"kynigos+hermes+seismos|skia+hermes+phygi": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"kynigos+hermes+seismos|skia+hermes+seismos": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"kynigos+hermes+seismos|skia+seismos+phygi": [
@@ -6531,19 +6531,19 @@
 			0
 		],
 		"kynigos+hermes+seismos|triaina+aigis+phygi": [
-			2,
-			3,
-			0
-		],
-		"kynigos+hermes+seismos|triaina+aigis+seismos": [
-			2,
-			2,
-			0
-		],
-		"kynigos+hermes+seismos|triaina+hermes+aigis": [
 			0,
 			5,
 			0
+		],
+		"kynigos+hermes+seismos|triaina+aigis+seismos": [
+			0,
+			4,
+			0
+		],
+		"kynigos+hermes+seismos|triaina+hermes+aigis": [
+			1,
+			3,
+			1
 		],
 		"kynigos+hermes+seismos|triaina+hermes+phygi": [
 			0,
@@ -6551,28 +6551,28 @@
 			0
 		],
 		"kynigos+hermes+seismos|triaina+hermes+seismos": [
-			3,
 			1,
+			3,
 			0
 		],
 		"kynigos+hermes+seismos|triaina+seismos+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"kynigos+hermes+seismos|triaina+skia+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"kynigos+hermes+seismos|triaina+skia+hermes": [
 			1,
-			1,
-			0
+			0,
+			1
 		],
 		"kynigos+hermes+seismos|triaina+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"kynigos+hermes+seismos|triaina+skia+seismos": [
@@ -6581,18 +6581,18 @@
 			0
 		],
 		"kynigos+seismos+phygi|kynigos+skia+aigis": [
-			4,
-			0,
+			1,
+			3,
 			0
 		],
 		"kynigos+seismos+phygi|kynigos+skia+hermes": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"kynigos+seismos+phygi|kynigos+skia+phygi": [
-			2,
 			4,
+			2,
 			0
 		],
 		"kynigos+seismos+phygi|kynigos+skia+seismos": [
@@ -6601,9 +6601,9 @@
 			1
 		],
 		"kynigos+seismos+phygi|logchi+aigis+phygi": [
-			2,
 			1,
-			0
+			1,
+			1
 		],
 		"kynigos+seismos+phygi|logchi+aigis+seismos": [
 			1,
@@ -6616,8 +6616,8 @@
 			0
 		],
 		"kynigos+seismos+phygi|logchi+hermes+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"kynigos+seismos+phygi|logchi+hermes+seismos": [
@@ -6631,13 +6631,13 @@
 			0
 		],
 		"kynigos+seismos+phygi|logchi+skia+aigis": [
-			2,
-			3,
+			1,
+			4,
 			0
 		],
 		"kynigos+seismos+phygi|logchi+skia+hermes": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"kynigos+seismos+phygi|logchi+skia+phygi": [
@@ -6646,33 +6646,33 @@
 			0
 		],
 		"kynigos+seismos+phygi|logchi+skia+seismos": [
-			2,
-			2,
-			0
-		],
-		"kynigos+seismos+phygi|skia+aigis+phygi": [
 			1,
 			3,
 			0
 		],
-		"kynigos+seismos+phygi|skia+aigis+seismos": [
+		"kynigos+seismos+phygi|skia+aigis+phygi": [
 			2,
 			1,
+			1
+		],
+		"kynigos+seismos+phygi|skia+aigis+seismos": [
+			1,
+			2,
 			0
 		],
 		"kynigos+seismos+phygi|skia+hermes+aigis": [
+			0,
+			7,
+			0
+		],
+		"kynigos+seismos+phygi|skia+hermes+phygi": [
 			2,
 			5,
 			0
 		],
-		"kynigos+seismos+phygi|skia+hermes+phygi": [
-			4,
-			3,
-			0
-		],
 		"kynigos+seismos+phygi|skia+hermes+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"kynigos+seismos+phygi|skia+seismos+phygi": [
@@ -6686,33 +6686,33 @@
 			0
 		],
 		"kynigos+seismos+phygi|triaina+aigis+seismos": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"kynigos+seismos+phygi|triaina+hermes+aigis": [
-			2,
-			1,
-			0
-		],
-		"kynigos+seismos+phygi|triaina+hermes+phygi": [
-			1,
-			2,
-			0
-		],
-		"kynigos+seismos+phygi|triaina+hermes+seismos": [
 			3,
 			0,
 			0
 		],
-		"kynigos+seismos+phygi|triaina+seismos+phygi": [
+		"kynigos+seismos+phygi|triaina+hermes+phygi": [
+			3,
+			0,
+			0
+		],
+		"kynigos+seismos+phygi|triaina+hermes+seismos": [
+			2,
 			1,
-			4,
+			0
+		],
+		"kynigos+seismos+phygi|triaina+seismos+phygi": [
+			3,
+			2,
 			0
 		],
 		"kynigos+seismos+phygi|triaina+skia+aigis": [
-			0,
 			2,
+			0,
 			0
 		],
 		"kynigos+seismos+phygi|triaina+skia+hermes": [
@@ -6726,14 +6726,14 @@
 			0
 		],
 		"kynigos+seismos+phygi|triaina+skia+seismos": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"kynigos+skia+aigis|kynigos+skia+hermes": [
+			3,
 			1,
-			1,
-			2
+			0
 		],
 		"kynigos+skia+aigis|kynigos+skia+phygi": [
 			2,
@@ -6751,23 +6751,23 @@
 			0
 		],
 		"kynigos+skia+aigis|logchi+aigis+seismos": [
-			2,
 			0,
+			2,
 			0
 		],
 		"kynigos+skia+aigis|logchi+hermes+aigis": [
-			5,
-			1,
+			2,
+			4,
 			0
 		],
 		"kynigos+skia+aigis|logchi+hermes+phygi": [
-			3,
-			0,
+			1,
+			2,
 			0
 		],
 		"kynigos+skia+aigis|logchi+hermes+seismos": [
-			4,
-			0,
+			3,
+			1,
 			0
 		],
 		"kynigos+skia+aigis|logchi+seismos+phygi": [
@@ -6777,18 +6777,18 @@
 		],
 		"kynigos+skia+aigis|logchi+skia+aigis": [
 			3,
-			3,
-			0
+			2,
+			1
 		],
 		"kynigos+skia+aigis|logchi+skia+hermes": [
+			2,
 			0,
-			3,
-			0
+			1
 		],
 		"kynigos+skia+aigis|logchi+skia+phygi": [
-			6,
-			0,
-			0
+			3,
+			2,
+			1
 		],
 		"kynigos+skia+aigis|logchi+skia+seismos": [
 			3,
@@ -6796,8 +6796,8 @@
 			0
 		],
 		"kynigos+skia+aigis|skia+aigis+phygi": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"kynigos+skia+aigis|skia+aigis+seismos": [
@@ -6812,22 +6812,22 @@
 		],
 		"kynigos+skia+aigis|skia+hermes+phygi": [
 			3,
-			1,
-			1
+			0,
+			2
 		],
 		"kynigos+skia+aigis|skia+hermes+seismos": [
-			3,
-			0,
-			1
+			1,
+			1,
+			2
 		],
 		"kynigos+skia+aigis|skia+seismos+phygi": [
+			1,
 			2,
-			2,
-			0
+			1
 		],
 		"kynigos+skia+aigis|triaina+aigis+phygi": [
-			3,
-			2,
+			0,
+			5,
 			0
 		],
 		"kynigos+skia+aigis|triaina+aigis+seismos": [
@@ -6836,8 +6836,8 @@
 			0
 		],
 		"kynigos+skia+aigis|triaina+hermes+aigis": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"kynigos+skia+aigis|triaina+hermes+phygi": [
@@ -6846,8 +6846,8 @@
 			0
 		],
 		"kynigos+skia+aigis|triaina+hermes+seismos": [
-			6,
-			2,
+			4,
+			4,
 			0
 		],
 		"kynigos+skia+aigis|triaina+seismos+phygi": [
@@ -6856,23 +6856,23 @@
 			0
 		],
 		"kynigos+skia+aigis|triaina+skia+aigis": [
-			1,
-			2,
-			1
+			0,
+			4,
+			0
 		],
 		"kynigos+skia+aigis|triaina+skia+hermes": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"kynigos+skia+aigis|triaina+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"kynigos+skia+aigis|triaina+skia+seismos": [
-			1,
 			0,
+			1,
 			1
 		],
 		"kynigos+skia+hermes|kynigos+skia+phygi": [
@@ -6881,18 +6881,18 @@
 			0
 		],
 		"kynigos+skia+hermes|kynigos+skia+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"kynigos+skia+hermes|logchi+aigis+seismos": [
-			1,
 			0,
+			1,
 			0
 		],
 		"kynigos+skia+hermes|logchi+hermes+aigis": [
-			4,
-			4,
+			2,
+			6,
 			0
 		],
 		"kynigos+skia+hermes|logchi+hermes+phygi": [
@@ -6901,8 +6901,8 @@
 			0
 		],
 		"kynigos+skia+hermes|logchi+hermes+seismos": [
-			0,
 			1,
+			0,
 			0
 		],
 		"kynigos+skia+hermes|logchi+seismos+phygi": [
@@ -6912,8 +6912,8 @@
 		],
 		"kynigos+skia+hermes|logchi+skia+aigis": [
 			0,
-			5,
-			0
+			4,
+			1
 		],
 		"kynigos+skia+hermes|logchi+skia+hermes": [
 			1,
@@ -6921,28 +6921,28 @@
 			0
 		],
 		"kynigos+skia+hermes|logchi+skia+phygi": [
-			0,
-			5,
-			0
+			1,
+			3,
+			1
 		],
 		"kynigos+skia+hermes|logchi+skia+seismos": [
-			5,
-			3,
+			4,
+			4,
 			1
 		],
 		"kynigos+skia+hermes|skia+aigis+phygi": [
 			0,
-			4,
-			0
+			3,
+			1
 		],
 		"kynigos+skia+hermes|skia+aigis+seismos": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"kynigos+skia+hermes|skia+hermes+aigis": [
-			2,
-			4,
+			0,
+			6,
 			0
 		],
 		"kynigos+skia+hermes|skia+hermes+phygi": [
@@ -6952,12 +6952,12 @@
 		],
 		"kynigos+skia+hermes|skia+hermes+seismos": [
 			1,
-			3,
-			0
+			2,
+			1
 		],
 		"kynigos+skia+hermes|skia+seismos+phygi": [
-			3,
-			4,
+			1,
+			6,
 			0
 		],
 		"kynigos+skia+hermes|triaina+aigis+phygi": [
@@ -6966,8 +6966,8 @@
 			0
 		],
 		"kynigos+skia+hermes|triaina+aigis+seismos": [
-			2,
-			2,
+			0,
+			4,
 			0
 		],
 		"kynigos+skia+hermes|triaina+hermes+aigis": [
@@ -6976,14 +6976,14 @@
 			0
 		],
 		"kynigos+skia+hermes|triaina+hermes+phygi": [
-			3,
-			3,
+			2,
+			4,
 			0
 		],
 		"kynigos+skia+hermes|triaina+hermes+seismos": [
-			3,
-			0,
-			1
+			2,
+			2,
+			0
 		],
 		"kynigos+skia+hermes|triaina+seismos+phygi": [
 			1,
@@ -6996,24 +6996,24 @@
 			0
 		],
 		"kynigos+skia+hermes|triaina+skia+hermes": [
+			1,
 			0,
-			2,
-			0
+			1
 		],
 		"kynigos+skia+hermes|triaina+skia+phygi": [
-			2,
-			2,
-			2
+			0,
+			6,
+			0
 		],
 		"kynigos+skia+hermes|triaina+skia+seismos": [
 			1,
-			4,
-			2
+			5,
+			1
 		],
 		"kynigos+skia+phygi|kynigos+skia+seismos": [
 			2,
-			1,
-			0
+			0,
+			1
 		],
 		"kynigos+skia+phygi|logchi+aigis+phygi": [
 			0,
@@ -7026,13 +7026,13 @@
 			0
 		],
 		"kynigos+skia+phygi|logchi+hermes+aigis": [
-			4,
-			5,
+			6,
+			3,
 			0
 		],
 		"kynigos+skia+phygi|logchi+hermes+phygi": [
-			4,
-			1,
+			2,
+			3,
 			0
 		],
 		"kynigos+skia+phygi|logchi+hermes+seismos": [
@@ -7041,44 +7041,44 @@
 			0
 		],
 		"kynigos+skia+phygi|logchi+seismos+phygi": [
-			1,
 			3,
+			1,
 			0
 		],
 		"kynigos+skia+phygi|logchi+skia+aigis": [
-			2,
-			2,
-			0
-		],
-		"kynigos+skia+phygi|logchi+skia+hermes": [
-			5,
-			1,
-			0
-		],
-		"kynigos+skia+phygi|logchi+skia+phygi": [
 			3,
 			1,
 			0
 		],
+		"kynigos+skia+phygi|logchi+skia+hermes": [
+			4,
+			2,
+			0
+		],
+		"kynigos+skia+phygi|logchi+skia+phygi": [
+			1,
+			2,
+			1
+		],
 		"kynigos+skia+phygi|logchi+skia+seismos": [
+			1,
+			1,
+			0
+		],
+		"kynigos+skia+phygi|skia+aigis+seismos": [
 			0,
 			2,
 			0
 		],
-		"kynigos+skia+phygi|skia+aigis+seismos": [
-			1,
-			1,
-			0
-		],
 		"kynigos+skia+phygi|skia+hermes+aigis": [
-			3,
-			1,
+			2,
+			2,
 			1
 		],
 		"kynigos+skia+phygi|skia+hermes+phygi": [
 			1,
-			2,
-			0
+			1,
+			1
 		],
 		"kynigos+skia+phygi|skia+hermes+seismos": [
 			2,
@@ -7086,13 +7086,13 @@
 			0
 		],
 		"kynigos+skia+phygi|skia+seismos+phygi": [
-			1,
-			7,
-			1
+			4,
+			3,
+			2
 		],
 		"kynigos+skia+phygi|triaina+aigis+phygi": [
-			2,
-			2,
+			0,
+			4,
 			0
 		],
 		"kynigos+skia+phygi|triaina+aigis+seismos": [
@@ -7101,13 +7101,13 @@
 			0
 		],
 		"kynigos+skia+phygi|triaina+hermes+aigis": [
-			3,
 			1,
+			3,
 			0
 		],
 		"kynigos+skia+phygi|triaina+hermes+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"kynigos+skia+phygi|triaina+hermes+seismos": [
@@ -7116,29 +7116,29 @@
 			0
 		],
 		"kynigos+skia+phygi|triaina+seismos+phygi": [
-			1,
-			5,
+			2,
+			4,
 			0
 		],
 		"kynigos+skia+phygi|triaina+skia+aigis": [
-			5,
-			1,
+			3,
+			3,
 			1
 		],
 		"kynigos+skia+phygi|triaina+skia+hermes": [
+			1,
 			0,
-			0,
-			1
+			0
 		],
 		"kynigos+skia+phygi|triaina+skia+phygi": [
-			4,
-			0,
+			2,
+			2,
 			1
 		],
 		"kynigos+skia+phygi|triaina+skia+seismos": [
 			2,
-			1,
-			1
+			0,
+			2
 		],
 		"kynigos+skia+seismos|logchi+aigis+phygi": [
 			1,
@@ -7146,13 +7146,13 @@
 			0
 		],
 		"kynigos+skia+seismos|logchi+aigis+seismos": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"kynigos+skia+seismos|logchi+hermes+aigis": [
-			2,
 			1,
+			2,
 			0
 		],
 		"kynigos+skia+seismos|logchi+hermes+phygi": [
@@ -7161,13 +7161,13 @@
 			0
 		],
 		"kynigos+skia+seismos|logchi+hermes+seismos": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"kynigos+skia+seismos|logchi+seismos+phygi": [
-			1,
-			2,
+			0,
+			3,
 			0
 		],
 		"kynigos+skia+seismos|logchi+skia+aigis": [
@@ -7176,13 +7176,13 @@
 			0
 		],
 		"kynigos+skia+seismos|logchi+skia+hermes": [
-			3,
 			2,
+			3,
 			0
 		],
 		"kynigos+skia+seismos|logchi+skia+phygi": [
-			3,
-			3,
+			4,
+			2,
 			1
 		],
 		"kynigos+skia+seismos|logchi+skia+seismos": [
@@ -7196,33 +7196,33 @@
 			0
 		],
 		"kynigos+skia+seismos|skia+aigis+seismos": [
-			0,
-			5,
-			0
-		],
-		"kynigos+skia+seismos|skia+hermes+aigis": [
-			3,
-			5,
-			1
-		],
-		"kynigos+skia+seismos|skia+hermes+phygi": [
-			1,
-			3,
-			0
-		],
-		"kynigos+skia+seismos|skia+hermes+seismos": [
 			1,
 			4,
 			0
 		],
+		"kynigos+skia+seismos|skia+hermes+aigis": [
+			3,
+			4,
+			2
+		],
+		"kynigos+skia+seismos|skia+hermes+phygi": [
+			2,
+			2,
+			0
+		],
+		"kynigos+skia+seismos|skia+hermes+seismos": [
+			3,
+			2,
+			0
+		],
 		"kynigos+skia+seismos|skia+seismos+phygi": [
 			1,
-			3,
-			1
+			4,
+			0
 		],
 		"kynigos+skia+seismos|triaina+aigis+phygi": [
-			3,
-			3,
+			0,
+			6,
 			0
 		],
 		"kynigos+skia+seismos|triaina+aigis+seismos": [
@@ -7231,18 +7231,18 @@
 			0
 		],
 		"kynigos+skia+seismos|triaina+hermes+aigis": [
-			0,
 			1,
+			0,
 			0
 		],
 		"kynigos+skia+seismos|triaina+hermes+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"kynigos+skia+seismos|triaina+hermes+seismos": [
-			3,
-			2,
+			5,
+			0,
 			0
 		],
 		"kynigos+skia+seismos|triaina+seismos+phygi": [
@@ -7251,13 +7251,13 @@
 			0
 		],
 		"kynigos+skia+seismos|triaina+skia+aigis": [
-			4,
-			2,
+			1,
+			5,
 			1
 		],
 		"kynigos+skia+seismos|triaina+skia+hermes": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"kynigos+skia+seismos|triaina+skia+phygi": [
@@ -7267,33 +7267,33 @@
 		],
 		"kynigos+skia+seismos|triaina+skia+seismos": [
 			3,
-			1,
-			1
+			2,
+			0
 		],
 		"kynigos|logchi": [
-			53,
-			64,
-			3
+			44,
+			72,
+			4
 		],
 		"kynigos|phygi": [
-			39,
-			81,
-			0
+			31,
+			88,
+			1
 		],
 		"kynigos|seismos": [
-			57,
-			58,
-			5
+			55,
+			61,
+			4
 		],
 		"kynigos|skia": [
-			50,
-			70,
-			0
+			49,
+			68,
+			3
 		],
 		"kynigos|triaina": [
-			55,
-			59,
-			6
+			60,
+			56,
+			4
 		],
 		"logchi+aigis+phygi|logchi+aigis+seismos": [
 			3,
@@ -7301,38 +7301,38 @@
 			0
 		],
 		"logchi+aigis+phygi|logchi+hermes+aigis": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"logchi+aigis+phygi|logchi+hermes+phygi": [
-			4,
-			2,
+			6,
+			0,
 			0
 		],
 		"logchi+aigis+phygi|logchi+hermes+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"logchi+aigis+phygi|logchi+seismos+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"logchi+aigis+phygi|logchi+skia+aigis": [
-			3,
-			1,
-			0
-		],
-		"logchi+aigis+phygi|logchi+skia+hermes": [
-			6,
+			2,
 			2,
 			0
 		],
+		"logchi+aigis+phygi|logchi+skia+hermes": [
+			8,
+			0,
+			0
+		],
 		"logchi+aigis+phygi|logchi+skia+phygi": [
-			6,
-			1,
+			5,
+			2,
 			0
 		],
 		"logchi+aigis+phygi|logchi+skia+seismos": [
@@ -7341,73 +7341,73 @@
 			0
 		],
 		"logchi+aigis+phygi|skia+aigis+phygi": [
-			2,
 			3,
+			2,
 			0
 		],
 		"logchi+aigis+phygi|skia+aigis+seismos": [
-			3,
 			2,
+			3,
 			0
 		],
 		"logchi+aigis+phygi|skia+hermes+aigis": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"logchi+aigis+phygi|skia+hermes+phygi": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"logchi+aigis+phygi|skia+hermes+seismos": [
-			5,
-			2,
+			3,
+			4,
 			0
 		],
 		"logchi+aigis+phygi|skia+seismos+phygi": [
-			6,
-			2,
+			3,
+			5,
 			0
 		],
 		"logchi+aigis+phygi|triaina+aigis+phygi": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"logchi+aigis+phygi|triaina+aigis+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"logchi+aigis+phygi|triaina+hermes+aigis": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"logchi+aigis+phygi|triaina+hermes+phygi": [
-			3,
-			1,
-			0
-		],
-		"logchi+aigis+phygi|triaina+hermes+seismos": [
-			1,
+			4,
 			0,
 			0
 		],
-		"logchi+aigis+phygi|triaina+seismos+phygi": [
-			5,
+		"logchi+aigis+phygi|triaina+hermes+seismos": [
+			0,
 			1,
+			0
+		],
+		"logchi+aigis+phygi|triaina+seismos+phygi": [
+			6,
+			0,
 			0
 		],
 		"logchi+aigis+phygi|triaina+skia+aigis": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"logchi+aigis+phygi|triaina+skia+hermes": [
-			3,
-			1,
+			4,
+			0,
 			0
 		],
 		"logchi+aigis+phygi|triaina+skia+phygi": [
@@ -7416,8 +7416,8 @@
 			0
 		],
 		"logchi+aigis+phygi|triaina+skia+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"logchi+aigis+seismos|logchi+hermes+aigis": [
@@ -7431,33 +7431,33 @@
 			0
 		],
 		"logchi+aigis+seismos|logchi+hermes+seismos": [
-			5,
 			4,
+			5,
 			0
 		],
 		"logchi+aigis+seismos|logchi+seismos+phygi": [
-			2,
-			1,
-			0
-		],
-		"logchi+aigis+seismos|logchi+skia+aigis": [
 			3,
 			0,
 			0
 		],
-		"logchi+aigis+seismos|logchi+skia+hermes": [
-			3,
+		"logchi+aigis+seismos|logchi+skia+aigis": [
 			2,
+			1,
+			0
+		],
+		"logchi+aigis+seismos|logchi+skia+hermes": [
+			5,
+			0,
 			0
 		],
 		"logchi+aigis+seismos|logchi+skia+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"logchi+aigis+seismos|logchi+skia+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"logchi+aigis+seismos|skia+aigis+phygi": [
@@ -7471,33 +7471,33 @@
 			0
 		],
 		"logchi+aigis+seismos|skia+hermes+aigis": [
+			1,
+			1,
+			0
+		],
+		"logchi+aigis+seismos|skia+hermes+phygi": [
+			3,
+			1,
+			0
+		],
+		"logchi+aigis+seismos|skia+hermes+seismos": [
 			0,
 			2,
 			0
 		],
-		"logchi+aigis+seismos|skia+hermes+phygi": [
-			2,
-			1,
-			1
-		],
-		"logchi+aigis+seismos|skia+hermes+seismos": [
-			1,
-			1,
-			0
-		],
 		"logchi+aigis+seismos|skia+seismos+phygi": [
-			3,
 			2,
+			3,
 			0
 		],
 		"logchi+aigis+seismos|triaina+aigis+phygi": [
-			2,
 			3,
+			2,
 			0
 		],
 		"logchi+aigis+seismos|triaina+aigis+seismos": [
-			3,
 			2,
+			3,
 			0
 		],
 		"logchi+aigis+seismos|triaina+hermes+aigis": [
@@ -7506,8 +7506,8 @@
 			0
 		],
 		"logchi+aigis+seismos|triaina+hermes+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"logchi+aigis+seismos|triaina+hermes+seismos": [
@@ -7516,53 +7516,53 @@
 			0
 		],
 		"logchi+aigis+seismos|triaina+seismos+phygi": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"logchi+aigis+seismos|triaina+skia+aigis": [
-			1,
-			3,
-			0
-		],
-		"logchi+aigis+seismos|triaina+skia+hermes": [
-			1,
 			0,
-			0
-		],
-		"logchi+aigis+seismos|triaina+skia+phygi": [
-			0,
-			3,
-			0
-		],
-		"logchi+aigis+seismos|triaina+skia+seismos": [
-			2,
 			4,
 			0
 		],
-		"logchi+hermes+aigis|logchi+hermes+phygi": [
-			1,
-			1,
-			0
-		],
-		"logchi+hermes+aigis|logchi+hermes+seismos": [
-			5,
-			1,
-			0
-		],
-		"logchi+hermes+aigis|logchi+seismos+phygi": [
+		"logchi+aigis+seismos|triaina+skia+hermes": [
 			0,
-			2,
+			1,
 			0
 		],
-		"logchi+hermes+aigis|logchi+skia+aigis": [
+		"logchi+aigis+seismos|triaina+skia+phygi": [
+			2,
 			1,
+			0
+		],
+		"logchi+aigis+seismos|triaina+skia+seismos": [
+			3,
 			3,
 			0
 		],
-		"logchi+hermes+aigis|logchi+skia+hermes": [
+		"logchi+hermes+aigis|logchi+hermes+phygi": [
 			0,
 			2,
+			0
+		],
+		"logchi+hermes+aigis|logchi+hermes+seismos": [
+			3,
+			3,
+			0
+		],
+		"logchi+hermes+aigis|logchi+seismos+phygi": [
+			1,
+			1,
+			0
+		],
+		"logchi+hermes+aigis|logchi+skia+aigis": [
+			2,
+			2,
+			0
+		],
+		"logchi+hermes+aigis|logchi+skia+hermes": [
+			2,
+			0,
 			0
 		],
 		"logchi+hermes+aigis|logchi+skia+phygi": [
@@ -7582,13 +7582,13 @@
 		],
 		"logchi+hermes+aigis|skia+aigis+seismos": [
 			2,
-			4,
-			1
+			5,
+			0
 		],
 		"logchi+hermes+aigis|skia+hermes+aigis": [
-			0,
 			2,
-			1
+			1,
+			0
 		],
 		"logchi+hermes+aigis|skia+hermes+phygi": [
 			1,
@@ -7601,18 +7601,18 @@
 			0
 		],
 		"logchi+hermes+aigis|skia+seismos+phygi": [
-			0,
-			5,
+			2,
+			3,
 			0
 		],
 		"logchi+hermes+aigis|triaina+aigis+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"logchi+hermes+aigis|triaina+aigis+seismos": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"logchi+hermes+aigis|triaina+hermes+aigis": [
@@ -7626,18 +7626,18 @@
 			0
 		],
 		"logchi+hermes+aigis|triaina+hermes+seismos": [
-			5,
+			4,
 			1,
-			0
+			1
 		],
 		"logchi+hermes+aigis|triaina+seismos+phygi": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"logchi+hermes+aigis|triaina+skia+aigis": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"logchi+hermes+aigis|triaina+skia+hermes": [
@@ -7656,13 +7656,13 @@
 			0
 		],
 		"logchi+hermes+phygi|logchi+hermes+seismos": [
-			1,
-			3,
+			2,
+			2,
 			0
 		],
 		"logchi+hermes+phygi|logchi+seismos+phygi": [
-			2,
-			1,
+			0,
+			3,
 			0
 		],
 		"logchi+hermes+phygi|logchi+skia+aigis": [
@@ -7671,8 +7671,8 @@
 			0
 		],
 		"logchi+hermes+phygi|logchi+skia+hermes": [
-			4,
-			2,
+			3,
+			3,
 			0
 		],
 		"logchi+hermes+phygi|logchi+skia+phygi": [
@@ -7686,8 +7686,8 @@
 			0
 		],
 		"logchi+hermes+phygi|skia+aigis+phygi": [
-			1,
-			4,
+			2,
+			3,
 			0
 		],
 		"logchi+hermes+phygi|skia+aigis+seismos": [
@@ -7702,52 +7702,52 @@
 		],
 		"logchi+hermes+phygi|skia+hermes+seismos": [
 			4,
-			2,
-			1
+			3,
+			0
 		],
 		"logchi+hermes+phygi|skia+seismos+phygi": [
-			2,
-			2,
+			4,
+			0,
 			0
 		],
 		"logchi+hermes+phygi|triaina+aigis+phygi": [
-			0,
-			4,
+			1,
+			3,
 			0
 		],
 		"logchi+hermes+phygi|triaina+aigis+seismos": [
-			0,
-			3,
+			2,
+			1,
 			0
 		],
 		"logchi+hermes+phygi|triaina+hermes+aigis": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"logchi+hermes+phygi|triaina+hermes+phygi": [
-			4,
 			5,
+			4,
 			0
 		],
 		"logchi+hermes+phygi|triaina+hermes+seismos": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"logchi+hermes+phygi|triaina+seismos+phygi": [
+			4,
+			2,
+			0
+		],
+		"logchi+hermes+phygi|triaina+skia+aigis": [
 			2,
 			4,
 			0
 		],
-		"logchi+hermes+phygi|triaina+skia+aigis": [
-			3,
-			3,
-			0
-		],
 		"logchi+hermes+phygi|triaina+skia+hermes": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"logchi+hermes+phygi|triaina+skia+phygi": [
@@ -7756,13 +7756,13 @@
 			0
 		],
 		"logchi+hermes+phygi|triaina+skia+seismos": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"logchi+hermes+seismos|logchi+seismos+phygi": [
-			2,
-			5,
+			1,
+			6,
 			0
 		],
 		"logchi+hermes+seismos|logchi+skia+aigis": [
@@ -7771,28 +7771,28 @@
 			0
 		],
 		"logchi+hermes+seismos|logchi+skia+hermes": [
-			1,
 			3,
-			1
+			2,
+			0
 		],
 		"logchi+hermes+seismos|logchi+skia+phygi": [
-			2,
-			5,
-			0
-		],
-		"logchi+hermes+seismos|logchi+skia+seismos": [
-			0,
 			3,
-			0
-		],
-		"logchi+hermes+seismos|skia+aigis+phygi": [
-			1,
 			4,
 			0
 		],
+		"logchi+hermes+seismos|logchi+skia+seismos": [
+			1,
+			2,
+			0
+		],
+		"logchi+hermes+seismos|skia+aigis+phygi": [
+			2,
+			3,
+			0
+		],
 		"logchi+hermes+seismos|skia+aigis+seismos": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"logchi+hermes+seismos|skia+hermes+aigis": [
@@ -7806,13 +7806,13 @@
 			0
 		],
 		"logchi+hermes+seismos|skia+hermes+seismos": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"logchi+hermes+seismos|skia+seismos+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"logchi+hermes+seismos|triaina+aigis+phygi": [
@@ -7821,8 +7821,8 @@
 			0
 		],
 		"logchi+hermes+seismos|triaina+aigis+seismos": [
-			1,
 			3,
+			1,
 			0
 		],
 		"logchi+hermes+seismos|triaina+hermes+aigis": [
@@ -7831,8 +7831,8 @@
 			0
 		],
 		"logchi+hermes+seismos|triaina+hermes+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"logchi+hermes+seismos|triaina+hermes+seismos": [
@@ -7846,8 +7846,8 @@
 			0
 		],
 		"logchi+hermes+seismos|triaina+skia+aigis": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"logchi+hermes+seismos|triaina+skia+hermes": [
@@ -7856,8 +7856,8 @@
 			0
 		],
 		"logchi+hermes+seismos|triaina+skia+phygi": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"logchi+hermes+seismos|triaina+skia+seismos": [
@@ -7876,8 +7876,8 @@
 			0
 		],
 		"logchi+seismos+phygi|logchi+skia+phygi": [
-			4,
-			3,
+			2,
+			5,
 			0
 		],
 		"logchi+seismos+phygi|logchi+skia+seismos": [
@@ -7886,13 +7886,13 @@
 			0
 		],
 		"logchi+seismos+phygi|skia+aigis+phygi": [
-			1,
-			5,
+			3,
+			3,
 			0
 		],
 		"logchi+seismos+phygi|skia+aigis+seismos": [
-			2,
-			6,
+			1,
+			7,
 			0
 		],
 		"logchi+seismos+phygi|skia+hermes+aigis": [
@@ -7901,9 +7901,9 @@
 			0
 		],
 		"logchi+seismos+phygi|skia+hermes+phygi": [
-			1,
 			4,
-			1
+			2,
+			0
 		],
 		"logchi+seismos+phygi|skia+hermes+seismos": [
 			3,
@@ -7916,28 +7916,28 @@
 			0
 		],
 		"logchi+seismos+phygi|triaina+aigis+phygi": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"logchi+seismos+phygi|triaina+aigis+seismos": [
-			3,
 			0,
+			3,
 			0
 		],
 		"logchi+seismos+phygi|triaina+hermes+aigis": [
-			5,
 			3,
+			5,
 			0
 		],
 		"logchi+seismos+phygi|triaina+hermes+phygi": [
-			1,
+			2,
 			0,
-			1
+			0
 		],
 		"logchi+seismos+phygi|triaina+hermes+seismos": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"logchi+seismos+phygi|triaina+seismos+phygi": [
@@ -7946,28 +7946,28 @@
 			0
 		],
 		"logchi+seismos+phygi|triaina+skia+aigis": [
-			3,
-			2,
+			1,
+			4,
 			0
 		],
 		"logchi+seismos+phygi|triaina+skia+hermes": [
 			3,
-			1,
-			2
+			2,
+			1
 		],
 		"logchi+seismos+phygi|triaina+skia+phygi": [
-			0,
 			2,
+			0,
 			0
 		],
 		"logchi+seismos+phygi|triaina+skia+seismos": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"logchi+skia+aigis|logchi+skia+hermes": [
-			5,
-			1,
+			6,
+			0,
 			0
 		],
 		"logchi+skia+aigis|logchi+skia+phygi": [
@@ -7976,13 +7976,13 @@
 			0
 		],
 		"logchi+skia+aigis|logchi+skia+seismos": [
-			5,
-			1,
+			6,
+			0,
 			0
 		],
 		"logchi+skia+aigis|skia+aigis+phygi": [
-			1,
-			4,
+			0,
+			5,
 			0
 		],
 		"logchi+skia+aigis|skia+aigis+seismos": [
@@ -7996,48 +7996,48 @@
 			0
 		],
 		"logchi+skia+aigis|skia+hermes+phygi": [
-			4,
 			2,
+			4,
 			0
 		],
 		"logchi+skia+aigis|skia+hermes+seismos": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"logchi+skia+aigis|skia+seismos+phygi": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"logchi+skia+aigis|triaina+aigis+phygi": [
-			3,
-			3,
-			0
-		],
-		"logchi+skia+aigis|triaina+aigis+seismos": [
-			3,
-			1,
-			0
-		],
-		"logchi+skia+aigis|triaina+hermes+aigis": [
-			1,
 			2,
-			0
-		],
-		"logchi+skia+aigis|triaina+hermes+phygi": [
-			1,
 			4,
 			0
 		],
-		"logchi+skia+aigis|triaina+hermes+seismos": [
+		"logchi+skia+aigis|triaina+aigis+seismos": [
+			4,
+			0,
+			0
+		],
+		"logchi+skia+aigis|triaina+hermes+aigis": [
 			3,
+			0,
+			0
+		],
+		"logchi+skia+aigis|triaina+hermes+phygi": [
+			4,
 			1,
 			0
 		],
+		"logchi+skia+aigis|triaina+hermes+seismos": [
+			2,
+			2,
+			0
+		],
 		"logchi+skia+aigis|triaina+seismos+phygi": [
-			3,
-			3,
+			2,
+			4,
 			0
 		],
 		"logchi+skia+aigis|triaina+skia+aigis": [
@@ -8051,9 +8051,9 @@
 			1
 		],
 		"logchi+skia+aigis|triaina+skia+phygi": [
+			1,
 			3,
-			2,
-			0
+			1
 		],
 		"logchi+skia+aigis|triaina+skia+seismos": [
 			4,
@@ -8061,8 +8061,8 @@
 			0
 		],
 		"logchi+skia+hermes|logchi+skia+seismos": [
-			1,
 			3,
+			1,
 			0
 		],
 		"logchi+skia+hermes|skia+aigis+phygi": [
@@ -8081,33 +8081,33 @@
 			0
 		],
 		"logchi+skia+hermes|skia+hermes+phygi": [
-			1,
+			0,
 			2,
-			0
+			1
 		],
 		"logchi+skia+hermes|skia+hermes+seismos": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"logchi+skia+hermes|triaina+aigis+phygi": [
-			2,
-			2,
+			0,
+			4,
 			0
 		],
 		"logchi+skia+hermes|triaina+aigis+seismos": [
+			0,
+			2,
+			0
+		],
+		"logchi+skia+hermes|triaina+hermes+aigis": [
 			1,
 			1,
 			0
 		],
-		"logchi+skia+hermes|triaina+hermes+aigis": [
-			0,
-			1,
-			1
-		],
 		"logchi+skia+hermes|triaina+hermes+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"logchi+skia+hermes|triaina+hermes+seismos": [
@@ -8116,8 +8116,8 @@
 			0
 		],
 		"logchi+skia+hermes|triaina+seismos+phygi": [
-			3,
 			0,
+			3,
 			0
 		],
 		"logchi+skia+hermes|triaina+skia+aigis": [
@@ -8126,34 +8126,34 @@
 			0
 		],
 		"logchi+skia+hermes|triaina+skia+hermes": [
-			4,
-			2,
+			5,
+			1,
 			0
 		],
 		"logchi+skia+hermes|triaina+skia+phygi": [
-			2,
-			4,
+			1,
+			5,
 			0
 		],
 		"logchi+skia+hermes|triaina+skia+seismos": [
-			3,
-			0,
+			2,
+			1,
 			0
 		],
 		"logchi+skia+phygi|logchi+skia+seismos": [
-			3,
-			3,
-			0
+			2,
+			2,
+			2
 		],
 		"logchi+skia+phygi|skia+aigis+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"logchi+skia+phygi|skia+aigis+seismos": [
-			2,
+			1,
 			3,
-			1
+			2
 		],
 		"logchi+skia+phygi|skia+hermes+aigis": [
 			1,
@@ -8161,19 +8161,19 @@
 			0
 		],
 		"logchi+skia+phygi|skia+hermes+phygi": [
-			4,
-			2,
-			0
+			1,
+			3,
+			2
 		],
 		"logchi+skia+phygi|skia+hermes+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"logchi+skia+phygi|skia+seismos+phygi": [
+			2,
 			1,
-			1,
-			1
+			0
 		],
 		"logchi+skia+phygi|triaina+aigis+phygi": [
 			2,
@@ -8181,8 +8181,8 @@
 			0
 		],
 		"logchi+skia+phygi|triaina+aigis+seismos": [
-			0,
 			2,
+			0,
 			0
 		],
 		"logchi+skia+phygi|triaina+hermes+aigis": [
@@ -8191,8 +8191,8 @@
 			0
 		],
 		"logchi+skia+phygi|triaina+hermes+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"logchi+skia+phygi|triaina+hermes+seismos": [
@@ -8201,69 +8201,69 @@
 			0
 		],
 		"logchi+skia+phygi|triaina+seismos+phygi": [
-			2,
 			3,
-			0
-		],
-		"logchi+skia+phygi|triaina+skia+aigis": [
 			1,
-			3,
 			1
 		],
-		"logchi+skia+phygi|triaina+skia+hermes": [
-			1,
-			2,
-			2
-		],
-		"logchi+skia+phygi|triaina+skia+phygi": [
+		"logchi+skia+phygi|triaina+skia+aigis": [
 			3,
 			2,
+			0
+		],
+		"logchi+skia+phygi|triaina+skia+hermes": [
+			3,
+			2,
+			0
+		],
+		"logchi+skia+phygi|triaina+skia+phygi": [
+			5,
+			0,
 			1
 		],
 		"logchi+skia+phygi|triaina+skia+seismos": [
-			1,
 			2,
+			1,
 			0
 		],
 		"logchi+skia+seismos|skia+aigis+phygi": [
+			3,
 			2,
+			1
+		],
+		"logchi+skia+seismos|skia+aigis+seismos": [
+			1,
+			1,
+			1
+		],
+		"logchi+skia+seismos|skia+hermes+aigis": [
+			0,
 			4,
 			0
 		],
-		"logchi+skia+seismos|skia+aigis+seismos": [
-			0,
-			3,
-			0
-		],
-		"logchi+skia+seismos|skia+hermes+aigis": [
-			1,
-			2,
-			1
-		],
 		"logchi+skia+seismos|skia+hermes+phygi": [
 			2,
-			2,
-			2
+			3,
+			1
 		],
 		"logchi+skia+seismos|skia+hermes+seismos": [
+			2,
 			1,
-			0,
-			2
+			0
 		],
 		"logchi+skia+seismos|skia+seismos+phygi": [
-			2,
-			2,
+			1,
+			3,
 			1
 		],
 		"logchi+skia+seismos|triaina+aigis+phygi": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"logchi+skia+seismos|triaina+aigis+seismos": [
 			1,
-			3,
-			1
+			4,
+			0
 		],
 		"logchi+skia+seismos|triaina+hermes+aigis": [
 			3,
@@ -8271,23 +8271,23 @@
 			0
 		],
 		"logchi+skia+seismos|triaina+hermes+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"logchi+skia+seismos|triaina+hermes+seismos": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"logchi+skia+seismos|triaina+seismos+phygi": [
 			2,
-			2,
-			0
+			1,
+			1
 		],
 		"logchi+skia+seismos|triaina+skia+aigis": [
-			3,
-			2,
+			0,
+			5,
 			1
 		],
 		"logchi+skia+seismos|triaina+skia+hermes": [
@@ -8301,49 +8301,49 @@
 			0
 		],
 		"logchi+skia+seismos|triaina+skia+seismos": [
-			0,
-			2,
+			1,
+			1,
 			1
 		],
 		"logchi|phygi": [
-			43,
-			77,
+			44,
+			76,
 			0
 		],
 		"logchi|seismos": [
-			60,
-			59,
-			1
+			67,
+			53,
+			0
 		],
 		"logchi|skia": [
-			57,
-			63,
+			58,
+			62,
 			0
 		],
 		"logchi|triaina": [
-			59,
-			57,
+			62,
+			54,
 			4
 		],
 		"phygi|seismos": [
-			69,
-			49,
-			2
+			64,
+			55,
+			1
 		],
 		"phygi|skia": [
-			85,
-			35,
+			78,
+			42,
 			0
 		],
 		"phygi|triaina": [
-			80,
-			40,
-			0
+			81,
+			38,
+			1
 		],
 		"seismos|skia": [
-			52,
-			66,
-			2
+			53,
+			64,
+			3
 		],
 		"seismos|triaina": [
 			61,
@@ -8351,8 +8351,8 @@
 			6
 		],
 		"skia+aigis+phygi|skia+aigis+seismos": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"skia+aigis+phygi|skia+hermes+aigis": [
@@ -8362,13 +8362,13 @@
 		],
 		"skia+aigis+phygi|skia+hermes+phygi": [
 			4,
-			2,
-			1
+			1,
+			2
 		],
 		"skia+aigis+phygi|skia+hermes+seismos": [
-			1,
-			1,
-			1
+			3,
+			0,
+			0
 		],
 		"skia+aigis+phygi|skia+seismos+phygi": [
 			2,
@@ -8376,18 +8376,18 @@
 			0
 		],
 		"skia+aigis+phygi|triaina+aigis+phygi": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"skia+aigis+phygi|triaina+aigis+seismos": [
-			1,
-			4,
+			3,
+			2,
 			0
 		],
 		"skia+aigis+phygi|triaina+hermes+aigis": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"skia+aigis+phygi|triaina+hermes+phygi": [
@@ -8401,39 +8401,39 @@
 			0
 		],
 		"skia+aigis+phygi|triaina+seismos+phygi": [
-			2,
-			1,
+			3,
+			0,
 			0
 		],
 		"skia+aigis+phygi|triaina+skia+aigis": [
-			2,
-			4,
-			0
-		],
-		"skia+aigis+phygi|triaina+skia+hermes": [
 			3,
 			0,
+			3
+		],
+		"skia+aigis+phygi|triaina+skia+hermes": [
+			2,
+			1,
 			1
 		],
 		"skia+aigis+phygi|triaina+skia+phygi": [
-			5,
-			1,
+			4,
+			2,
 			0
 		],
 		"skia+aigis+phygi|triaina+skia+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"skia+aigis+seismos|skia+hermes+aigis": [
-			3,
-			2,
+			1,
+			4,
 			1
 		],
 		"skia+aigis+seismos|skia+hermes+phygi": [
-			3,
+			2,
 			0,
-			0
+			1
 		],
 		"skia+aigis+seismos|skia+hermes+seismos": [
 			2,
@@ -8441,28 +8441,28 @@
 			1
 		],
 		"skia+aigis+seismos|skia+seismos+phygi": [
-			4,
-			0,
-			0
+			2,
+			1,
+			1
 		],
 		"skia+aigis+seismos|triaina+aigis+phygi": [
-			5,
-			0,
+			3,
+			2,
 			0
 		],
 		"skia+aigis+seismos|triaina+aigis+seismos": [
-			0,
 			3,
+			0,
 			0
 		],
 		"skia+aigis+seismos|triaina+hermes+aigis": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"skia+aigis+seismos|triaina+hermes+phygi": [
-			3,
 			4,
+			3,
 			0
 		],
 		"skia+aigis+seismos|triaina+hermes+seismos": [
@@ -8471,8 +8471,8 @@
 			0
 		],
 		"skia+aigis+seismos|triaina+seismos+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"skia+aigis+seismos|triaina+skia+aigis": [
@@ -8481,14 +8481,14 @@
 			2
 		],
 		"skia+aigis+seismos|triaina+skia+hermes": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"skia+aigis+seismos|triaina+skia+phygi": [
-			5,
 			2,
-			0
+			3,
+			2
 		],
 		"skia+aigis+seismos|triaina+skia+seismos": [
 			2,
@@ -8496,9 +8496,9 @@
 			0
 		],
 		"skia+hermes+aigis|skia+hermes+phygi": [
-			2,
 			1,
-			1
+			3,
+			0
 		],
 		"skia+hermes+aigis|skia+hermes+seismos": [
 			1,
@@ -8526,18 +8526,18 @@
 			0
 		],
 		"skia+hermes+aigis|triaina+hermes+phygi": [
-			3,
 			2,
+			3,
 			0
 		],
 		"skia+hermes+aigis|triaina+hermes+seismos": [
-			6,
-			2,
+			7,
+			1,
 			0
 		],
 		"skia+hermes+aigis|triaina+seismos+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"skia+hermes+aigis|triaina+skia+aigis": [
@@ -8546,28 +8546,28 @@
 			1
 		],
 		"skia+hermes+aigis|triaina+skia+hermes": [
-			4,
-			0,
-			1
+			2,
+			3,
+			0
 		],
 		"skia+hermes+aigis|triaina+skia+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"skia+hermes+aigis|triaina+skia+seismos": [
-			2,
-			0,
+			1,
+			1,
 			0
 		],
 		"skia+hermes+phygi|skia+hermes+seismos": [
-			4,
-			4,
-			0
+			3,
+			3,
+			2
 		],
 		"skia+hermes+phygi|skia+seismos+phygi": [
-			1,
-			1,
+			0,
+			2,
 			0
 		],
 		"skia+hermes+phygi|triaina+aigis+phygi": [
@@ -8581,43 +8581,43 @@
 			0
 		],
 		"skia+hermes+phygi|triaina+hermes+aigis": [
-			1,
 			3,
+			1,
 			0
 		],
 		"skia+hermes+phygi|triaina+hermes+phygi": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"skia+hermes+phygi|triaina+hermes+seismos": [
-			3,
+			2,
 			1,
-			0
+			1
 		],
 		"skia+hermes+phygi|triaina+seismos+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"skia+hermes+phygi|triaina+skia+aigis": [
 			1,
-			3,
-			1
+			2,
+			2
 		],
 		"skia+hermes+phygi|triaina+skia+hermes": [
-			3,
-			2,
+			4,
+			1,
 			0
 		],
 		"skia+hermes+phygi|triaina+skia+phygi": [
-			4,
-			4,
+			3,
+			5,
 			1
 		],
 		"skia+hermes+phygi|triaina+skia+seismos": [
-			2,
-			3,
+			4,
+			1,
 			0
 		],
 		"skia+hermes+seismos|skia+seismos+phygi": [
@@ -8636,28 +8636,28 @@
 			0
 		],
 		"skia+hermes+seismos|triaina+hermes+aigis": [
-			1,
-			1,
-			0
-		],
-		"skia+hermes+seismos|triaina+hermes+phygi": [
-			3,
+			0,
 			2,
 			0
 		],
+		"skia+hermes+seismos|triaina+hermes+phygi": [
+			2,
+			3,
+			0
+		],
 		"skia+hermes+seismos|triaina+hermes+seismos": [
+			5,
+			1,
+			0
+		],
+		"skia+hermes+seismos|triaina+seismos+phygi": [
 			4,
 			2,
 			0
 		],
-		"skia+hermes+seismos|triaina+seismos+phygi": [
-			1,
-			5,
-			0
-		],
 		"skia+hermes+seismos|triaina+skia+aigis": [
-			3,
 			1,
+			3,
 			0
 		],
 		"skia+hermes+seismos|triaina+skia+hermes": [
@@ -8666,23 +8666,23 @@
 			0
 		],
 		"skia+hermes+seismos|triaina+skia+phygi": [
-			3,
-			1,
+			2,
+			2,
 			0
 		],
 		"skia+hermes+seismos|triaina+skia+seismos": [
-			4,
-			1,
+			3,
+			2,
 			1
 		],
 		"skia+seismos+phygi|triaina+aigis+phygi": [
-			1,
-			3,
+			0,
+			4,
 			0
 		],
 		"skia+seismos+phygi|triaina+aigis+seismos": [
-			2,
-			2,
+			1,
+			3,
 			0
 		],
 		"skia+seismos+phygi|triaina+hermes+aigis": [
@@ -8691,18 +8691,18 @@
 			0
 		],
 		"skia+seismos+phygi|triaina+hermes+phygi": [
-			1,
 			2,
+			1,
 			0
 		],
 		"skia+seismos+phygi|triaina+hermes+seismos": [
-			6,
-			0,
+			5,
+			1,
 			0
 		],
 		"skia+seismos+phygi|triaina+seismos+phygi": [
-			0,
-			3,
+			1,
+			2,
 			0
 		],
 		"skia+seismos+phygi|triaina+skia+aigis": [
@@ -8716,8 +8716,8 @@
 			0
 		],
 		"skia+seismos+phygi|triaina+skia+phygi": [
-			0,
 			1,
+			0,
 			0
 		],
 		"skia+seismos+phygi|triaina+skia+seismos": [
@@ -8726,18 +8726,18 @@
 			0
 		],
 		"skia|triaina": [
-			60,
-			59,
+			63,
+			56,
 			1
 		],
 		"triaina+aigis+phygi|triaina+aigis+seismos": [
-			2,
-			2,
+			3,
+			1,
 			0
 		],
 		"triaina+aigis+phygi|triaina+hermes+aigis": [
-			4,
-			1,
+			5,
+			0,
 			0
 		],
 		"triaina+aigis+phygi|triaina+hermes+phygi": [
@@ -8746,8 +8746,8 @@
 			0
 		],
 		"triaina+aigis+phygi|triaina+hermes+seismos": [
-			4,
-			1,
+			3,
+			2,
 			0
 		],
 		"triaina+aigis+phygi|triaina+seismos+phygi": [
@@ -8756,68 +8756,68 @@
 			0
 		],
 		"triaina+aigis+phygi|triaina+skia+aigis": [
-			4,
-			2,
+			5,
+			1,
 			0
 		],
 		"triaina+aigis+phygi|triaina+skia+hermes": [
-			4,
-			2,
+			5,
+			1,
 			0
 		],
 		"triaina+aigis+phygi|triaina+skia+phygi": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"triaina+aigis+phygi|triaina+skia+seismos": [
-			3,
 			2,
+			3,
 			0
 		],
 		"triaina+aigis+seismos|triaina+hermes+phygi": [
-			0,
-			4,
+			2,
+			2,
 			0
 		],
 		"triaina+aigis+seismos|triaina+hermes+seismos": [
-			5,
-			0,
+			4,
+			1,
 			0
 		],
 		"triaina+aigis+seismos|triaina+seismos+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"triaina+aigis+seismos|triaina+skia+aigis": [
-			5,
-			1,
+			2,
+			4,
 			0
 		],
 		"triaina+aigis+seismos|triaina+skia+hermes": [
-			4,
-			3,
+			5,
+			2,
 			0
 		],
 		"triaina+aigis+seismos|triaina+skia+phygi": [
-			3,
-			5,
+			2,
+			6,
 			0
 		],
 		"triaina+aigis+seismos|triaina+skia+seismos": [
 			2,
-			2,
-			1
+			3,
+			0
 		],
 		"triaina+hermes+aigis|triaina+hermes+phygi": [
-			3,
-			4,
+			0,
+			7,
 			0
 		],
 		"triaina+hermes+aigis|triaina+hermes+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"triaina+hermes+aigis|triaina+seismos+phygi": [
@@ -8826,33 +8826,33 @@
 			0
 		],
 		"triaina+hermes+aigis|triaina+skia+aigis": [
-			3,
 			2,
+			3,
 			0
 		],
 		"triaina+hermes+aigis|triaina+skia+hermes": [
-			2,
 			3,
+			2,
 			0
 		],
 		"triaina+hermes+aigis|triaina+skia+phygi": [
-			2,
 			1,
+			2,
 			0
 		],
 		"triaina+hermes+aigis|triaina+skia+seismos": [
-			0,
-			5,
+			1,
+			4,
 			0
 		],
 		"triaina+hermes+phygi|triaina+hermes+seismos": [
-			1,
-			6,
+			4,
+			3,
 			0
 		],
 		"triaina+hermes+phygi|triaina+seismos+phygi": [
-			3,
-			5,
+			1,
+			7,
 			0
 		],
 		"triaina+hermes+phygi|triaina+skia+aigis": [
@@ -8871,13 +8871,13 @@
 			0
 		],
 		"triaina+hermes+phygi|triaina+skia+seismos": [
-			2,
 			1,
+			2,
 			0
 		],
 		"triaina+hermes+seismos|triaina+seismos+phygi": [
-			0,
-			2,
+			1,
+			1,
 			0
 		],
 		"triaina+hermes+seismos|triaina+skia+aigis": [
@@ -8886,8 +8886,8 @@
 			0
 		],
 		"triaina+hermes+seismos|triaina+skia+hermes": [
-			1,
-			1,
+			2,
+			0,
 			0
 		],
 		"triaina+hermes+seismos|triaina+skia+phygi": [
@@ -8896,8 +8896,8 @@
 			0
 		],
 		"triaina+hermes+seismos|triaina+skia+seismos": [
-			4,
 			2,
+			4,
 			0
 		],
 		"triaina+seismos+phygi|triaina+skia+aigis": [
@@ -8906,13 +8906,13 @@
 			0
 		],
 		"triaina+seismos+phygi|triaina+skia+hermes": [
-			3,
-			2,
+			5,
+			0,
 			0
 		],
 		"triaina+seismos+phygi|triaina+skia+phygi": [
-			4,
-			0,
+			2,
+			2,
 			0
 		],
 		"triaina+seismos+phygi|triaina+skia+seismos": [
@@ -8922,8 +8922,8 @@
 		],
 		"triaina+skia+aigis|triaina+skia+hermes": [
 			2,
-			1,
-			0
+			0,
+			1
 		],
 		"triaina+skia+aigis|triaina+skia+phygi": [
 			1,
@@ -8932,249 +8932,249 @@
 		],
 		"triaina+skia+aigis|triaina+skia+seismos": [
 			3,
-			2,
-			0
+			0,
+			2
 		],
 		"triaina+skia+hermes|triaina+skia+phygi": [
-			0,
-			4,
+			2,
+			2,
 			0
 		],
 		"triaina+skia+hermes|triaina+skia+seismos": [
-			3,
+			2,
 			1,
-			0
+			1
 		],
 		"triaina+skia+phygi|triaina+skia+seismos": [
-			2,
 			3,
+			2,
 			1
 		],
 		"|aigis": [
-			69,
-			170,
-			1
+			58,
+			182,
+			0
 		],
 		"|aigis+phygi": [
-			37,
-			203,
+			32,
+			208,
 			0
 		],
 		"|aigis+seismos": [
-			43,
-			194,
-			3
+			35,
+			203,
+			2
 		],
 		"|echo": [
-			112,
-			117,
-			11
+			101,
+			124,
+			15
 		],
 		"|echo+aigis": [
-			55,
-			180,
-			5
+			37,
+			199,
+			4
 		],
 		"|echo+hermes": [
+			101,
+			121,
+			18
+		],
+		"|echo+phygi": [
+			42,
+			195,
+			3
+		],
+		"|echo+seismos": [
+			84,
+			143,
+			13
+		],
+		"|echo+skia": [
+			73,
+			151,
+			16
+		],
+		"|ekrixi": [
+			118,
+			116,
+			6
+		],
+		"|ekrixi+aigis": [
+			54,
+			182,
+			4
+		],
+		"|ekrixi+hermes": [
 			117,
 			115,
 			8
 		],
-		"|echo+phygi": [
-			60,
-			176,
-			4
-		],
-		"|echo+seismos": [
-			106,
-			124,
-			10
-		],
-		"|echo+skia": [
-			91,
-			140,
-			9
-		],
-		"|ekrixi": [
-			121,
-			110,
-			9
-		],
-		"|ekrixi+aigis": [
-			74,
-			164,
-			2
-		],
-		"|ekrixi+hermes": [
-			117,
-			112,
-			11
-		],
 		"|ekrixi+phygi": [
-			68,
-			164,
-			8
-		],
-		"|ekrixi+seismos": [
-			91,
-			144,
+			69,
+			166,
 			5
 		],
+		"|ekrixi+seismos": [
+			79,
+			158,
+			3
+		],
 		"|ekrixi+skia": [
-			82,
-			156,
-			2
+			86,
+			148,
+			6
 		],
 		"|hermes": [
-			124,
-			107,
+			119,
+			112,
 			9
 		],
 		"|hermes+aigis": [
+			64,
+			174,
+			2
+		],
+		"|hermes+phygi": [
 			71,
 			169,
 			0
 		],
-		"|hermes+phygi": [
-			68,
-			171,
-			1
-		],
 		"|hermes+seismos": [
-			114,
-			124,
-			2
+			101,
+			134,
+			5
 		],
 		"|kynigos": [
-			118,
-			108,
-			14
+			119,
+			109,
+			12
 		],
 		"|kynigos+aigis": [
-			64,
-			175,
-			1
+			42,
+			195,
+			3
 		],
 		"|kynigos+hermes": [
-			112,
-			117,
-			11
+			107,
+			123,
+			10
 		],
 		"|kynigos+phygi": [
-			64,
-			173,
+			66,
+			171,
 			3
 		],
 		"|kynigos+seismos": [
-			86,
-			147,
-			7
+			78,
+			157,
+			5
 		],
 		"|kynigos+skia": [
-			78,
-			149,
-			13
+			91,
+			143,
+			6
 		],
 		"|logchi": [
-			96,
-			140,
-			4
+			99,
+			136,
+			5
 		],
 		"|logchi+aigis": [
+			42,
+			197,
+			1
+		],
+		"|logchi+hermes": [
+			101,
+			133,
+			6
+		],
+		"|logchi+phygi": [
+			50,
+			189,
+			1
+		],
+		"|logchi+seismos": [
+			84,
+			150,
+			6
+		],
+		"|logchi+skia": [
+			67,
+			169,
+			4
+		],
+		"|phygi": [
+			67,
+			173,
+			0
+		],
+		"|seismos": [
+			89,
+			150,
+			1
+		],
+		"|seismos+phygi": [
+			41,
+			198,
+			1
+		],
+		"|skia": [
+			98,
+			140,
+			2
+		],
+		"|skia+aigis": [
 			37,
 			202,
 			1
 		],
-		"|logchi+hermes": [
-			96,
-			141,
-			3
-		],
-		"|logchi+phygi": [
-			40,
-			199,
-			1
-		],
-		"|logchi+seismos": [
-			73,
-			160,
-			7
-		],
-		"|logchi+skia": [
-			64,
-			171,
-			5
-		],
-		"|phygi": [
-			70,
-			168,
-			2
-		],
-		"|seismos": [
-			89,
-			149,
-			2
-		],
-		"|seismos+phygi": [
-			46,
-			193,
-			1
-		],
-		"|skia": [
-			97,
-			141,
-			2
-		],
-		"|skia+aigis": [
-			44,
-			195,
-			1
-		],
 		"|skia+hermes": [
-			88,
-			151,
+			93,
+			146,
 			1
 		],
 		"|skia+phygi": [
-			45,
-			193,
-			2
+			49,
+			191,
+			0
 		],
 		"|skia+seismos": [
-			66,
-			172,
-			2
+			74,
+			166,
+			0
 		],
 		"|triaina": [
-			116,
-			121,
+			102,
+			135,
 			3
 		],
 		"|triaina+aigis": [
-			73,
-			165,
-			2
-		],
-		"|triaina+hermes": [
-			106,
-			123,
-			11
-		],
-		"|triaina+phygi": [
-			51,
-			188,
+			52,
+			187,
 			1
 		],
+		"|triaina+hermes": [
+			103,
+			123,
+			14
+		],
+		"|triaina+phygi": [
+			47,
+			193,
+			0
+		],
 		"|triaina+seismos": [
-			79,
-			153,
-			8
+			80,
+			156,
+			4
 		],
 		"|triaina+skia": [
-			85,
-			147,
-			8
+			78,
+			158,
+			4
 		]
 	},
-	"version": "0.10.1"
+	"version": "0.11.0"
 }

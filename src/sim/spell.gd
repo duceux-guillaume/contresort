@@ -71,16 +71,30 @@ func step(sim: MatchSim) -> void:
 				return
 
 
+## Echo : repart droit sur le rival le plus proche en vue, sinon vers le passage qui y mène. Sans rival, selon l'angle.
 func _bounce(sim: MatchSim) -> void:
 	bounces -= 1
 	owner_safe = false
+	sim.emit("rebond", {"sort": id, "pos": pos})
+	var best := Vector2.INF
+	var rivals := sim.targets(owner, low)
+	for target in rivals:
+		for d in Arena.paths(pos, target):
+			if d.length() < best.length() and sim.arena.ray_clear(pos, d):
+				best = d
+	if best == Vector2.INF:
+		var next := sim.arena.way(pos, rivals)
+		if next != Vector2.INF:
+			best = Arena.delta(pos, next)
+	if best != Vector2.INF and best.length() > 1.0:
+		dir = best.normalized()
+		return
 	var hx := sim.arena.solid_at(pos + Vector2(dir.x * 2.0, 0))
 	var hy := sim.arena.solid_at(pos + Vector2(0, dir.y * 2.0))
 	if hx or not hy:
 		dir.x = -dir.x
 	if hy or not hx:
 		dir.y = -dir.y
-	sim.emit("rebond", {"sort": id, "pos": pos})
 
 
 func _home(sim: MatchSim) -> void:

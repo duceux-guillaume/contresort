@@ -14,7 +14,7 @@ func test_random_inputs_never_break_the_rules() -> void:
 	for s in 16:
 		var sim := _play(s, seen)
 		equal(_play(s, {}).checksum(), sim.checksum(), "partie %d : même graine, même résultat" % s)
-	for kind: String in ["battement", "seisme", "souffle", "bonus_chasse", "protection_vaine", "vol", "bonus_perdu", "aigis_brise", "evasion"]:
+	for kind: String in ["battement", "seisme", "souffle", "bonus_chasse", "protection_vaine", "bonus_perdu", "aigis_brise", "evasion"]:
 		check(seen.has(kind), "rencontré : " + kind)
 
 

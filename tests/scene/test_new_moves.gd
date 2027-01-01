@@ -49,7 +49,7 @@ func test_slide() -> void:
 			run(sim, 3, {p: Intent.DOWN})
 			var ev := run(sim, sim.t.slide_ticks, {p: Intent.DOWN | Intent.DASH})
 			check(first(ev, "dash").get("glissade", false), "J%d glisse" % (p + 1))
-			check((w.x - x) * w.facing > 60 and w.low, "loin et bas (%d px)" % (w.x - x))
+			check((w.x - x) * w.facing > 45 and w.low, "loin et bas (%d px)" % (w.x - x))
 
 
 func test_slide_under_low_ceiling() -> void:
@@ -76,6 +76,34 @@ func test_slide_jump_keeps_speed() -> void:
 	run(sim, 6, {0: Intent.DOWN | Intent.DASH})
 	run(sim, 3, {0: Intent.JUMP | Intent.RIGHT})
 	check(w.vy < 0.0 and w.vx > sim.t.run_speed * 1.8, "saut lancé (vx=%.1f)" % w.vx)
+
+
+func _reach(steps: Array) -> int:
+	var sim := _solo(0, Vector2i(3, 16))
+	var w := sim.wizards[0]
+	w.facing = 1
+	for s: Array in steps:
+		run(sim, s[0], {0: s[1]})
+	return w.x - 3 * 12
+
+
+func test_standing_dash_goes_almost_as_far_as_a_slide() -> void:
+	var dash := _reach([[1, Intent.RIGHT | Intent.DASH], [30, 0]])
+	var slide := _reach([[1, Intent.DOWN], [1, Intent.DOWN | Intent.RIGHT | Intent.DASH], [30, 0]])
+	check(absi(slide - dash) < 14, "debout %d px, baissé %d px" % [dash, slide])
+
+
+func test_dash_chains_into_a_jump() -> void:
+	var go := Intent.RIGHT
+	var plain := _reach([[1, go], [42, go | Intent.JUMP]])
+	for wait: int in [3, 8, 12]:   # pendant le dash, puis juste après
+		var far := _reach([[1, go | Intent.DASH], [wait, go], [42, go | Intent.JUMP]])
+		check(far > plain + 45, "saut à %d ticks du dash : %d px, contre %d sans dash" % [wait, far, plain])
+	var back := _solo(0, Vector2i(15, 16))
+	run(back, 1, {0: go | Intent.DASH})
+	run(back, 4, {0: go})
+	run(back, 12, {0: Intent.LEFT | Intent.JUMP})
+	check(back.wizards[0].vx < back.t.dash_jump * 0.5, "pousser à l'opposé ne lance pas le saut")
 
 
 func test_dash_up_gains_height() -> void:

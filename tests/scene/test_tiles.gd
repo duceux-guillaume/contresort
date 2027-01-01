@@ -1,5 +1,5 @@
 extends TestCase
-## Tuiles spéciales : glace, dalles fragiles, auvents.
+## Tuiles spéciales : glace, dalles fragiles.
 
 
 func _floor_of(kind: int) -> Arena:
@@ -50,14 +50,3 @@ func test_lethal_shot_breaks_slab() -> void:
 	var sim := MatchSim.sandbox(a, [Vector2i(5, 16)])
 	var ev := run(sim, 30, {0: Intent.SPELL | Intent.RIGHT})
 	check(not first(ev, "casse").is_empty(), "un Keravnos brise la dalle")
-
-
-func test_awning_launches() -> void:
-	var sim := MatchSim.sandbox(_floor_of(Arena.SPRING), [Vector2i(5, 14)])
-	var ev := run(sim, 60)
-	check(not first(ev, "ressort").is_empty(), "rebond")
-	var top := 999
-	for i in 60:
-		run(sim, 1)
-		top = mini(top, sim.wizards[0].y)
-	check(204 - 14 - top > 60, "bien plus haut qu'un saut : %d px" % (204 - 14 - top))

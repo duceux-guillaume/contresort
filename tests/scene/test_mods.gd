@@ -63,6 +63,17 @@ func test_echo_bounces_three_times() -> void:
 	equal(n, 3, "rebonds")
 
 
+func test_echo_aims_at_a_rival_after_a_bounce() -> void:
+	for cell: Vector2i in [Vector2i(5, 3), Vector2i(12, 8), Vector2i(3, 12)]:
+		var sim := _two(Vector2i(20, 16), cell)
+		sim.t.assist_cone = 0.0
+		sim.t.homing_turn = 0.0
+		sim.wizards[1].frozen_t = 1000
+		var ev := _fire(sim, "echo", 100)   # tiré à l'opposé, contre le mur de droite
+		check(not first(ev, "rebond").is_empty(), "il rebondit")
+		equal(first(ev, "mort").get("joueur"), 1, "et trouve le rival en %s" % cell)
+
+
 func test_triaina_three_shots_in_a_row() -> void:
 	var sim := _two(Vector2i(4, 16), Vector2i(28, 16))
 	var ev := _fire(sim, "triaina", 1 + 2 * sim.t.triaina_gap)

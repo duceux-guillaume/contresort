@@ -3,8 +3,9 @@ class_name Nav extends RefCounted
 ## Chaque saut est essayé avec la vraie physique d'un mage, modificateurs d'arène compris.
 ## Construite petit à petit pendant l'annonce de la manche. Identique à chaque rejeu.
 
-enum { WALK, OFF, OFF_BACK, JUMP, HOP, JUMP_LATE, JUMP_BACK, JUMP_DASH, JUMP_DASH_UP, JUMP_DASH_DIAG, WALL }
+enum { WALK, OFF, OFF_BACK, JUMP, HOP, JUMP_LATE, JUMP_BACK, JUMP_DASH, JUMP_DASH_UP, JUMP_DASH_DIAG, WALL, FLAP, FLAP_UP, FLAP_LONG }
 
+const FLAPS := [FLAP, FLAP_UP, FLAP_LONG]
 const LONGEST := 110           ## ticks avant d'abandonner un essai
 const BUCKETS := 2048
 const FAIL_COST := 45          ## un geste raté coûte plus cher la fois suivante
@@ -19,9 +20,11 @@ var _fields := {}
 var _ghost: MatchSim
 var _todo: Array = []
 var _extended := false
+var _winged := false           ## carte d'un mage sous Hermes : plus rapide, avec des coups d'ailes
 
 
-func _init(sim: MatchSim) -> void:
+func _init(sim: MatchSim, winged := false) -> void:
+	_winged = winged
 	_ghost = MatchSim.ghost(sim)
 	_id.resize(Arena.COLS * Arena.ROWS)
 	_id.fill(-1)
@@ -34,11 +37,14 @@ func _init(sim: MatchSim) -> void:
 		for side: int in [-1, 1]:
 			var n := id_at(nodes[i] + Vector2i(side, 0))
 			if n >= 0:
-				_link(i, n, 8, WALK, side)
+				_link(i, n, 6 if winged else 8, WALK, side)
 	# Les bords de plateforme d'abord : ce sont eux qui relient les étages.
 	var inner := []
 	for i in nodes.size():
 		for side: int in [-1, 1]:
+			if winged:
+				for m: int in FLAPS:
+					(_todo if id_at(nodes[i] + Vector2i(side, 0)) < 0 else inner).append([i, m, side])
 			if id_at(nodes[i] + Vector2i(side, 0)) < 0:
 				for m: int in [OFF, OFF_BACK, JUMP, JUMP_LATE, JUMP_DASH, JUMP_DASH_DIAG, JUMP_DASH_UP, WALL, JUMP_BACK, HOP]:
 					_todo.append([i, m, side])
@@ -142,6 +148,8 @@ func _try(from: int, move: int, side: int) -> int:
 	w.on_ground = true
 	w.vx = side * 0.8
 	w.facing = side
+	if _winged:
+		w.mods.append("hermes")
 	var left := false
 	for k in LONGEST:
 		w.step(_ghost, control(move, side, w, k))
@@ -183,6 +191,9 @@ static func control(move: int, side: int, w: Wizard, k: int) -> int:
 		JUMP_DASH_UP: return Intent.JUMP | ((Intent.UP | Intent.DASH) if k == 17 else (go if k > 29 else 0))
 		JUMP_DASH_DIAG: return go | Intent.JUMP | ((Intent.UP | Intent.DASH) if k == 17 else 0)
 		WALL: return go | (0 if w.wall != 0 and w.prev & Intent.JUMP else Intent.JUMP)
+		FLAP: return go | (Intent.JUMP if k < 16 or k in [22, 23] else 0)
+		FLAP_UP: return (Intent.JUMP if k < 18 or k in [22, 23, 38, 39] else 0) | (go if k > 34 else 0)
+		FLAP_LONG: return go | (Intent.JUMP if k < 16 or k in [30, 31, 52, 53] else 0)
 	return go
 
 

@@ -229,7 +229,6 @@ static func _tiles() -> Array[Dictionary]:
 		{"nom": "Glace", "vide": pit, "murs": [Rect2i(13, FLOOR, 3, 2)], "tuiles": [[Rect2i(13, FLOOR, 7, 1), Arena.ICE]]},
 		{"nom": "Dalle fragile : fissure, chute, retour", "vide": pit, "tuiles": [[Rect2i(14, FLOOR, 5, 1), Arena.FRAGILE]], "murs": [Rect2i(13, FLOOR, 7, 1)],
 			"regle": func(s: MatchSim) -> void: s.t.fragile_back = 110, "touches": [[0, 20, 80, R]], "duree": 260, "voir": ["fissure", "casse", "reforme"]},
-		{"nom": "Auvent", "vide": pit, "murs": [Rect2i(13, FLOOR, 7, 1)], "tuiles": [[Rect2i(15, FLOOR, 3, 1), Arena.SPRING]], "voir": ["ressort"]},
 		{"nom": "Portails", "touches": [[0, 40, 90, R]], "regle": func(s: MatchSim) -> void:
 			s.arena_mod = "hekate"
 			s.portals = [Vector2(174, 132), Vector2(222, 132)] as Array[Vector2], "voir": ["portail"]},

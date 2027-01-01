@@ -289,10 +289,6 @@ func _react(e: Dictionary) -> void:
 			fx.burst(e.pos - Vector2(0, 5), 30, Mods.color(e.bonus), 2.4, 0.7)
 			fx.ring(e.pos - Vector2(0, 5), 22, Mods.color(e.bonus))
 			fx.pop(e.pos - Vector2(0, 26), e.bonus)
-		"ressort":
-			_arena.bounce(e.pos)
-			fx.burst(e.pos, 8, Color("f6ead8"), 1.6, 0.35, Vector2.UP)
-			_squash[e.joueur] = Vector2(0.65, 1.4)
 		"fissure":
 			fx.burst(e.pos, 4, Color("d9a873"), 0.8, 0.4)
 		"casse":

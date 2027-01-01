@@ -91,7 +91,7 @@ func _read_event(sim: MatchSim, e: Dictionary) -> void:
 		"vague":
 			for d in wave:
 				d.clear()
-		"renvoi", "blocage", "protection_ratee", "dash", "saut", "saut_mural", "esquive", "coffre_ouvert", "assomme", "plongeon", "ressort", "rebord", "contre":
+		"renvoi", "blocage", "protection_ratee", "dash", "saut", "saut_mural", "esquive", "coffre_ouvert", "assomme", "plongeon", "rebord", "contre":
 			_add(who, e.e)
 			if e.e == "renvoi":
 				_shots.erase(e.sort)

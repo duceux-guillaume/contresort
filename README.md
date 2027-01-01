@@ -18,8 +18,8 @@ Duels de mages en arène, 2 à 4 joueurs sur le même écran (Godot 4.8).
 Échap / Start : pause. **F9 / Select : capture d'écran** (`logs/captures`, ou un téléchargement dans un navigateur) ; l'instant est noté dans le log.
 Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein écran.
 
-- **Mouvements** : bas au sol pour se baisser (les tirs horizontaux passent au-dessus), dash baissé pour glisser, saut
-  pendant la glissade pour garder l'élan. Dash vers le bas en l'air pour plonger et écraser. En tombant contre un coin de
+- **Mouvements** : bas au sol pour se baisser (les tirs horizontaux passent au-dessus), dash baissé pour glisser ; un saut
+  pendant un dash au sol, debout ou baissé, en garde l'élan. Dash vers le bas en l'air pour plonger et écraser. En tombant contre un coin de
   plateforme, pousser vers le mur pour s'y accrocher : saut pour monter, bas pour lâcher.
 - **Contacts** : les mages rebondissent l'un sur l'autre. Un dash traverse, un écrasement tue, sauf si la cible a levé
   sa protection : l'attaquant est repoussé, et bien plus loin si le timing est parfait.
@@ -50,7 +50,7 @@ Tab / stick droit enfoncé : commande en plus des écrans de test. F11 : plein �
   et 40 arènes. Zoom, pause, image par image, repères (cases, hitbox, points d'attache, position des événements), matériau et ciel.
   Pour ajouter une scène : `src/screens/scenes.gd`.
 - **Arènes** : `src/sim/arena_gen.gd` tire et nettoie, `src/sim/arena_job.gd` essaie de vrais sauts et rejette toute arène
-  où une plateforme a moins de deux sorties faciles. Tuiles spéciales : glace, dalles fragiles, auvents.
+  où une plateforme a moins de deux sorties faciles. Tuiles spéciales : glace, dalles fragiles.
   Cinq matériaux, dans `src/view/arena_view.gd` : bords détaillés, cœur des blocs presque uni.
   La suivante se prépare pendant la manche en cours. Décor de premier plan, sans effet sur le jeu : `src/view/decor.gd`.
 - **Son** : volumes dans Options ou en pause. `./contresort.sh dessiner-sons` resynthétise tout depuis `tools/gen_audio.gd`.

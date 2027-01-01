@@ -30,6 +30,7 @@ var portals: Array[Vector2] = []
 var survival: Survival = null  ## présent en mode survie : pas de duel, des vagues de sorciers
 var players := 0               ## les mages suivants (survie) sont dirigés par la simulation
 var nav: Nav = null            ## carte des déplacements, si un bot la demande
+var wings: Nav = null          ## la même pour un bot sous Hermes
 var history: Array[Dictionary] = []   ## derniers ticks : un bot voit le jeu avec du retard
 var kills := PackedInt32Array()
 var foe_rng := RandomNumberGenerator.new()
@@ -159,6 +160,7 @@ func _start_round() -> void:
 	wizards.clear()
 	chests.clear()
 	nav = null
+	wings = null
 	history.clear()
 	_spare.clear()
 	arena = ArenaGen.generate(arena_seed(round_no), special_tiles())
@@ -205,6 +207,8 @@ func step(intents: PackedInt32Array) -> void:
 		navigation()   # dès le premier tick, pour qu'un rejeu retrouve la même carte au même moment
 	if nav:
 		nav.build(NAV_STEPS)
+		if wings:
+			wings.build(NAV_STEPS * 2)
 		history.append(_snapshot())
 		if history.size() > 45:
 			history.pop_front()
@@ -464,10 +468,13 @@ func change_arena() -> void:
 
 # --- Pour les bots ---
 
-func navigation() -> Nav:
+## La carte d'Hermes ne sert qu'une fois prête : avant, celle de tout le monde.
+func navigation(winged := false) -> Nav:
 	if nav == null:
 		nav = Nav.new(self)
-	return nav
+	if winged and wings == null:
+		wings = Nav.new(self, true)
+	return wings if winged and wings.ready else nav
 
 
 ## Ce que l'écran montrait il y a `delay` ticks.
@@ -512,6 +519,7 @@ func time_rate() -> float:
 func set_arena_mod(id: String) -> void:
 	arena_mod = id
 	nav = null
+	wings = null
 	portals.clear()
 	if id != "hekate":
 		return

@@ -256,11 +256,11 @@ func _decorate() -> void:
 		done = true
 		return
 	var a := _base.copy()
-	var kinds := [Arena.ICE, Arena.FRAGILE, Arena.SPRING]
-	var pick: int = kinds.pop_at(_rng.randi() % 3)
+	var kinds := [Arena.ICE, Arena.FRAGILE]
+	var pick: int = kinds.pop_at(_rng.randi() % 2)
 	_add(a, pick)
 	if _rng.randf() < 0.45:
-		_add(a, kinds[_rng.randi() % 2])
+		_add(a, kinds[0])
 	if not a.special() or not ArenaGen.tidy(a):
 		_decorating -= 1
 		_decorate()
@@ -291,17 +291,6 @@ func _add(a: Arena, kind: int) -> void:
 				var row: Array = rows.pop_at(_rng.randi() % rows.size())
 				for x in range(row[0], row[1] + 1):
 					_both(a, x, row[2], Arena.ICE)
-		Arena.SPRING:
-			for i in rows.size():
-				var row: Array = rows.pop_at(_rng.randi() % rows.size())
-				var x: int = _rng.randi_range(row[0], row[1] - 1)
-				var free := true
-				for k in range(1, 7):
-					free = free and not a.solid(x, row[2] - k) and not a.solid(x + 1, row[2] - k)
-				if free:
-					_both(a, x, row[2], Arena.SPRING)
-					_both(a, x + 1, row[2], Arena.SPRING)
-					return
 		Arena.FRAGILE:
 			# Une passerelle en plus, dans un espace dégagé : l'arène reste bonne quand elle casse.
 			for tries in 60:

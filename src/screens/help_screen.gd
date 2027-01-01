@@ -26,7 +26,7 @@ const SPELLS := [
 	["nemesis", "Nemesis", ["Protection au dernier instant : le sort repart", "plus vite, et ta baguette est prête."]],
 ]
 const TILES := [
-	[Arena.ICE, "Glace", "on y glisse"], [Arena.FRAGILE, "Dalle", "cède sous les pas, puis revient"], [Arena.SPRING, "Auvent", "renvoie très haut"],
+	[Arena.ICE, "Glace", "on y glisse"], [Arena.FRAGILE, "Dalle", "cède sous les pas, puis revient"],
 ]
 
 const MODES := [
@@ -56,8 +56,8 @@ func _ready() -> void:
 	var a := Arena.new()
 	for i in TILES.size():
 		for k in 3:
-			a.set_cell(3 + i * 10 + k, 13, true)
-			a.set_kind(3 + i * 10 + k, 13, TILES[i][0])
+			a.set_cell(8 + i * 13 + k, 13, true)
+			a.set_kind(8 + i * 13 + k, 13, TILES[i][0])
 	_tiles.setup(a)
 	add_child(_tiles)
 
@@ -104,8 +104,8 @@ func _draw() -> void:
 				var id: String = Mods.of_type("arene")[i]
 				_mod(id, Vector2(24 + (i % 2) * 186, 52 + (i / 2) * 26))
 			for i in TILES.size():
-				UI.text(self, Vector2(54 + i * 120, 182), TILES[i][1], 9, UI.INK, 0)
-				UI.text(self, Vector2(54 + i * 120, 192), TILES[i][2], 6, UI.DIM, 0)
+				UI.text(self, Vector2(114 + i * 156, 182), TILES[i][1], 9, UI.INK, 0)
+				UI.text(self, Vector2(114 + i * 156, 192), TILES[i][2], 6, UI.DIM, 0)
 		4:
 			for i in MODES.size():
 				UI.text(self, Vector2(24, 60 + i * 24), MODES[i][0], 9, UI.GOLD)

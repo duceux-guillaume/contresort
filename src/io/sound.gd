@@ -18,7 +18,7 @@ const EVENTS := {
 	"bris": ["bris", 0.0, 0.05], "ennemi": ["ennemi", -4.0, 0.1],
 	"vise": ["ennemi_vise", -3.0, 0.04], "touche": ["chef_touche", 0.0, 0.06],
 	"chef": ["chef", 0.0, 0.0], "vague": ["vague", -1.0, 0.0], "vague_finie": ["vague_finie", 0.0, 0.0],
-	"ressort": ["ressort", -2.0, 0.06], "fissure": ["fissure", -5.0, 0.1], "casse": ["casse", -3.0, 0.08],
+	"fissure": ["fissure", -5.0, 0.1], "casse": ["casse", -3.0, 0.08],
 	"retour": ["releve", 0.0, 0.0], "levitation": ["levitation", -2.0, 0.0], "defaite": ["defaite", 0.0, 0.0],
 }
 

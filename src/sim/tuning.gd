@@ -28,8 +28,10 @@ var dash_exit := 0.45
 var dash_up_exit := 0.8        ## vers le haut, l'élan continue
 var dive_speed := 6.0          ## vers le bas, on plonge jusqu'au sol
 var slide_speed := 4.4         ## dash baissé
-var slide_ticks := 16
-var slide_jump := 0.8          ## élan gardé en sautant pendant la glissade
+var slide_ticks := 12          ## à peine plus loin qu'un dash debout
+var dash_jump := 3.9           ## vitesse d'un saut lancé par un dash au sol, debout ou baissé
+var dash_jump_grace := 6       ## ticks après le dash où le saut en garde encore l'élan
+var air_drag := 0.05           ## en l'air, l'élan au-delà de la course s'use doucement tant qu'on pousse dans son sens
 
 # --- Accroupi et rebords ---
 var crouch_friction := 0.12
@@ -54,6 +56,7 @@ var push_stun := 26            ## glissade puis étourdissement
 var slam_stun := 44            ## assommé contre un mur ou après une chute : plus long que le gel
 var slam_speed := 1.2          ## élan minimal pour s'assommer contre un mur
 var slam_drop := 30.0          ## hauteur de chute, en pixels
+var fall_stun := 75            ## projeté dans le vide, il se reprend en l'air après ce délai
 var stun_friction := 0.2       ## au sol ; en l'air 0,08
 var stun_immunity := 60        ## après avoir été sonné : repoussé, mais à peine sonné
 var push_stun_short := 10
@@ -136,7 +139,6 @@ var chronos_rate := 0.45
 
 # --- Tuiles spéciales ---
 var ice_grip := 0.13           ## part de l'adhérence normale sur la glace
-var spring_speed := 5.3        ## rebond d'un auvent, soit ~70 px
 var fragile_ticks := 40        ## temps avant qu'une dalle fissurée cède
 var fragile_back := 420        ## puis avant qu'elle se reforme
 

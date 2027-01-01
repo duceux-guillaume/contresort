@@ -8,7 +8,7 @@ const W := COLS * TILE
 const H := ROWS * TILE
 const SIZE := Vector2(W, H)
 
-enum { NORMAL, ICE, FRAGILE, SPRING }
+enum { NORMAL, ICE, FRAGILE }
 
 var cells := PackedByteArray()
 var kinds := PackedByteArray()    ## matière de chaque case pleine

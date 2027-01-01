@@ -35,6 +35,18 @@ func test_push_in_the_open_only_slides() -> void:
 	check(gone > 24 and gone < 100, "poussé, mais à portée (%d px)" % gone)
 
 
+func test_endless_fall_wakes_up() -> void:
+	var a := Arena.new()   # aucun sol : l'arène boucle
+	a.set_cell(30, 5, true)
+	var sim := MatchSim.sandbox(a, [Vector2i(5, 5), Vector2i(10, 5)])
+	var w := sim.wizards[1]
+	w.on_ground = true
+	w.harass(sim, 0, Vector2.RIGHT)
+	check(w.stun_t > 0 and w.pushed, "projeté")
+	run(sim, sim.t.fall_stun + 2)
+	check(w.stun_t == 0 and not w.pushed, "il se reprend en pleine chute")
+
+
 func test_ally_revives() -> void:
 	var sim := _teams()
 	var body := sim.wizards[1]
